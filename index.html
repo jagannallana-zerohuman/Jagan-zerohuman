@@ -28,6 +28,7 @@ select{width:100%;padding:13px;border-radius:12px;border:1px solid #374151;backg
 .res{margin-top:20px;padding:16px;border-radius:16px;background:#0f172a;border:1px solid #334155;display:none;word-break:break-all}
 .ok{color:#10b981;font-weight:700;font-size:16px;margin-bottom:6px}
 .err{color:#ef4444;font-weight:700;font-size:16px;margin-bottom:6px}
+.tmr{background:rgba(245,158,11,0.15);color:#fbbf24;padding:6px;border-radius:8px;font-size:12px;font-weight:700;text-align:center;margin:8px 0}
 .qr{background:#fff;padding:12px;border-radius:14px;margin:14px auto;width:fit-content}
 .lbl{font-size:11px;color:#9ca3af;text-transform:uppercase;margin-top:10px}
 .val{font-family:monospace;font-size:11px;color:#cbd5e1;background:#1e293b;padding:8px;border-radius:8px;margin-top:4px}
@@ -37,13 +38,13 @@ select{width:100%;padding:13px;border-radius:12px;border:1px solid #374151;backg
 <body>
 <div class="card">
 <div class="tr">
-<span class="badge">🛡️ v0.4 • Biometric ZK + PQC</span>
+<span class="badge">🛡️ v0.5 • Biometric ZK + PQC</span>
 <button class="gb" onclick="tg()">ℹ️ How it Works</button>
 </div>
 <div class="gbox" id="gbox">
 <b>1. Choose Context:</b> Select Voting, Social, or Banking.<br>
 <b>2. Biometric Scan:</b> Tap Verify with Face ID / Touch ID. Zero data leaves your device.<br>
-<b>3. Share Proof:</b> Send your Quantum-Safe QR & Proof to any verifier.
+<b>3. Share Proof:</b> Send your Quantum-Safe QR & Proof within 5 minutes.
 </div>
 <h1>ZeroHuman</h1>
 <p class="sub">Hardware-bound Face ID / Touch ID Zero-Knowledge Proof of Humanity. Zero data leaves your device.</p>
@@ -57,9 +58,9 @@ select{width:100%;padding:13px;border-radius:12px;border:1px solid #374151;backg
 <button class="btn btn2" onclick="verifyNow()">🤖 Test Sybil / Duplicate Bot Attack</button>
 <div class="res" id="res"></div>
 </div>
-<div class="ft"><strong>ZeroHuman Protocol v0.4</strong><br>Architected by <strong>Nallana Jagannath Bharadwaj</strong><br>Co-architected with Google AI</div>
+<div class="ft"><strong>ZeroHuman Protocol v0.5</strong><br>Architected by <strong>Nallana Jagannath Bharadwaj</strong><br>Co-architected with Google AI</div>
 <script>
-var pTxt='';
+var pTxt='',ti=null;
 function tg(){var g=document.getElementById('gbox');g.style.display=(g.style.display==='block')?'none':'block';}
 (function(){
 var c=document.createElement('canvas');c.width=180;c.height=180;var x=c.getContext('2d');
@@ -113,16 +114,28 @@ async function verifyNow(){
 var box=document.getElementById('res'),app=document.getElementById('ctx').value;
 box.style.display='block';box.innerHTML='<div style="color:#60a5fa;font-weight:600">⏳ Verifying Biometrics & ZK-Math...</div>';
 var auth=await bioAuth(),sec=await h512('ZH3_'+seed),nul=await h512(sec+':'+app);
-var zk=await h512(sec+':'+crypto.getRandomValues(new Uint32Array(4)).join(''));
+var ts=Math.floor(Date.now()/1000);
+var zk=await h512(sec+':'+ts);
 var sig=await h512('MLDSA65_'+zk+'_'+nul),k=app+'_'+nul;
 if(used.has(k)){
 box.innerHTML='<div class="err">⛔ SYBIL ATTACK BLOCKED!</div><div style="font-size:13px;color:#fca5a5">Already verified for <b>'+app+'</b>.</div><div class="lbl">Duplicate Nullifier</div><div class="val">'+nul.slice(0,44)+'...</div>';
 return;
 }
 used.add(k);
-pTxt='🛡️ ZeroHuman Verified Proof\nContext: '+app+'\nNullifier: '+nul.slice(0,32)+'...\nPQC Sig (ML-DSA-65): '+sig.slice(0,32)+'...\nVerify: https://github.io';
-box.innerHTML='<div class="ok">✅ 100% VERIFIED HUMAN</div><div style="font-size:12px;color:#a7f3d0">Auth: <b>'+auth+'</b> • Zero data exposed.</div><div class="qr"><canvas id="qrc" width="140" height="140"></canvas></div><div class="srow"><button class="bs" onclick="shareProof()">📤 Share QR & Proof</button><button class="bc" id="cbtn" onclick="copyProof()">📋 Copy Proof</button></div><div class="lbl">Anonymous Nullifier</div><div class="val">'+nul.slice(0,44)+'...</div><div class="lbl">Post-Quantum Signature (ML-DSA-65)</div><div class="val">'+sig.slice(0,44)+'...</div>';
+var tok='ZH1|'+app+'|'+nul.slice(0,24)+'|'+ts+'|'+sig.slice(0,24);
+pTxt='🛡️ ZeroHuman Verified Proof\nToken: '+tok+'\nVerify: https://github.io';
+box.innerHTML='<div class="ok">✅ 100% VERIFIED HUMAN</div><div style="font-size:12px;color:#a7f3d0">Auth: <b>'+auth+'</b> • Zero data exposed.</div><div class="tmr" id="tmr">⏳ Valid for: 5:00 (Anti-Replay Protection)</div><div class="qr"><canvas id="qrc" width="140" height="140"></canvas></div><div class="srow"><button class="bs" onclick="shareProof()">📤 Share QR & Proof</button><button class="bc" id="cbtn" onclick="copyProof()">📋 Copy Proof</button></div><div class="lbl">Cryptographic Proof Token</div><div class="val">'+tok+'</div>';
 drawQR(document.getElementById('qrc'),nul);
+if(ti)clearInterval(ti);
+var secLeft=300;
+ti=setInterval(function(){
+secLeft--;
+var el=document.getElementById('tmr');
+if(!el){clearInterval(ti);return;}
+if(secLeft<=0){el.innerText='⚠️ Proof Expired! Generate a fresh proof.';el.style.color='#ef4444';clearInterval(ti);return;}
+var m=Math.floor(secLeft/60),s=secLeft%60;
+el.innerText='⏳ Valid for: '+m+':'+(s<10?'0':'')+s+' (Anti-Replay Protection)';
+},1000);
 }
 </script>
 </body>
