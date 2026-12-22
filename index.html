@@ -80,52 +80,80 @@ textarea{font-family:monospace;font-size:12px}
 </div>
 <div class="ft"><strong>ZeroHuman Protocol v1.0</strong><br>Architected by <strong>Nallana Jagannath Bharadwaj</strong><br>Co-architected with Google AI</div>
 <script>
-const URL_APP="https://github.io";
-const L={
-en:{gb:"ℹ️ How it Works",g:"1. Choose Context (Voting/Social/Bank).<br>2. Scan Face ID / Touch ID (Zero data leaves phone).<br>3. Share QR & Proof token.",s:"Hardware-bound Face ID / Touch ID Zero-Knowledge Proof of Humanity. Zero data leaves your device.",tp:"🛡️ Prove Humanity",tv:"🔍 Verify Proof",cl:"Select Verification Context",vb:"🔐 Verify with Face ID / Touch ID",sb:"🤖 Test Sybil / Duplicate Bot Attack",pl:"Paste ZeroHuman Proof Token",cb:"🔍 Validate Human Proof"},
-te:{gb:"ℹ️ ఎలా పనిచేస్తుంది?",g:"1. విభాగం ఎంచుకోండి.<br>2. Face ID / Touch ID స్కాన్ చేయండి.<br>3. వచ్చిన QR & ప్రూఫ్ షేర్ చేయండి.",s:"మీ వ్యక్తిగత డేటా బయటకు ఇవ్వకుండా Face ID / Touch ID ద్వారా మీరు 100% నిజమైన మనిషని నిరూపించుకోండి.",tp:"🛡️ మనిషిగా నిరూపించుకోండి",tv:"🔍 ప్రూఫ్ తనిఖీ చేయండి",cl:"వెరిఫికేషన్ విభాగం ఎంచుకోండి",vb:"🔐 Face ID / Touch ID తో వెరిఫై చేయండి",sb:"🤖 నకిలీ బాట్ అటాక్ టెస్ట్ చేయండి",pl:"ZeroHuman ప్రూఫ్ కోడ్ పేస్ట్ చేయండి",cb:"🔍 ప్రూఫ్ చెక్ చేయండి"},
-hi:{gb:"ℹ️ यह कैसे काम करता है?",g:"1. संदर्भ चुनें।<br>2. Face ID / Touch ID से स्कैन करें।<br>3. अपना QR और प्रूफ शेयर करें।",s:"बिना निजी डेटा साझा किए Face ID / Touch ID से साबित करें कि आप 100% असली इंसान हैं।",tp:"🛡️ इंसान होने का प्रमाण दें",tv:"🔍 प्रूफ की जांच करें",cl:"सत्यापन क्षेत्र चुनें",vb:"🔐 Face ID / Touch ID से सत्यापित करें",sb:"🤖 डुप्लिकेट बॉट अटैक टेस्ट करें",pl:"ZeroHuman प्रूफ कोड पेस्ट करें",cb:"🔍 प्रूफ की सत्यता जांचें"}
+var URL_APP = "https://github.io";
+var L = {
+en: {gb:"ℹ️ How it Works",g:"1. Choose Context (Voting/Social/Bank).<br>2. Scan Face ID / Touch ID (Zero data leaves phone).<br>3. Share QR & Proof token.",s:"Hardware-bound Face ID / Touch ID Zero-Knowledge Proof of Humanity. Zero data leaves your device.",tp:"🛡️ Prove Humanity",tv:"🔍 Verify Proof",cl:"Select Verification Context",vb:"🔐 Verify with Face ID / Touch ID",sb:"🤖 Test Sybil / Duplicate Bot Attack",pl:"Paste ZeroHuman Proof Token",cb:"🔍 Validate Human Proof"},
+te: {gb:"ℹ️ ఎలా పనిచేస్తుంది?",g:"1. విభాగం ఎంచుకోండి.<br>2. Face ID / Touch ID స్కాన్ చేయండి.<br>3. వచ్చిన QR & ప్రూఫ్ షేర్ చేయండి.",s:"మీ వ్యక్తిగత డేటా బయటకు ఇవ్వకుండా Face ID / Touch ID ద్వారా మీరు 100% నిజమైన మనిషని నిరూపించుకోండి.",tp:"🛡️ మనిషిగా నిరూపించుకోండి",tv:"🔍 ప్రూఫ్ తనిఖీ చేయండి",cl:"వెరిఫికేషన్ విభాగం ఎంచుకోండి",vb:"🔐 Face ID / Touch ID తో వెరిఫై చేయండి",sb:"🤖 నకిలీ బాట్ అటాక్ టెస్ట్ చేయండి",pl:"ZeroHuman ప్రూఫ్ కోడ్ పేస్ట్ చేయండి",cb:"🔍 ప్రూఫ్ చెక్ చేయండి"},
+hi: {gb:"ℹ️ यह कैसे काम करता है?",g:"1. संदर्भ चुनें।<br>2. Face ID / Touch ID से स्कैन करें।<br>3. अपना QR और प्रूफ शेयर करें।",s:"बिना निजी डेटा साझा किए Face ID / Touch ID से साबित करें कि आप 100% असली इंसान हैं।",tp:"🛡️ इंसान होने का प्रमाण दें",tv:"🔍 प्रूफ की जांच करें",cl:"सत्यापन क्षेत्र चुनें",vb:"🔐 Face ID / Touch ID से सत्यापित करें",sb:"🤖 डुप्लिकेट बॉट अटैक टेस्ट करें",pl:"ZeroHuman प्रूफ कोड पेस्ट करें",cb:"🔍 प्रूफ की सत्यता जांचें"}
 };
 function sl(k,b){
-document.querySelectorAll('.lb').forEach(function(x){x.classList.remove('on');});
+var btns = document.querySelectorAll('.lb');
+for(var i=0;i<btns.length;i++){btns[i].classList.remove('on');}
 b.classList.add('on');
-var t=L[k];
-document.getElementById('gb').innerText=t.gb;
-document.getElementById('gbox').innerHTML=t.g;
-document.getElementById('sub').innerText=t.s;
-document.getElementById('tp').innerText=t.tp;
-document.getElementById('tv').innerText=t.tv;
-document.getElementById('cl').innerText=t.cl;
-document.getElementById('vb').innerText=t.vb;
-document.getElementById('sb').innerText=t.sb;
-document.getElementById('pl').innerText=t.pl;
-document.getElementById('cb').innerText=t.cb;
+var t = L[k];
+document.getElementById('gb').innerText = t.gb;
+document.getElementById('gbox').innerHTML = t.g;
+document.getElementById('sub').innerText = t.s;
+document.getElementById('tp').innerText = t.tp;
+document.getElementById('tv').innerText = t.tv;
+document.getElementById('cl').innerText = t.cl;
+document.getElementById('vb').innerText = t.vb;
+document.getElementById('sb').innerText = t.sb;
+document.getElementById('pl').innerText = t.pl;
+document.getElementById('cb').innerText = t.cb;
 }
-document.getElementById('gbox').innerHTML=L.en.g;
-function tg(){var g=document.getElementById('gbox');g.style.display=(g.style.display==='block')?'none':'block';}
+document.getElementById('gbox').innerHTML = L.en.g;
+function tg(){
+var g = document.getElementById('gbox');
+g.style.display = (g.style.display === 'block') ? 'none' : 'block';
+}
 function st(t){
-document.getElementById('tp').classList.toggle('on',t==='p');
-document.getElementById('tv').classList.toggle('on',t==='v');
-document.getElementById('ps').style.display=(t==='p')?'block':'none';
-document.getElementById('vs').style.display=(t==='v')?'block':'none';
+document.getElementById('tp').classList.toggle('on', t === 'p');
+document.getElementById('tv').classList.toggle('on', t === 'v');
+document.getElementById('ps').style.display = (t === 'p') ? 'block' : 'none';
+document.getElementById('vs').style.display = (t === 'v') ? 'block' : 'none';
 }
 (function(){
-var c=document.createElement('canvas');c.width=180;c.height=180;var x=c.getContext('2d');
-var g=x.createLinearGradient(0,0,180,180);g.addColorStop(0,'#0f172a');g.addColorStop(0.5,'#1d4ed8');g.addColorStop(1,'#06b6d4');
-x.fillStyle=g;x.fillRect(0,0,180,180);x.beginPath();x.moveTo(90,26);x.lineTo(145,50);x.lineTo(145,95);
-x.quadraticCurveTo(145,136,90,158);x.quadraticCurveTo(35,136,35,95);x.lineTo(35,50);x.closePath();
-x.fillStyle='rgba(255,255,255,0.18)';x.fill();x.lineWidth=6;x.strokeStyle='#38bdf8';x.stroke();
-x.fillStyle='#fff';x.font='bold 52px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('ZH',90,94);
-document.getElementById('appleIcon').href=c.toDataURL('image/png');
+var c = document.createElement('canvas'); c.width = 180; c.height = 180;
+var x = c.getContext('2d');
+var g = x.createLinearGradient(0,0,180,180);
+g.addColorStop(0,'#0f172a'); g.addColorStop(0.5,'#1d4ed8'); g.addColorStop(1,'#06b6d4');
+x.fillStyle = g; x.fillRect(0,0,180,180);
+x.beginPath(); x.moveTo(90,26); x.lineTo(145,50); x.lineTo(145,95);
+x.quadraticCurveTo(145,136,90,158); x.quadraticCurveTo(35,136,35,95);
+x.lineTo(35,50); x.closePath();
+x.fillStyle = 'rgba(255,255,255,0.18)'; x.fill();
+x.lineWidth = 6; x.strokeStyle = '#38bdf8'; x.stroke();
+x.fillStyle = '#fff'; x.font = 'bold 52px sans-serif';
+x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('ZH',90,94);
+document.getElementById('appleIcon').href = c.toDataURL('image/png');
 })();
 function drawQR(c,h){
-var x=c.getContext('2d'),s=130,n=21,cs=s/n;
-x.fillStyle='#fff';x.fillRect(0,0,s,s);x.fillStyle='#0f172a';
-function f(ox,oy){x.fillRect(ox*cs,oy*cs,7*cs,7*cs);x.fillStyle='#fff';x.fillRect((ox+1)*cs,(oy+1)*cs,5*cs,5*cs);x.fillStyle='#0f172a';x.fillRect((ox+2)*cs,(oy+2)*cs,3*cs,3*cs);}
-f(0,0);f(14,0);f(0,14);
-for(var r=0,i=0;r<n;r++){for(var col=0;col<n;col++){if((r<8&&col<8)||(r<8&&col>12)||(r>12&&col<8))continue;if((parseInt(h[i%h.length],16)+r*3+col*7)%2===0)x.fillRect(col*cs,r*cs,cs,cs);i++;}}
+var x = c.getContext('2d'), s = 130, n = 21, cs = s/n;
+x.fillStyle = '#fff'; x.fillRect(0,0,s,s); x.fillStyle = '#0f172a';
+function f(ox,oy){
+x.fillRect(ox*cs,oy*cs,7*cs,7*cs);
+x.fillStyle = '#fff'; x.fillRect((ox+1)*cs,(oy+1)*cs,5*cs,5*cs);
+x.fillStyle = '#0f172a'; x.fillRect((ox+2)*cs,(oy+2)*cs,3*cs,3*cs);
 }
-var pTxt='',ti=null,used=new Set(),seed=localStorage.getItem('zh_s3');
-if(!seed){seed=Array.from(crypto.getRandomValues(new Uint8Array(32))).map(function(b){return b.toString(16).padStart(2,'0');}).join('');localStorage.setItem('zh_s3',seed);}
-async function h512(m){var b=await crypto.subtle.digest('SHA-512',new TextEncoder().encode(m));return Array.from(new Uint8Array(b)).map(function(v){return v.toString(16).padStart(2,'0');}).join('');}
+f(0,0); f(14,0); f(0,14);
+for(var r=0,i=0;r<n;r++){
+for(var col=0;col<n;col++){
+if((r<8&&col<8)||(r<8&&col>12)||(r>12&&col<8)) continue;
+if((parseInt(h[i%h.length],16)+r*3+col*7)%2 === 0) x.fillRect(col*cs,r*cs,cs,cs);
+i++;
+}
+}
+}
+var pTxt = '', ti = null, used = new Set(), seed = localStorage.getItem('zh_s3');
+if(!seed){
+seed = Array.from(crypto.getRandomValues(new Uint8Array(32))).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
+localStorage.setItem('zh_s3',seed);
+}
+async function h512(m){
+var b = await crypto.subtle.digest('SHA-512', new TextEncoder().encode(m));
+return Array.from(new Uint8Array(b)).map(function(v){return v.toString(16).padStart(2,'0');}).join('');
+}
 async function bio(){
+if(window.PublicKeyCredential){
+try{
