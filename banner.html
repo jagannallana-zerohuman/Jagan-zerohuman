@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<body style="background:#070b14;color:#fff;font-family:sans-serif;text-align:center;padding:20px">
+<h3>LinkedIn Banner (1584 x 396)</h3>
+<canvas id="b" width="1584" height="396" style="width:100%;border-radius:12px;border:1px solid #38bdf8"></canvas>
+<br><br>
+<a id="dl" download="ZeroHuman-LinkedIn-Banner.png" style="background:#2563eb;color:#fff;padding:12px 24px;border-radius:10px;text-decoration:none;font-weight:bold">📥 Download HD Banner</a>
+<script>
+var c=document.getElementById('b'),x=c.getContext('2d');
+var g=x.createLinearGradient(0,0,1584,396);
+g.addColorStop(0,'#060913');g.addColorStop(0.5,'#0f2952');g.addColorStop(1,'#041e2e');
+x.fillStyle=g;x.fillRect(0,0,1584,396);
+x.strokeStyle='rgba(56,189,248,0.12)';x.lineWidth=1;
+for(var i=0;i<1584;i+=45){x.beginPath();x.moveTo(i,0);x.lineTo(i,396);x.stroke();}
+for(var j=0;j<396;j+=45){x.beginPath();x.moveTo(0,j);x.lineTo(1584,j);x.stroke();}
+x.beginPath();x.moveTo(1320,85);x.lineTo(1430,130);x.lineTo(1430,220);
+x.quadraticCurveTo(1430,295,1320,335);x.quadraticCurveTo(1210,295,1210,220);
+x.lineTo(1210,130);x.closePath();
+x.fillStyle='rgba(56,189,248,0.15)';x.fill();x.lineWidth=6;x.strokeStyle='#38bdf8';x.stroke();
+x.fillStyle='#ffffff';x.font='bold 56px sans-serif';x.textAlign='center';x.fillText('ZH',1320,228);
+x.textAlign='right';x.fillStyle='#ffffff';x.font='bold 64px sans-serif';
+x.fillText('ZEROHUMAN PROTOCOL',1140,185);
+x.fillStyle='#38bdf8';x.font='bold 28px sans-serif';
+x.fillText('Zero Data Exposed  •  100% Human  •  Quantum-Safe (ML-DSA-65)',1140,245);
+document.getElementById('dl').href=c.toDataURL('image/png');
+</script>
+</body>
+</html>
