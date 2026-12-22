@@ -12,9 +12,9 @@
 *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
 body{background:radial-gradient(circle at top,#1e293b 0%,#070b14 70%);color:#f3f4f6;margin:0;padding:16px;min-height:100vh;display:flex;flex-direction:column;align-items:center}
 .card{max-width:440px;width:100%;background:#111827;border:1px solid rgba(59,130,246,0.35);border-radius:24px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.65)}
-.lbar{display:flex;gap:4px;justify-content:center;margin-bottom:12px;flex-wrap:wrap}
-.lb{background:#1f2937;color:#9ca3af;border:1px solid #374151;padding:5px 8px;border-radius:99px;font-size:11px;font-weight:600;cursor:pointer}
-.lb.on{background:#2563eb;color:#fff}
+.lbar{display:flex;gap:8px;justify-content:center;margin-bottom:14px}
+.lb{background:#1f2937;color:#9ca3af;border:1px solid #374151;padding:6px 14px;border-radius:99px;font-size:12px;font-weight:600;cursor:pointer}
+.lb.on{background:#2563eb;color:#fff;border-color:#3b82f6}
 .tr{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .bdg{background:rgba(59,130,246,0.15);color:#60a5fa;padding:5px 10px;border-radius:99px;font-size:11px;font-weight:600}
 .gb{background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.3);padding:5px 10px;border-radius:99px;font-size:11px;font-weight:600;cursor:pointer}
@@ -22,7 +22,7 @@ body{background:radial-gradient(circle at top,#1e293b 0%,#070b14 70%);color:#f3f
 h1{margin:0 0 6px 0;font-size:26px}
 .sub{color:#9ca3af;font-size:13px;line-height:1.4;margin-bottom:16px}
 .tabs{display:flex;background:#0f172a;padding:4px;border-radius:12px;margin-bottom:16px}
-.tab{flex:1;padding:9px;font-size:13px;font-weight:700;border-radius:9px;cursor:pointer;color:#9ca3af;border:none;background:transparent}
+.tab{flex:1;padding:10px;font-size:13px;font-weight:700;border-radius:9px;cursor:pointer;color:#9ca3af;border:none;background:transparent}
 .tab.on{background:#2563eb;color:#fff}
 label{display:block;font-size:12px;color:#9ca3af;margin-bottom:5px}
 select,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid #374151;background:#1f2937;color:#fff;font-size:14px;margin-bottom:14px}
@@ -48,9 +48,6 @@ textarea{font-family:monospace;font-size:12px}
 <button class="lb on" onclick="sl('en',this)">English</button>
 <button class="lb" onclick="sl('te',this)">తెలుగు</button>
 <button class="lb" onclick="sl('hi',this)">हिन्दी</button>
-<button class="lb" onclick="sl('ta',this)">தமிழ்</button>
-<button class="lb" onclick="sl('ml',this)">മലയാളം</button>
-<button class="lb" onclick="sl('kn',this)">ಕನ್ನಡ</button>
 </div>
 <div class="tr">
 <span class="bdg">🛡️ v1.0 • Quantum-Safe ZK</span>
@@ -87,13 +84,48 @@ const URL_APP="https://github.io";
 const L={
 en:{gb:"ℹ️ How it Works",g:"1. Choose Context (Voting/Social/Bank).<br>2. Scan Face ID / Touch ID (Zero data leaves phone).<br>3. Share QR & Proof token.",s:"Hardware-bound Face ID / Touch ID Zero-Knowledge Proof of Humanity. Zero data leaves your device.",tp:"🛡️ Prove Humanity",tv:"🔍 Verify Proof",cl:"Select Verification Context",vb:"🔐 Verify with Face ID / Touch ID",sb:"🤖 Test Sybil / Duplicate Bot Attack",pl:"Paste ZeroHuman Proof Token",cb:"🔍 Validate Human Proof"},
 te:{gb:"ℹ️ ఎలా పనిచేస్తుంది?",g:"1. విభాగం ఎంచుకోండి.<br>2. Face ID / Touch ID స్కాన్ చేయండి.<br>3. వచ్చిన QR & ప్రూఫ్ షేర్ చేయండి.",s:"మీ వ్యక్తిగత డేటా బయటకు ఇవ్వకుండా Face ID / Touch ID ద్వారా మీరు 100% నిజమైన మనిషని నిరూపించుకోండి.",tp:"🛡️ మనిషిగా నిరూపించుకోండి",tv:"🔍 ప్రూఫ్ తనిఖీ చేయండి",cl:"వెరిఫికేషన్ విభాగం ఎంచుకోండి",vb:"🔐 Face ID / Touch ID తో వెరిఫై చేయండి",sb:"🤖 నకిలీ బాట్ అటాక్ టెస్ట్ చేయండి",pl:"ZeroHuman ప్రూఫ్ కోడ్ పేస్ట్ చేయండి",cb:"🔍 ప్రూఫ్ చెక్ చేయండి"},
-hi:{gb:"ℹ️ यह कैसे काम करता है?",g:"1. संदर्भ चुनें।<br>2. Face ID / Touch ID से स्कैन करें।<br>3. अपना QR और प्रूफ शेयर करें।",s:"बिना निजी डेटा साझा किए Face ID / Touch ID से साबित करें कि आप 100% असली इंसान हैं।",tp:"🛡️ इंसान होने का प्रमाण दें",tv:"🔍 प्रूफ की जांच करें",cl:"सत्यापन क्षेत्र चुनें",vb:"🔐 Face ID / Touch ID से सत्यापित करें",sb:"🤖 डुप्लिकेट बॉट अटैक टेस्ट करें",pl:"ZeroHuman प्रूफ कोड पेस्ट करें",cb:"🔍 प्रूफ की सत्यता जांचें"},
-ta:{gb:"ℹ️ இது எப்படி வேலை செய்கிறது?",g:"1. பிரிவைத் தேர்ந்தெடுக்கவும்.<br>2. Face ID / Touch ID ஸ்கேன் செய்யவும்.<br>3. QR ஆதாரத்தைப் பகிரவும்.",s:"தனிப்பட்ட தரவை வெளியிடாமல் Face ID / Touch ID மூலம் நீங்கள் 100% உண்மையான மனிதர் என நிரூபிக்கவும்.",tp:"🛡️ மனிதர் என நிரூபிக்கவும்",tv:"🔍 ஆதாரத்தைச் சரிபார்க்கவும்",cl:"சரிபார்ப்பு பிரிவைத் தேர்ந்தெடுக்கவும்",vb:"🔐 Face ID / Touch ID மூலம் சரிபார்க்கவும்",sb:"🤖 போலி பாட் தாக்குதலைச் சோதிக்கவும்",pl:"ZeroHuman ஆதாரத்தை ஒட்டவும்",cb:"🔍 ஆதாரத்தைச் சரிபார்க்கவும்"},
-ml:{gb:"ℹ️ ഇത് എങ്ങനെ പ്രവർത്തിക്കുന്നു?",g:"1. വിഭാഗം തിരഞ്ഞെടുക്കുക.<br>2. Face ID / Touch ID സ്കാൻ ചെയ്യുക.<br>3. QR പ്രൂഫ് ഷെയർ ചെയ്യുക.",s:"വ്യക്തിഗത വിവരങ്ങൾ പുറത്തുവിടാതെ Face ID / Touch ID വഴി നിങ്ങൾ 100% യഥാർത്ഥ മനുഷ്യനാണെന്ന് തെളിയിക്കുക.",tp:"🛡️ മനുഷ്യനാണെന്ന് തെളിയിക്കുക",tv:"🔍 പ്രൂഫ് പരിശോധിക്കുക",cl:"പരിശോധനാ വിഭാഗം തിരഞ്ഞെടുക്കുക",vb:"🔐 Face ID / Touch ID വഴി പരിശോധിക്കുക",sb:"🤖 വ്യാജ ബോട്ട് ആക്രമണം പരിശോധിക്കുക",pl:"ZeroHuman പ്രൂഫ് കോഡ് പേസ്റ്റ് ചെയ്യുക",cb:"🔍 പ്രൂഫ് പരിശോധിക്കുക"},
-kn:{gb:"ℹ️ ಇದು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ?",g:"1. ವಿಭಾಗವನ್ನು ಆಯ್ಕೆಮಾಡಿ.<br>2. Face ID / Touch ID ಸ್ಕ್ಯಾನ್ ಮಾಡಿ.<br>3. QR ಪ್ರೂಫ್ ಹಂಚಿಕೊಳ್ಳಿ.",s:"ವೈಯಕ್ತಿಕ ಡೇಟಾ ನೀಡದೆ Face ID / Touch ID ಮೂಲಕ ನೀವು 100% ನಿಜವಾದ ಮನುಷ್ಯ ಎಂದು ಸಾಬೀತುಪಡಿಸಿ.",tp:"🛡️ ಮನುಷ್ಯ ಎಂದು ಸಾಬೀತುಪಡಿಸಿ",tv:"🔍 ಪ್ರೂಫ್ ಪರಿಶೀಲಿಸಿ",cl:"ಪರಿಶೀಲನಾ ವಿಭಾಗವನ್ನು ಆಯ್ಕೆಮಾಡಿ",vb:"🔐 Face ID / Touch ID ಮೂಲಕ ಪರಿಶೀಲಿಸಿ",sb:"🤖 ನಕಲಿ ಬಾಟ್ ದಾಳಿ ಪರೀಕ್ಷಿಸಿ",pl:"ZeroHuman ಪ್ರೂಫ್ ಕೋಡ್ ಅಂಟಿಸಿ",cb:"🔍 ಪ್ರೂಫ್ ಪರಿಶೀಲಿಸಿ"}
+hi:{gb:"ℹ️ यह कैसे काम करता है?",g:"1. संदर्भ चुनें।<br>2. Face ID / Touch ID से स्कैन करें।<br>3. अपना QR और प्रूफ शेयर करें।",s:"बिना निजी डेटा साझा किए Face ID / Touch ID से साबित करें कि आप 100% असली इंसान हैं।",tp:"🛡️ इंसान होने का प्रमाण दें",tv:"🔍 प्रूफ की जांच करें",cl:"सत्यापन क्षेत्र चुनें",vb:"🔐 Face ID / Touch ID से सत्यापित करें",sb:"🤖 डुप्लिकेट बॉट अटैक टेस्ट करें",pl:"ZeroHuman प्रूफ कोड पेस्ट करें",cb:"🔍 प्रूफ की सत्यता जांचें"}
 };
-function sl(k,b){document.querySelectorAll('.lb').forEach(x=>x.classList.remove('on'));b.classList.add('on');const t=L[k];gb.innerText=t.gb;gbox.innerHTML=t.g;sub.innerText=t.s;tp.innerText=t.tp;tv.innerText=t.tv;cl.innerText=t.cl;vb.innerText=t.vb;sb.innerText=t.sb;pl.innerText=t.pl;cb.innerText=t.cb;}
-gbox.innerHTML=L.en.g;
-function tg(){gbox.style.display=gbox.style.display==='block'?'none':'block';}
-function st(t){tp.classList.toggle('on',t==='p');tv.classList.toggle('on',t==='v');ps.style.display=t==='p'?'block':'none';vs.style.display=t==='v'?'block':'none';}
-(function(){var c=document.createElement('canvas');c.width=180;c.height=180;var x=c.getContext('2d'),g=x.createLinearGradient(0,0,180,180);g.addColorStop(0,'#0f172a');g.addColorStop(0.5,'#1d4ed8');g.addColorStop(1,'#06b6d4');x.fillStyle=g;x.fillRect(0,0,180,180);x.beginPath();x.moveTo(90,26);x.lineTo(145,50);x.lineTo(145,95);x.quadraticCurveTo(145,136,90,158);x.quadraticCurveTo(35,136,35,95);x.lineTo(35,50);x.closePath();x.fillStyle='rgba(255,255,255,0.18)';x.fill();x.lineWidth=6;x.strokeStyle='#38bdf8';x.stroke();x.fillStyle='#fff';x.font='bold 52px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('ZH',90,94);appleIcon.href=c.toDataURL('image/png');})();
+function sl(k,b){
+document.querySelectorAll('.lb').forEach(function(x){x.classList.remove('on');});
+b.classList.add('on');
+var t=L[k];
+document.getElementById('gb').innerText=t.gb;
+document.getElementById('gbox').innerHTML=t.g;
+document.getElementById('sub').innerText=t.s;
+document.getElementById('tp').innerText=t.tp;
+document.getElementById('tv').innerText=t.tv;
+document.getElementById('cl').innerText=t.cl;
+document.getElementById('vb').innerText=t.vb;
+document.getElementById('sb').innerText=t.sb;
+document.getElementById('pl').innerText=t.pl;
+document.getElementById('cb').innerText=t.cb;
+}
+document.getElementById('gbox').innerHTML=L.en.g;
+function tg(){var g=document.getElementById('gbox');g.style.display=(g.style.display==='block')?'none':'block';}
+function st(t){
+document.getElementById('tp').classList.toggle('on',t==='p');
+document.getElementById('tv').classList.toggle('on',t==='v');
+document.getElementById('ps').style.display=(t==='p')?'block':'none';
+document.getElementById('vs').style.display=(t==='v')?'block':'none';
+}
+(function(){
+var c=document.createElement('canvas');c.width=180;c.height=180;var x=c.getContext('2d');
+var g=x.createLinearGradient(0,0,180,180);g.addColorStop(0,'#0f172a');g.addColorStop(0.5,'#1d4ed8');g.addColorStop(1,'#06b6d4');
+x.fillStyle=g;x.fillRect(0,0,180,180);x.beginPath();x.moveTo(90,26);x.lineTo(145,50);x.lineTo(145,95);
+x.quadraticCurveTo(145,136,90,158);x.quadraticCurveTo(35,136,35,95);x.lineTo(35,50);x.closePath();
+x.fillStyle='rgba(255,255,255,0.18)';x.fill();x.lineWidth=6;x.strokeStyle='#38bdf8';x.stroke();
+x.fillStyle='#fff';x.font='bold 52px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('ZH',90,94);
+document.getElementById('appleIcon').href=c.toDataURL('image/png');
+})();
+function drawQR(c,h){
+var x=c.getContext('2d'),s=130,n=21,cs=s/n;
+x.fillStyle='#fff';x.fillRect(0,0,s,s);x.fillStyle='#0f172a';
+function f(ox,oy){x.fillRect(ox*cs,oy*cs,7*cs,7*cs);x.fillStyle='#fff';x.fillRect((ox+1)*cs,(oy+1)*cs,5*cs,5*cs);x.fillStyle='#0f172a';x.fillRect((ox+2)*cs,(oy+2)*cs,3*cs,3*cs);}
+f(0,0);f(14,0);f(0,14);
+for(var r=0,i=0;r<n;r++){for(var col=0;col<n;col++){if((r<8&&col<8)||(r<8&&col>12)||(r>12&&col<8))continue;if((parseInt(h[i%h.length],16)+r*3+col*7)%2===0)x.fillRect(col*cs,r*cs,cs,cs);i++;}}
+}
+var pTxt='',ti=null,used=new Set(),seed=localStorage.getItem('zh_s3');
+if(!seed){seed=Array.from(crypto.getRandomValues(new Uint8Array(32))).map(function(b){return b.toString(16).padStart(2,'0');}).join('');localStorage.setItem('zh_s3',seed);}
+async function h512(m){var b=await crypto.subtle.digest('SHA-512',new TextEncoder().encode(m));return Array.from(new Uint8Array(b)).map(function(v){return v.toString(16).padStart(2,'0');}).join('');}
+async function bio(){
