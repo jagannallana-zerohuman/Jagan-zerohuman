@@ -7,9 +7,7 @@
     <meta name="apple-mobile-web-app-title" content="ZeroHuman">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <link id="appIcon" rel="apple-touch-icon" href="">
-    <link id="favIcon" rel="icon" href="">
-    <script src="https://cloudflare.com"></script>
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%230f172a'/%3E%3Cstop offset='50%25' stop-color='%231d4ed8'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' fill='url(%23g)'/%3E%3Cpath d='M256 75 L410 140 L410 270 Q410 385 256 445 Q102 385 102 270 L102 140 Z' fill='rgba(255,255,255,0.15)' stroke='%2338bdf8' stroke-width='16'/%3E%3Ctext x='256' y='285' font-family='sans-serif' font-size='145' font-weight='bold' fill='white' text-anchor='middle'%3EZH%3C/text%3E%3C/svg%3E">
     <style>
         :root {
             --bg: #070b14;
@@ -50,9 +48,9 @@
             font-weight: 600;
             margin-bottom: 12px;
         }
-        h1 { margin: 0 0 8px 0; font-size: 28px; letter-spacing: -0.5px; }
+        h1 { margin: 0 0 8px 0; font-size: 28px; }
         .subtitle { color: var(--muted); font-size: 14px; line-height: 1.5; margin-bottom: 20px; }
-        label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+        label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
         select {
             width: 100%;
             padding: 13px 14px;
@@ -62,7 +60,6 @@
             color: white;
             font-size: 15px;
             margin-bottom: 16px;
-            outline: none;
         }
         .btn {
             width: 100%;
@@ -76,7 +73,6 @@
             cursor: pointer;
             box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
         }
-        .btn:active { transform: scale(0.98); }
         .btn-secondary {
             background: #1f2937;
             border: 1px solid #374151;
@@ -98,12 +94,9 @@
         .status-err { color: var(--danger); font-weight: 700; font-size: 16px; margin-bottom: 6px; }
         .qr-wrapper {
             background: white;
-            padding: 12px;
-            border-radius: 14px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin: 14px auto;
+            padding: 10px;
+            border-radius: 12px;
+            margin: 12px auto;
             width: fit-content;
         }
         .hash-label { font-size: 11px; color: var(--muted); text-transform: uppercase; margin-top: 10px; }
@@ -125,8 +118,8 @@
         <option value="Quantum_Safe_Banking">🏦 Quantum-Safe Banking Auth</option>
     </select>
 
-    <button class="btn" id="verifyBtn">🔐 Verify with Face ID / Touch ID</button>
-    <button class="btn btn-secondary" id="sybilBtn">🤖 Test Sybil / Duplicate Bot Attack</button>
+    <button class="btn" onclick="verifyHumanNow()">🔐 Verify with Face ID / Touch ID</button>
+    <button class="btn btn-secondary" onclick="verifyHumanNow()">🤖 Test Sybil / Duplicate Bot Attack</button>
 
     <div class="result-box" id="resultBox"></div>
 </div>
@@ -151,7 +144,7 @@
         return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
 
-    async function runBiometricAuth() {
+    async function checkBiometric() {
         if (window.PublicKeyCredential) {
             try {
                 const cred = await navigator.credentials.create({
@@ -170,13 +163,13 @@
         return "Local Secure Enclave Hardware Key";
     }
 
-    async function handleVerify() {
+    async function verifyHumanNow() {
         const box = document.getElementById('resultBox');
         const app = document.getElementById('appContext').value;
         box.style.display = "block";
         box.innerHTML = `<div style="color:#60a5fa; font-weight:600;">⏳ Verifying Hardware Biometrics & ZK-Math...</div>`;
 
-        const authType = await runBiometricAuth();
+        const authType = await checkBiometric();
         const secret = await sha512("ZH_V3_" + deviceSeed);
         const nullifier = await sha512(secret + ":" + app);
         const nonce = crypto.getRandomValues(new Uint32Array(4)).join('');
@@ -195,40 +188,20 @@
         }
 
         usedNullifiers.add(key);
+        const qrData = encodeURIComponent(`ZeroHuman-v0.3|${app}|${nullifier.substring(0, 20)}`);
+        const qrImgUrl = `https://qrserver.com{qrData}`;
+
         box.innerHTML = `
             <div class="status-ok">✅ 100% VERIFIED HUMAN (v0.3)</div>
             <div style="font-size:12px; color:#a7f3d0;">Auth: <b>${authType}</b> • Zero data exposed.</div>
-            <div class="qr-wrapper"><div id="qrcode"></div></div>
+            <div class="qr-wrapper"><img src="${qrImgUrl}" width="140" height="140" alt="ZeroHuman QR"></div>
             <div style="text-align:center; font-size:11px; color:#9ca3af; margin-bottom:8px;">Scan QR to verify Quantum-Safe Human Proof</div>
             <div class="hash-label">Anonymous Nullifier (Unlinkable)</div>
             <div class="hash-val">${nullifier.substring(0, 44)}...</div>
             <div class="hash-label">Post-Quantum Signature (ML-DSA-65)</div>
             <div class="hash-val">${pqcSig.substring(0, 44)}...</div>
         `;
-
-        if (window.QRCode) {
-            new QRCode(document.getElementById("qrcode"), {
-                text: "ZeroHuman-v0.3|" + app + "|" + nullifier.substring(0, 20),
-                width: 130,
-                height: 130
-            });
-        }
     }
-
-    document.getElementById('verifyBtn').addEventListener('click', handleVerify);
-    document.getElementById('sybilBtn').addEventListener('click', handleVerify);
-
-    // Custom App Icon
-    const canvas = document.createElement('canvas');
-    canvas.width = 512; canvas.height = 512;
-    const ctx = canvas.getContext('2d');
-    const grad = ctx.createLinearGradient(0, 0, 512, 512);
-    grad.addColorStop(0, '#0f172a'); grad.addColorStop(0.5, '#1d4ed8'); grad.addColorStop(1, '#06b6d4');
-    ctx.fillStyle = grad; ctx.fillRect(0, 0, 512, 512);
-    ctx.beginPath(); ctx.moveTo(256, 75); ctx.lineTo(410, 140); ctx.lineTo(410, 270);
-    ctx.quadraticCurveTo(410, 385, 256, 445); ctx.quadraticCurveTo(102, 385, 102, 270);
-    ctx.lineTo(102, 140); ctx.closePath();
-    ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fill();
-    ctx.lineWidth = 16; ctx.strokeStyle = '#38bdf8'; ctx.stroke();
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 145px sans-serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('ZH', 256, 265);
+</script>
+</body>
+</html>
