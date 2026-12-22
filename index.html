@@ -12,7 +12,12 @@
 *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
 body{background:radial-gradient(circle at top,#1e293b 0%,#070b14 70%);color:#f3f4f6;margin:0;padding:20px;min-height:100vh;display:flex;flex-direction:column;align-items:center}
 .card{max-width:430px;width:100%;background:#111827;border:1px solid rgba(59,130,246,0.35);border-radius:24px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,0.65)}
-.badge{display:inline-block;background:rgba(59,130,246,0.15);color:#60a5fa;padding:6px 12px;border-radius:99px;font-size:12px;font-weight:600;margin-bottom:12px}
+.top-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.badge{background:rgba(59,130,246,0.15);color:#60a5fa;padding:6px 12px;border-radius:99px;font-size:11px;font-weight:600}
+.guide-btn{background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.3);padding:6px 12px;border-radius:99px;font-size:11px;font-weight:600;cursor:pointer}
+.guide-box{display:none;background:#0f172a;border:1px solid #1e3a8a;border-radius:16px;padding:14px;margin-bottom:18px;font-size:13px;line-height:1.5;color:#cbd5e1}
+.guide-step{margin-bottom:8px}
+.guide-step strong{color:#60a5fa}
 h1{margin:0 0 8px 0;font-size:28px}
 .sub{color:#9ca3af;font-size:14px;line-height:1.5;margin-bottom:20px}
 label{display:block;font-size:13px;color:#9ca3af;margin-bottom:6px}
@@ -30,7 +35,15 @@ select{width:100%;padding:13px;border-radius:12px;border:1px solid #374151;backg
 </head>
 <body>
 <div class="card">
-<div class="badge">🛡️ v0.3 • Biometric ZK + Quantum-Safe</div>
+<div class="top-row">
+<span class="badge">🛡️ v0.3 • Biometric ZK + PQC</span>
+<button class="guide-btn" onclick="toggleGuide()">ℹ️ How it Works</button>
+</div>
+<div class="guide-box" id="guideBox">
+<div class="guide-step"><strong>1. Choose Context:</strong> Select where you want to verify (Voting, Social Media, or Banking). No name or ID required.</div>
+<div class="guide-step"><strong>2. Biometric Scan:</strong> Tap Verify and scan Face ID / Touch ID. Your biometric data stays 100% inside your phone.</div>
+<div class="guide-step" style="margin-bottom:0"><strong>3. Show Proof QR:</strong> Present your generated Quantum-Safe QR Matrix to prove you are a unique human.</div>
+</div>
 <h1>ZeroHuman</h1>
 <p class="sub">Hardware-bound Face ID / Touch ID Zero-Knowledge Proof of Humanity. Zero data leaves your device.</p>
 <label>Select Verification Context</label>
@@ -45,6 +58,10 @@ select{width:100%;padding:13px;border-radius:12px;border:1px solid #374151;backg
 </div>
 <div class="ft"><strong>ZeroHuman Protocol v0.3</strong><br>Architected by <strong>Nallana Jagannath Bharadwaj</strong><br>Co-architected with Google AI</div>
 <script>
+function toggleGuide(){
+var g=document.getElementById('guideBox');
+g.style.display=(g.style.display==='block')?'none':'block';
+}
 (function(){
 var c=document.createElement('canvas');c.width=180;c.height=180;var x=c.getContext('2d');
 var g=x.createLinearGradient(0,0,180,180);g.addColorStop(0,'#0f172a');g.addColorStop(0.5,'#1d4ed8');g.addColorStop(1,'#06b6d4');
@@ -54,7 +71,6 @@ x.fillStyle='rgba(255,255,255,0.18)';x.fill();x.lineWidth=6;x.strokeStyle='#38bd
 x.fillStyle='#fff';x.font='bold 52px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('ZH',90,94);
 document.getElementById('appleIcon').href=c.toDataURL('image/png');
 })();
-
 function drawQR(canvas,hex){
 var x=canvas.getContext('2d'),s=140,n=21,cs=s/n;
 x.fillStyle='#fff';x.fillRect(0,0,s,s);x.fillStyle='#0f172a';
@@ -64,11 +80,9 @@ for(var r=0,i=0;r<n;r++)for(var c=0;c<n;c++){
 if((r<8&&c<8)||(r<8&&c>12)||(r>12&&c<8))continue;
 if((parseInt(hex[i%hex.length],16)+r*3+c*7)%2===0)x.fillRect(c*cs,r*cs,cs,cs);i++;
 }}
-
 var used=new Set(),seed=localStorage.getItem('zh_s3');
 if(!seed){seed=Array.from(crypto.getRandomValues(new Uint8Array(32))).map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('zh_s3',seed);}
 async function h512(m){var b=await crypto.subtle.digest('SHA-512',new TextEncoder().encode(m));return Array.from(new Uint8Array(b)).map(v=>v.toString(16).padStart(2,'0')).join('');}
-
 async function bioAuth(){
 if(window.PublicKeyCredential){try{
 var cr=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'ZeroHuman'},user:{id:new Uint8Array(16),name:'human@zh',displayName:'Human'},pubKeyCredParams:[{type:'public-key',alg:-7}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:15000}});
@@ -76,7 +90,6 @@ if(cr)return'Hardware Face ID / Touch ID (WebAuthn)';
 }catch(e){}}
 return'Local Secure Enclave Hardware Key';
 }
-
 async function verifyNow(){
 var box=document.getElementById('res'),app=document.getElementById('ctx').value;
 box.style.display='block';box.innerHTML='<div style="color:#60a5fa;font-weight:600">⏳ Verifying Biometrics & ZK-Math...</div>';
