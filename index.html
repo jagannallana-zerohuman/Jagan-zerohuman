@@ -17,13 +17,9 @@ body{background:radial-gradient(circle at top,#1e293b 0%,#070b14 70%);color:#f3f
 .gb{background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.3);padding:6px 12px;border-radius:99px;font-size:11px;font-weight:600;cursor:pointer}
 .gbox{display:none;background:#0f172a;border:1px solid #1e3a8a;border-radius:14px;padding:12px;margin-bottom:16px;font-size:12px;line-height:1.5;color:#cbd5e1}
 h1{margin:0 0 8px 0;font-size:28px}
-.sub{color:#9ca3af;font-size:14px;line-height:1.5;margin-bottom:18px}
-.tabs{display:flex;background:#0f172a;padding:4px;border-radius:12px;margin-bottom:18px}
-.tab{flex:1;padding:10px;font-size:13px;font-weight:700;border-radius:9px;cursor:pointer;color:#9ca3af;border:none;background:transparent}
-.tab.on{background:#2563eb;color:#fff}
+.sub{color:#9ca3af;font-size:14px;line-height:1.5;margin-bottom:20px}
 label{display:block;font-size:13px;color:#9ca3af;margin-bottom:6px}
-select,textarea{width:100%;padding:13px;border-radius:12px;border:1px solid #374151;background:#1f2937;color:#fff;font-size:14px;margin-bottom:16px}
-textarea{font-family:monospace;font-size:12px}
+select{width:100%;padding:13px;border-radius:12px;border:1px solid #374151;background:#1f2937;color:#fff;font-size:15px;margin-bottom:16px}
 .btn{width:100%;padding:15px;border:none;border-radius:14px;background:linear-gradient(135deg,#2563eb,#06b6d4);color:#fff;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(37,99,235,0.4)}
 .btn2{background:#1f2937;border:1px solid #374151;margin-top:10px;box-shadow:none;font-size:14px;padding:12px}
 .srow{display:flex;gap:8px;margin-top:12px}
@@ -42,23 +38,16 @@ textarea{font-family:monospace;font-size:12px}
 <body>
 <div class="card">
 <div class="tr">
-<span class="badge">🛡️ v0.6 • Biometric ZK + PQC</span>
+<span class="badge">🛡️ v0.5 • Biometric ZK + PQC</span>
 <button class="gb" onclick="tg()">ℹ️ How it Works</button>
 </div>
 <div class="gbox" id="gbox">
-<b>1. Prove Humanity:</b> Select context and scan Face ID / Touch ID. Zero data leaves your device.<br>
-<b>2. Share Token:</b> Send your Quantum-Safe QR & Proof within 5 minutes.<br>
-<b>3. Verify Proof:</b> Anyone can paste the token in the Verify tab to confirm it is authentic.
+<b>1. Choose Context:</b> Select Voting, Social, or Banking.<br>
+<b>2. Biometric Scan:</b> Tap Verify with Face ID / Touch ID. Zero data leaves your device.<br>
+<b>3. Share Proof:</b> Send your Quantum-Safe QR & Proof within 5 minutes.
 </div>
 <h1>ZeroHuman</h1>
 <p class="sub">Hardware-bound Face ID / Touch ID Zero-Knowledge Proof of Humanity. Zero data leaves your device.</p>
-
-<div class="tabs">
-<button class="tab on" id="tp" onclick="st('p')">🛡️ Prove Humanity</button>
-<button class="tab" id="tv" onclick="st('v')">🔍 Verify Proof</button>
-</div>
-
-<div id="ps">
 <label>Select Verification Context</label>
 <select id="ctx">
 <option value="Global_Digital_Voting_2026">🗳️ Global Digital Voting 2026</option>
@@ -69,24 +58,10 @@ textarea{font-family:monospace;font-size:12px}
 <button class="btn btn2" onclick="verifyNow()">🤖 Test Sybil / Duplicate Bot Attack</button>
 <div class="res" id="res"></div>
 </div>
-
-<div id="vs" style="display:none">
-<label>Paste ZeroHuman Proof Token to Validate</label>
-<textarea id="pin" rows="4" placeholder="Paste shared ZH1|... proof token here..."></textarea>
-<button class="btn" onclick="checkProof()">🔍 Validate Human Proof</button>
-<div class="res" id="vres"></div>
-</div>
-</div>
-<div class="ft"><strong>ZeroHuman Protocol v0.6</strong><br>Architected by <strong>Nallana Jagannath Bharadwaj</strong><br>Co-architected with Google AI</div>
+<div class="ft"><strong>ZeroHuman Protocol v0.5</strong><br>Architected by <strong>Nallana Jagannath Bharadwaj</strong><br>Co-architected with Google AI</div>
 <script>
 var pTxt='',ti=null;
 function tg(){var g=document.getElementById('gbox');g.style.display=(g.style.display==='block')?'none':'block';}
-function st(t){
-document.getElementById('tp').classList.toggle('on',t==='p');
-document.getElementById('tv').classList.toggle('on',t==='v');
-document.getElementById('ps').style.display=(t==='p')?'block':'none';
-document.getElementById('vs').style.display=(t==='v')?'block':'none';
-}
 (function(){
 var c=document.createElement('canvas');c.width=180;c.height=180;var x=c.getContext('2d');
 var g=x.createLinearGradient(0,0,180,180);g.addColorStop(0,'#0f172a');g.addColorStop(0.5,'#1d4ed8');g.addColorStop(1,'#06b6d4');
@@ -149,3 +124,19 @@ return;
 used.add(k);
 var tok='ZH1|'+app+'|'+nul.slice(0,24)+'|'+ts+'|'+sig.slice(0,24);
 pTxt='🛡️ ZeroHuman Verified Proof\nToken: '+tok+'\nVerify: https://github.io';
+box.innerHTML='<div class="ok">✅ 100% VERIFIED HUMAN</div><div style="font-size:12px;color:#a7f3d0">Auth: <b>'+auth+'</b> • Zero data exposed.</div><div class="tmr" id="tmr">⏳ Valid for: 5:00 (Anti-Replay Protection)</div><div class="qr"><canvas id="qrc" width="140" height="140"></canvas></div><div class="srow"><button class="bs" onclick="shareProof()">📤 Share QR & Proof</button><button class="bc" id="cbtn" onclick="copyProof()">📋 Copy Proof</button></div><div class="lbl">Cryptographic Proof Token</div><div class="val">'+tok+'</div>';
+drawQR(document.getElementById('qrc'),nul);
+if(ti)clearInterval(ti);
+var secLeft=300;
+ti=setInterval(function(){
+secLeft--;
+var el=document.getElementById('tmr');
+if(!el){clearInterval(ti);return;}
+if(secLeft<=0){el.innerText='⚠️ Proof Expired! Generate a fresh proof.';el.style.color='#ef4444';clearInterval(ti);return;}
+var m=Math.floor(secLeft/60),s=secLeft%60;
+el.innerText='⏳ Valid for: '+m+':'+(s<10?'0':'')+s+' (Anti-Replay Protection)';
+},1000);
+}
+</script>
+</body>
+</html>
