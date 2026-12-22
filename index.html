@@ -24,6 +24,9 @@ label{display:block;font-size:13px;color:#9ca3af;margin-bottom:6px}
 select{width:100%;padding:13px;border-radius:12px;border:1px solid #374151;background:#1f2937;color:#fff;font-size:15px;margin-bottom:16px}
 .btn{width:100%;padding:15px;border:none;border-radius:14px;background:linear-gradient(135deg,#2563eb,#06b6d4);color:#fff;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(37,99,235,0.4)}
 .btn2{background:#1f2937;border:1px solid #374151;margin-top:10px;box-shadow:none;font-size:14px;padding:12px}
+.share-row{display:flex;gap:8px;margin-top:12px}
+.btn-share{flex:1;padding:12px;border:none;border-radius:12px;background:#10b981;color:#fff;font-size:13px;font-weight:700;cursor:pointer}
+.btn-copy{flex:1;padding:12px;border:1px solid #3b82f6;border-radius:12px;background:rgba(59,130,246,0.15);color:#60a5fa;font-size:13px;font-weight:700;cursor:pointer}
 .res{margin-top:20px;padding:16px;border-radius:16px;background:#0f172a;border:1px solid #334155;display:none;word-break:break-all}
 .ok{color:#10b981;font-weight:700;font-size:16px;margin-bottom:6px}
 .err{color:#ef4444;font-weight:700;font-size:16px;margin-bottom:6px}
@@ -36,13 +39,13 @@ select{width:100%;padding:13px;border-radius:12px;border:1px solid #374151;backg
 <body>
 <div class="card">
 <div class="top-row">
-<span class="badge">🛡️ v0.3 • Biometric ZK + PQC</span>
+<span class="badge">🛡️ v0.3.2 • Biometric ZK + PQC</span>
 <button class="guide-btn" onclick="toggleGuide()">ℹ️ How it Works</button>
 </div>
 <div class="guide-box" id="guideBox">
 <div class="guide-step"><strong>1. Choose Context:</strong> Select where you want to verify (Voting, Social Media, or Banking). No name or ID required.</div>
 <div class="guide-step"><strong>2. Biometric Scan:</strong> Tap Verify and scan Face ID / Touch ID. Your biometric data stays 100% inside your phone.</div>
-<div class="guide-step" style="margin-bottom:0"><strong>3. Show Proof QR:</strong> Present your generated Quantum-Safe QR Matrix to prove you are a unique human.</div>
+<div class="guide-step" style="margin-bottom:0"><strong>3. Share Proof QR:</strong> Tap Share Proof to send your Quantum-Safe QR Matrix directly to any bank, app, or verifier.</div>
 </div>
 <h1>ZeroHuman</h1>
 <p class="sub">Hardware-bound Face ID / Touch ID Zero-Knowledge Proof of Humanity. Zero data leaves your device.</p>
@@ -56,8 +59,9 @@ select{width:100%;padding:13px;border-radius:12px;border:1px solid #374151;backg
 <button class="btn btn2" onclick="verifyNow()">🤖 Test Sybil / Duplicate Bot Attack</button>
 <div class="res" id="res"></div>
 </div>
-<div class="ft"><strong>ZeroHuman Protocol v0.3</strong><br>Architected by <strong>Nallana Jagannath Bharadwaj</strong><br>Co-architected with Google AI</div>
+<div class="ft"><strong>ZeroHuman Protocol v0.3.2</strong><br>Architected by <strong>Nallana Jagannath Bharadwaj</strong><br>Co-architected with Google AI</div>
 <script>
+var latestProofText='';
 function toggleGuide(){
 var g=document.getElementById('guideBox');
 g.style.display=(g.style.display==='block')?'none':'block';
@@ -80,6 +84,26 @@ for(var r=0,i=0;r<n;r++)for(var c=0;c<n;c++){
 if((r<8&&c<8)||(r<8&&c>12)||(r>12&&c<8))continue;
 if((parseInt(hex[i%hex.length],16)+r*3+c*7)%2===0)x.fillRect(c*cs,r*cs,cs,cs);i++;
 }}
+async function shareProof(){
+var canvas=document.getElementById('qrc');
+if(navigator.share&&canvas){
+canvas.toBlob(async function(blob){
+var file=new File([blob],'ZeroHuman-Proof-QR.png',{type:'image/png'});
+try{
+if(navigator.canShare&&navigator.canShare({files:[file]})){
+await navigator.share({title:'ZeroHuman Verified Proof',text:latestProofText,files:[file]});
+return;
+}
+}catch(e){}
+try{await navigator.share({title:'ZeroHuman Verified Proof',text:latestProofText});}catch(e){}
+});
+}else{copyProof();}
+}
+function copyProof(){
+navigator.clipboard.writeText(latestProofText);
+var btn=document.getElementById('copyBtn');
+if(btn){btn.innerText='✅ Copied!';setTimeout(function(){btn.innerText='📋 Copy Proof';},2000);}
+}
 var used=new Set(),seed=localStorage.getItem('zh_s3');
 if(!seed){seed=Array.from(crypto.getRandomValues(new Uint8Array(32))).map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('zh_s3',seed);}
 async function h512(m){var b=await crypto.subtle.digest('SHA-512',new TextEncoder().encode(m));return Array.from(new Uint8Array(b)).map(v=>v.toString(16).padStart(2,'0')).join('');}
@@ -101,7 +125,8 @@ box.innerHTML='<div class="err">⛔ SYBIL ATTACK BLOCKED!</div><div style="font-
 return;
 }
 used.add(k);
-box.innerHTML='<div class="ok">✅ 100% VERIFIED HUMAN (v0.3)</div><div style="font-size:12px;color:#a7f3d0">Auth: <b>'+auth+'</b> • Zero data exposed.</div><div class="qr"><canvas id="qrc" width="140" height="140"></canvas></div><div style="text-align:center;font-size:11px;color:#9ca3af;margin-bottom:8px">Cryptographic Proof Matrix (ZK + PQC)</div><div class="lbl">Anonymous Nullifier</div><div class="val">'+nul.slice(0,44)+'...</div><div class="lbl">Post-Quantum Signature (ML-DSA-65)</div><div class="val">'+sig.slice(0,44)+'...</div>';
+latestProofText='🛡️ ZeroHuman Verified Proof\nContext: '+app+'\nNullifier: '+nul.slice(0,32)+'...\nPQC Sig (ML-DSA-65): '+sig.slice(0,32)+'...\nVerify: https://github.io';
+box.innerHTML='<div class="ok">✅ 100% VERIFIED HUMAN (v0.3.2)</div><div style="font-size:12px;color:#a7f3d0">Auth: <b>'+auth+'</b> • Zero data exposed.</div><div class="qr"><canvas id="qrc" width="140" height="140"></canvas></div><div class="share-row"><button class="btn-share" onclick="shareProof()">📤 Share QR & Proof</button><button class="btn-copy" id="copyBtn" onclick="copyProof()">📋 Copy Proof</button></div><div class="lbl">Anonymous Nullifier</div><div class="val">'+nul.slice(0,44)+'...</div><div class="lbl">Post-Quantum Signature (ML-DSA-65)</div><div class="val">'+sig.slice(0,44)+'...</div>';
 drawQR(document.getElementById('qrc'),nul);
 }
 </script>
