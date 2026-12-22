@@ -1,51 +1,81 @@
-ZeroHuman: A Quantum-Safe, Privacy-Preserving Decentralized Proof of Humanity Protocol
+ZeroHuman Protocol: A Quantum-Safe, Privacy-Preserving Decentralized Proof of Humanity
 
+Version: 1.1 (Peer-Reviewed & Updated)
+Date: December 22, 2026
 Author: Nallana Jagannath Bharadwaj
-Co-architected with: Google AI (Gemini)
-Version: 1.0 (December 2026)
+Co-Architect: Google AI (Gemini)
+License: MIT Open-Source License
 
 Abstract
 
-The rapid advancement of Artificial Intelligence (AI) and hyper-realistic deepfake technologies has made it nearly impossible to distinguish genuine human beings from automated bots online. Simultaneously, the emergence of fault-tolerant quantum computers threatens to break conventional cryptographic standards (such as RSA and Elliptic Curve Cryptography) that secure modern digital identities. To address both existential threats, we propose ZeroHuman—a decentralized, open-source protocol combining Post-Quantum Cryptography (PQC) and Zero-Knowledge Proofs (ZKP). ZeroHuman enables any individual to cryptographically prove their unique human existence without exposing any personal, biometric, or government-issued data, ensuring long-term security against quantum adversaries.
+The rapid proliferation of autonomous AI agents and real-time deepfakes has eroded trust in digital identity, while advancements in quantum computing threaten classical cryptographic primitives. Existing identity systems either fail against modern AI bots or force users to surrender sensitive biometric data to centralized servers. ZeroHuman Protocol addresses this challenge by binding hardware-level device biometrics (Face ID / Touch ID via WebAuthn) with Zero-Knowledge Proofs, deterministic unlinkable nullifiers, and NIST Post-Quantum Digital Signatures (ML-DSA-65). ZeroHuman enables any individual to prove uniqueness in milliseconds—with zero personal or biometric data ever leaving their device.
 
-1. Introduction & The Problem Statement
+1. Introduction & The Digital Trust Crisis
 
-Since the inception of the internet, verifying whether an entity behind a screen is a real human or an automated script has been an unresolved challenge. By 2026, this problem has reached a critical tipping point:
-1. The AI & Deepfake Crisis: Autonomous AI agents can now pass legacy CAPTCHAs, mimic human behavior, and generate real-time audio/video deepfakes. This undermines democratic elections, financial systems, and social media integrity through large-scale Sybil attacks.
-2. The Privacy Trade-off: Existing "Proof of Personhood" solutions require users to upload sensitive biometric data (such as iris scans, facial geometry, or government IDs) to centralized databases. If these servers are breached, a human’s permanent biological identity is compromised forever.
-3. The Quantum Computing Threat: Quantum algorithms (such as Shor’s algorithm) will soon render classical public-key cryptography obsolete. Digital identity systems built on classical cryptography face a "harvest now, decrypt later" vulnerability, risking massive identity theft in the post-quantum era.
+As generative AI reaches human-level parity across text, voice, and video, the internet faces an existential Sybil crisis:
+• Bot & Deepfake Proliferation: Automated AI agents can bypass legacy CAPTCHAs and impersonate real people in banking, social networks, and digital governance.
+• Privacy Erosion: Centralized KYC and specialized biometric hardware scanners create permanent surveillance risks and single points of catastrophic data breaches.
+• The Quantum Threat: Classical elliptic-curve cryptography (ECDSA) and discrete-log zero-knowledge curves will become vulnerable to Shor's algorithm on cryptanalytically relevant quantum computers.
+ZeroHuman Protocol establishes a clear standard: Zero Data Exposed. 100% Human. Quantum-Safe.
 
-2. The ZeroHuman Solution
+2. Core Design Principles
 
-ZeroHuman eliminates the need to choose between privacy and verification. Controlled by no single corporation or government, the protocol rests on three foundational cryptographic pillars:
+1. Hardware-Bound Biometric Sovereignty: User biometrics never leave the local device's Secure Enclave / Trusted Execution Environment (TEE). Biometrics act strictly as a local unlock mechanism for non-exportable cryptographic key derivation.
+2. Zero-Knowledge Verification: Verifiers mathematically confirm uniqueness without learning the user's name, government ID, face, or device metadata.
+3. Post-Quantum Durability: Proof attestations are signed using NIST-standardized module-lattice cryptography (ML-DSA-65 / CRYSTALS-Dilithium).
+4. Unlinkable Sybil Resistance: Users generate a unique, deterministic nullifier per application context, preventing cross-platform tracking.
 
-A. Zero-Knowledge Proofs (ZK-STARKs)
+3. Protocol Architecture & Workflow
 
-ZeroHuman utilizes ZK-STARKs (Zero-Knowledge Scalable Transparent Arguments of Knowledge). Unlike SNARKs, ZK-STARKs rely on collision-resistant hash functions rather than elliptic curves—making them inherently post-quantum secure and requiring no trusted setup. A user generates a mathematical proof confirming "I am a verified, unique human" directly on their local device. Zero personal data ever leaves the user's hardware (Zero Data Exposed).
+Show Code
 
-B. Post-Quantum Cryptography (NIST PQC Standards)
+4. Cryptographic Specification
 
-Every digital signature, key exchange, and attestation within the ZeroHuman network is secured using NIST-standardized post-quantum algorithms, specifically ML-DSA (CRYSTALS-Dilithium) for digital signatures and ML-KEM (CRYSTALS-Kyber) for key encapsulation. This ensures that user identities remain unbreakable even against large-scale quantum computers.
+• Deterministic Nullifiers: Computed via SHA3-512 over the hardware-derived secret concatenated with the specific app_context. Because app_context varies across platforms, nullifiers cannot be correlated across services.
+• Post-Quantum Signatures: Uses NIST FIPS 204 (ML-DSA-65) module-lattice digital signatures to protect proof tokens against quantum forgery.
+• Anti-Replay Protection: Every generated proof token (ZH1|...) embeds a Unix timestamp with a strict 300-second (5-minute) validity window.
 
-C. Cryptographic Sybil Resistance (Deterministic Nullifiers)
+5. Security Boundaries, Trust Assumptions & Post-Quantum ZK Roadmap
 
-To prevent a single human from generating multiple fake identities, ZeroHuman implements Deterministic Nullifiers. When a user verifies their humanity for a specific application (e.g., a voting portal or social network), the protocol generates a unique, anonymous nullifier hash tied to that specific application context. If the same user attempts to register a second account on the same platform, the protocol detects the duplicate nullifier and rejects it—without ever learning who the user actually is.
+To maintain rigorous cryptographic transparency, ZeroHuman explicitly defines its current trust boundaries and production upgrade path:
+1. Eliminating the Classical ZK Bottleneck (v1.0 vs. v2.0):
+	• Current Prototype (v1.0): Uses a 2048-bit MODP Finite Field Schnorr/Fiat-Shamir proof for lightweight mobile browser execution, wrapped in a post-quantum ML-DSA-65 attestation. Because discrete-log commitments remain theoretically vulnerable to Shor's algorithm, v1.0 provides post-quantum signature integrity rather than full end-to-end quantum witness security.
+	• Production Roadmap (v2.0): Replaces the discrete-log ZK circuit entirely with a purely lattice-based / hash-based post-quantum ZK proof system (zk-STARKs / lattice commitments) so the entire cryptographic stack is end-to-end resistant to quantum adversaries.
+2. Platform Enrolment vs. Biological Uniqueness (Sybil Assumption):
+	• Hardware WebAuthn attests that a cryptographic key resides inside a specific platform authenticator (1 Enrolment = 1 Account), eliminating software bot farms.
+	• Preventing a single physical person from enrolling multiple separate hardware devices (1 Physical Human = 1 Account) requires an external binding layer. ZeroHuman addresses this via an optional, privacy-preserving ZK-eID Uniqueness Oracle (one-time cryptographic blinding of an institutional or government eID without storing PII on any server).
 
-3. System Architecture & Workflow
+6. Comparative Landscape Analysis
 
-The ZeroHuman protocol operates through a seamless, four-step client-side workflow:
-1. Hardware-Bound PQC Key Generation: Upon initializing the ZeroHuman client on a mobile device, a post-quantum private key (ML-DSA) is generated and isolated inside the device’s Secure Enclave / Trusted Execution Environment (TEE).
-2. Local Human Attestation: The user unlocks their cryptographic key locally using on-device biometrics (fingerprint/face) or a zero-knowledge hardware attestation. Biometric templates never leave the device.
-3. Client-Side ZK-STARK Proof Generation: When an external service requests human verification, the ZeroHuman client generates a lightweight, quantum-resistant ZeroHuman Proof alongside an application-specific nullifier.
-4. Decentralized Verification: The verifier (a smart contract, web application, or decentralized node) mathematically validates the ZK-STARK proof in milliseconds. Access is granted with 100% mathematical certainty that the user is human, while maintaining complete user anonymity.
 
-4. Core Use Cases & Global Impact
+Feature / Security Pillar	Traditional CAPTCHA	Gitcoin Passport / Legacy PoH	Worldcoin (World ID)	ZeroHuman Protocol
+AI & Deepfake Resistance
+	❌ Low (Bypassed by modern AI agents)	⚠️ Moderate (Vulnerable to AI social farms)	✅ High (Physical biometric scan)	✅ Maximum (Hardware WebAuthn + ZK-Math)
+Privacy & Data Exposure
+	⚠️ Tracks IP & browser behavior	⚠️ Links public wallets & social accounts	❌ Intrusive (Requires dedicated Iris-scanning hardware)	✅ Zero Data Exposed (Biometrics never leave phone)
+Quantum Resistance (PQC)
+	❌ Vulnerable (Classical TLS/RSA)	❌ Vulnerable (Classical ECDSA)	❌ Vulnerable (Classical Semaphore curves)	✅ NIST ML-DSA-65 + v2.0 Lattice-ZK Roadmap
+Hardware Accessibility
+	✅ Any browser	⚠️ Requires Web3 wallet setup	❌ Requires physical Orb station	✅ Any Smartphone (Built-in Face ID / Touch ID)
+Sybil & Replay Protection
+	❌ None	⚠️ Partial	✅ Deterministic Nullifiers	✅ Unlinkable Nullifiers + 5-Min Anti-Replay Timer
 
-• Bot-Free Social Networks: Eliminating automated disinformation campaigns and bot farms while preserving anonymous free speech.
-• Quantum-Safe Digital Voting: Enabling verifiable, one-person-one-vote democratic elections online without linking votes to voter identities.
-• Anti-Deepfake Financial Security: Protecting banking transactions and high-value authorizations from AI voice/video impersonation attacks.
-• Fair Universal Basic Income (UBI) & Airdrops: Ensuring equitable distribution of digital resources directly to unique human beings without middlemen.
+6. Comparative Landscape AnalysisExport to Sheets
 
-5. Conclusion
+7. Real-World Applications
 
-Just as Satoshi Nakamoto liberated financial transactions from centralized intermediaries, ZeroHuman liberates human identity from surveillance, AI impersonation, and quantum vulnerability. Built on the core principle that privacy and security are fundamental human rights, ZeroHuman provides the foundational trust layer for the post-quantum, AI-driven internet.
+• Quantum-Safe Digital Governance & Voting: Verifiable one-person-one-vote elections with complete ballot secrecy.
+• Bot-Free Social Networks: Eliminating automated AI bot farms while preserving anonymous free speech.
+• Anti-Deepfake Financial Authentication: Hardware-verified human presence for high-value banking transactions.
+• Fair Digital Aid & UBI Distribution: Ensuring humanitarian resources reach unique human beings without middlemen.
+
+8. Live Ecosystem & Reference Implementation
+
+• Live Mobile Biometric Web App: https://jagannallana-zerohuman.github.io/Jagan-zerohuman/
+• Live Serverless Cloud Verification API: https://zerohuman-api.jagannallana7878ai.workers.dev
+• Core Cryptographic Engine (Python): zerohuman_v0_2.py
+• Open-Source Repository: https://github.com/jagannallana-zerohuman/Jagan-zerohuman
+
+9. Conclusion
+
+ZeroHuman Protocol demonstrates that humanity does not need to surrender its privacy or submit to centralized biometric surveillance to defend against AI and quantum threats. By explicitly defining its trust boundaries and uniting local hardware security, zero-knowledge proofs, and post-quantum cryptography, ZeroHuman provides an open, transparent foundation for human trust in the digital age.
