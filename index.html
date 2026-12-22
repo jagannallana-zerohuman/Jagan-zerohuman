@@ -3,7 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ZeroHuman | Quantum-Safe Proof of Humanity</title>
+    <title>ZeroHuman</title>
+    <meta name="apple-mobile-web-app-title" content="ZeroHuman">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link id="appIcon" rel="apple-touch-icon" href="">
+    <link id="favIcon" rel="icon" href="">
     <style>
         :root {
             --bg: #070b14;
@@ -127,6 +132,48 @@
 </div>
 
 <script>
+    // Generate High-Res Colorful App Icon Dynamically
+    (function generateCustomIcon() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+
+        // Vibrant Blue-Cyan Gradient Background
+        const grad = ctx.createLinearGradient(0, 0, 512, 512);
+        grad.addColorStop(0, '#0f172a');
+        grad.addColorStop(0.5, '#1d4ed8');
+        grad.addColorStop(1, '#06b6d4');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 512, 512);
+
+        // Glowing Shield Shape
+        ctx.beginPath();
+        ctx.moveTo(256, 75);
+        ctx.lineTo(410, 140);
+        ctx.lineTo(410, 270);
+        ctx.quadraticCurveTo(410, 385, 256, 445);
+        ctx.quadraticCurveTo(102, 385, 102, 270);
+        ctx.lineTo(102, 140);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
+        ctx.fill();
+        ctx.lineWidth = 16;
+        ctx.strokeStyle = '#38bdf8';
+        ctx.stroke();
+
+        // Bold "ZH" Monogram
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 145px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('ZH', 256, 265);
+
+        const pngUrl = canvas.toDataURL('image/png');
+        document.getElementById('appIcon').href = pngUrl;
+        document.getElementById('favIcon').href = pngUrl;
+    })();
+
     const usedNullifiers = new Set();
 
     async function sha512(message) {
@@ -141,18 +188,11 @@
         const app = document.getElementById('appContext').value;
         if (!seed) return null;
 
-        // 1. Local Hardware Secret Derivation (Zero Data Exposed)
         const humanSecret = await sha512("ZH_LOCAL_ENCLAVE_" + seed);
-
-        // 2. Deterministic Unlinkable Nullifier (1 Human = 1 Account per App)
         const nullifier = await sha512(humanSecret + ":" + app);
-
-        // 3. Zero-Knowledge Commitment & Fiat-Shamir Challenge
         const nonce = crypto.getRandomValues(new Uint32Array(4)).join('');
         const zkCommitment = await sha512(humanSecret + ":" + nonce);
         const zkChallenge = await sha512(zkCommitment + ":" + nullifier + ":" + app);
-
-        // 4. Quantum-Resistant Signature Simulation (NIST ML-DSA-65 Structure)
         const pqcSignature = await sha512("ML_DSA_65_SIG_" + zkChallenge + "_" + humanSecret);
 
         return { app, nullifier, zkCommitment, pqcSignature };
@@ -190,7 +230,6 @@
     }
 
     async function simulateSybilAttack() {
-        // Simulates the same human trying to register a 2nd account on the same app
         await verifyHuman();
     }
 </script>
