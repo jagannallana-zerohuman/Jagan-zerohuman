@@ -38,16 +38,16 @@ select{width:100%;padding:13px;border-radius:12px;border:1px solid #374151;backg
 <body>
 <div class="card">
 <div class="tr">
-<span class="badge">🛡️ v0.5 • Biometric ZK + PQC</span>
+<span class="badge">🛡️ v1.1 • ZK + PQC Attestation</span>
 <button class="gb" onclick="tg()">ℹ️ How it Works</button>
 </div>
 <div class="gbox" id="gbox">
 <b>1. Choose Context:</b> Select Voting, Social, or Banking.<br>
-<b>2. Biometric Scan:</b> Tap Verify with Face ID / Touch ID. Zero data leaves your device.<br>
-<b>3. Share Proof:</b> Send your Quantum-Safe QR & Proof within 5 minutes.
+<b>2. Biometric Scan:</b> Hardware WebAuthn Face ID / Touch ID (1 Enrolment = 1 Account; zero data leaves device).<br>
+<b>3. Share Proof:</b> Send your ML-DSA-65 attested QR & Proof within 5 minutes. <i>(Full Lattice-ZK & ZK-eID Oracle in v2.0)</i>
 </div>
 <h1>ZeroHuman</h1>
-<p class="sub">Hardware-bound Face ID / Touch ID Zero-Knowledge Proof of Humanity. Zero data leaves your device.</p>
+<p class="sub">Hardware-bound Face ID / Touch ID Zero-Knowledge Proof of Humanity with PQC Attestation. Zero data leaves your device.</p>
 <label>Select Verification Context</label>
 <select id="ctx">
 <option value="Global_Digital_Voting_2026">🗳️ Global Digital Voting 2026</option>
@@ -58,7 +58,7 @@ select{width:100%;padding:13px;border-radius:12px;border:1px solid #374151;backg
 <button class="btn btn2" onclick="verifyNow()">🤖 Test Sybil / Duplicate Bot Attack</button>
 <div class="res" id="res"></div>
 </div>
-<div class="ft"><strong>ZeroHuman Protocol v0.5</strong><br>Architected by <strong>Nallana Jagannath Bharadwaj</strong><br>Co-architected with Google AI</div>
+<div class="ft"><strong>ZeroHuman Protocol v1.1</strong><br>Architected by <strong>Nallana Jagannath Bharadwaj</strong><br>Co-architected with Google AI</div>
 <script>
 var pTxt='',ti=null;
 function tg(){var g=document.getElementById('gbox');g.style.display=(g.style.display==='block')?'none':'block';}
