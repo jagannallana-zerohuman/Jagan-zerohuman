@@ -9,141 +9,91 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link id="appleIcon" rel="apple-touch-icon" sizes="180x180">
 <style>
-*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
 body{background:radial-gradient(circle at top,#1e293b 0%,#070b14 70%);color:#f3f4f6;margin:0;padding:16px;min-height:100vh;display:flex;flex-direction:column;align-items:center}
-.card{max-width:440px;width:100%;background:#111827;border:1px solid rgba(59,130,246,0.35);border-radius:24px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,0.65)}
-.lang-bar{display:flex;gap:5px;justify-content:center;margin-bottom:14px;flex-wrap:wrap}
-.l-btn{background:#1f2937;color:#9ca3af;border:1px solid #374151;padding:5px 9px;border-radius:99px;font-size:11px;font-weight:600;cursor:pointer}
-.l-btn.active{background:#2563eb;color:#fff;border-color:#3b82f6}
-.top-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.badge{background:rgba(59,130,246,0.15);color:#60a5fa;padding:5px 10px;border-radius:99px;font-size:11px;font-weight:600}
-.guide-btn{background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.3);padding:5px 10px;border-radius:99px;font-size:11px;font-weight:600;cursor:pointer}
-.guide-box{display:none;background:#0f172a;border:1px solid #1e3a8a;border-radius:14px;padding:12px;margin-bottom:16px;font-size:12px;line-height:1.5;color:#cbd5e1}
+.card{max-width:440px;width:100%;background:#111827;border:1px solid rgba(59,130,246,0.35);border-radius:24px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.65)}
+.lbar{display:flex;gap:4px;justify-content:center;margin-bottom:12px;flex-wrap:wrap}
+.lb{background:#1f2937;color:#9ca3af;border:1px solid #374151;padding:5px 8px;border-radius:99px;font-size:11px;font-weight:600;cursor:pointer}
+.lb.on{background:#2563eb;color:#fff}
+.tr{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.bdg{background:rgba(59,130,246,0.15);color:#60a5fa;padding:5px 10px;border-radius:99px;font-size:11px;font-weight:600}
+.gb{background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.3);padding:5px 10px;border-radius:99px;font-size:11px;font-weight:600;cursor:pointer}
+.gbox{display:none;background:#0f172a;border:1px solid #1e3a8a;border-radius:14px;padding:12px;margin-bottom:14px;font-size:12px;line-height:1.5;color:#cbd5e1}
 h1{margin:0 0 6px 0;font-size:26px}
-.sub{color:#9ca3af;font-size:13px;line-height:1.5;margin-bottom:18px}
-.tabs{display:flex;background:#0f172a;padding:4px;border-radius:14px;margin-bottom:18px;border:1px solid #1e293b}
-.tab{flex:1;padding:10px;text-align:center;font-size:13px;font-weight:700;border-radius:10px;cursor:pointer;color:#9ca3af;border:none;background:transparent}
-.tab.active{background:#2563eb;color:#fff}
-label{display:block;font-size:12px;color:#9ca3af;margin-bottom:6px}
-select,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid #374151;background:#1f2937;color:#fff;font-size:14px;margin-bottom:14px;outline:none}
-textarea{font-family:monospace;font-size:12px;resize:vertical}
-.btn{width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(135deg,#2563eb,#06b6d4);color:#fff;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(37,99,235,0.4)}
-.btn2{background:#1f2937;border:1px solid #374151;margin-top:10px;box-shadow:none;font-size:13px;padding:11px}
-.share-row{display:flex;gap:8px;margin-top:12px}
-.btn-share{flex:1;padding:11px;border:none;border-radius:12px;background:#10b981;color:#fff;font-size:13px;font-weight:700;cursor:pointer}
-.btn-copy{flex:1;padding:11px;border:1px solid #3b82f6;border-radius:12px;background:rgba(59,130,246,0.15);color:#60a5fa;font-size:13px;font-weight:700;cursor:pointer}
-.res{margin-top:18px;padding:14px;border-radius:16px;background:#0f172a;border:1px solid #334155;display:none;word-break:break-all}
+.sub{color:#9ca3af;font-size:13px;line-height:1.4;margin-bottom:16px}
+.tabs{display:flex;background:#0f172a;padding:4px;border-radius:12px;margin-bottom:16px}
+.tab{flex:1;padding:9px;font-size:13px;font-weight:700;border-radius:9px;cursor:pointer;color:#9ca3af;border:none;background:transparent}
+.tab.on{background:#2563eb;color:#fff}
+label{display:block;font-size:12px;color:#9ca3af;margin-bottom:5px}
+select,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid #374151;background:#1f2937;color:#fff;font-size:14px;margin-bottom:14px}
+textarea{font-family:monospace;font-size:12px}
+.btn{width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(135deg,#2563eb,#06b6d4);color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.btn2{background:#1f2937;border:1px solid #374151;margin-top:8px;font-size:13px;padding:11px}
+.srow{display:flex;gap:8px;margin-top:10px}
+.bs{flex:1;padding:11px;border:none;border-radius:10px;background:#10b981;color:#fff;font-size:13px;font-weight:700;cursor:pointer}
+.bc{flex:1;padding:11px;border:1px solid #3b82f6;border-radius:10px;background:rgba(59,130,246,0.15);color:#60a5fa;font-size:13px;font-weight:700;cursor:pointer}
+.res{margin-top:16px;padding:14px;border-radius:14px;background:#0f172a;border:1px solid #334155;display:none;word-break:break-all}
 .ok{color:#10b981;font-weight:700;font-size:15px;margin-bottom:6px}
 .err{color:#ef4444;font-weight:700;font-size:15px;margin-bottom:6px}
-.timer{background:rgba(245,158,11,0.15);color:#fbbf24;padding:5px 10px;border-radius:8px;font-size:11px;font-weight:700;text-align:center;margin-bottom:10px}
+.tmr{background:rgba(245,158,11,0.15);color:#fbbf24;padding:5px;border-radius:8px;font-size:11px;font-weight:700;text-align:center;margin-bottom:10px}
 .qr{background:#fff;padding:10px;border-radius:12px;margin:10px auto;width:fit-content}
 .lbl{font-size:10px;color:#9ca3af;text-transform:uppercase;margin-top:8px}
 .val{font-family:monospace;font-size:11px;color:#cbd5e1;background:#1e293b;padding:7px;border-radius:8px;margin-top:3px}
-.hist-box{margin-top:18px;border-top:1px solid #1f2937;padding-top:12px}
-.hist-hdr{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#9ca3af;margin-bottom:8px}
-.hist-item{background:#0f172a;padding:8px 10px;border-radius:10px;font-size:11px;margin-bottom:6px;display:flex;justify-content:space-between;border:1px solid #1e293b}
-.ft{margin-top:20px;text-align:center;font-size:11px;color:#9ca3af;line-height:1.5}
+.ft{margin-top:18px;text-align:center;font-size:11px;color:#9ca3af;line-height:1.5}
 </style>
 </head>
 <body>
 <div class="card">
-<div class="lang-bar">
-<button class="l-btn active" onclick="setLang('en',this)">English</button>
-<button class="l-btn" onclick="setLang('te',this)">తెలుగు</button>
-<button class="l-btn" onclick="setLang('hi',this)">हिन्दी</button>
-<button class="l-btn" onclick="setLang('ta',this)">தமிழ்</button>
-<button class="l-btn" onclick="setLang('ml',this)">മലയാളം</button>
-<button class="l-btn" onclick="setLang('kn',this)">ಕನ್ನಡ</button>
+<div class="lbar">
+<button class="lb on" onclick="sl('en',this)">English</button>
+<button class="lb" onclick="sl('te',this)">తెలుగు</button>
+<button class="lb" onclick="sl('hi',this)">हिन्दी</button>
+<button class="lb" onclick="sl('ta',this)">தமிழ்</button>
+<button class="lb" onclick="sl('ml',this)">മലയാളം</button>
+<button class="lb" onclick="sl('kn',this)">ಕನ್ನಡ</button>
 </div>
-<div class="top-row">
-<span class="badge">🛡️ v1.0 • Quantum-Safe ZK</span>
-<button class="guide-btn" id="guideBtn" onclick="toggleGuide()">ℹ️ How it Works</button>
+<div class="tr">
+<span class="bdg">🛡️ v1.0 • Quantum-Safe ZK</span>
+<button class="gb" id="gb" onclick="tg()">ℹ️ How it Works</button>
 </div>
-<div class="guide-box" id="guideBox"></div>
+<div class="gbox" id="gbox"></div>
 <h1>ZeroHuman</h1>
-<p class="sub" id="subTxt">Hardware-bound Face ID / Touch ID Zero-Knowledge Proof of Humanity. Zero data leaves your device.</p>
-
+<p class="sub" id="sub">Hardware-bound Face ID / Touch ID Zero-Knowledge Proof of Humanity. Zero data leaves your device.</p>
 <div class="tabs">
-<button class="tab active" id="tabProve" onclick="switchTab('prove')">🛡️ Prove Humanity</button>
-<button class="tab" id="tabVerify" onclick="switchTab('verify')">🔍 Verify Proof</button>
+<button class="tab on" id="tp" onclick="st('p')">🛡️ Prove Humanity</button>
+<button class="tab" id="tv" onclick="st('v')">🔍 Verify Proof</button>
 </div>
-
-<div id="proveSection">
-<label id="ctxLbl">Select Verification Context</label>
+<div id="ps">
+<label id="cl">Select Verification Context</label>
 <select id="ctx">
 <option value="Global_Digital_Voting_2026">🗳️ Global Digital Voting 2026</option>
 <option value="BotFree_Social_Network">💬 Bot-Free Social Network</option>
 <option value="Quantum_Safe_Banking">🏦 Quantum-Safe Banking Auth</option>
 </select>
-<button class="btn" id="verifyBtn" onclick="verifyNow()">🔐 Verify with Face ID / Touch ID</button>
-<button class="btn btn2" id="sybilBtn" onclick="verifyNow()">🤖 Test Sybil / Duplicate Bot Attack</button>
+<button class="btn" id="vb" onclick="vn()">🔐 Verify with Face ID / Touch ID</button>
+<button class="btn btn2" id="sb" onclick="vn()">🤖 Test Sybil / Duplicate Bot Attack</button>
 <div class="res" id="res"></div>
 </div>
-
-<div id="verifySection" style="display:none">
-<label id="pasteLbl">Paste ZeroHuman Proof Token to Validate</label>
-<textarea id="proofInput" rows="4" placeholder="Paste shared ZeroHuman Proof token here..."></textarea>
-<button class="btn" id="checkBtn" onclick="validateExternalProof()">🔍 Validate Human Proof</button>
-<div class="res" id="verifyRes"></div>
-</div>
-
-<div class="hist-box" id="histBox" style="display:none">
-<div class="hist-hdr">
-<span id="histTitle">📜 Local Verification History</span>
-<span style="color:#ef4444;cursor:pointer" onclick="clearHist()">Clear</span>
-</div>
-<div id="histList"></div>
+<div id="vs" style="display:none">
+<label id="pl">Paste ZeroHuman Proof Token to Validate</label>
+<textarea id="pin" rows="4" placeholder="Paste shared ZeroHuman Proof token here..."></textarea>
+<button class="btn" id="cb" onclick="vp()">🔍 Validate Human Proof</button>
+<div class="res" id="vres"></div>
 </div>
 </div>
-
-<div class="ft">
-<strong>ZeroHuman Protocol v1.0</strong><br>
-Architected by <strong>Nallana Jagannath Bharadwaj</strong><br>
-Co-architected with Google AI
-</div>
-
+<div class="ft"><strong>ZeroHuman Protocol v1.0</strong><br>Architected by <strong>Nallana Jagannath Bharadwaj</strong><br>Co-architected with Google AI</div>
 <script>
-const APP_URL = "https://github.io";
-const i18n = {
-en: {
-guideBtn: "ℹ️ How it Works",
-guide: "<b>1. Choose Context:</b> Select Voting, Social, or Banking.<br><b>2. Biometric Scan:</b> Tap Verify with Face ID / Touch ID. Zero data leaves your phone.<br><b>3. Share Proof:</b> Send your QR & Proof token to any verifier.",
-sub: "Hardware-bound Face ID / Touch ID Zero-Knowledge Proof of Humanity. Zero data leaves your device.",
-tabP: "🛡️ Prove Humanity", tabV: "🔍 Verify Proof",
-ctx: "Select Verification Context",
-vBtn: "🔐 Verify with Face ID / Touch ID", sBtn: "🤖 Test Sybil / Duplicate Bot Attack",
-pLbl: "Paste ZeroHuman Proof Token to Validate", cBtn: "🔍 Validate Human Proof",
-hist: "📜 Local Verification History"
-},
-te: {
-guideBtn: "ℹ️ ఎలా పనిచేస్తుంది?",
-guide: "<b>1. ఎంపిక:</b> ఓటింగ్, సోషల్ మీడియా లేదా బ్యాంక్ ఎంచుకోండి.<br><b>2. ఫేస్ ఐడి స్కాన్:</b> Verify నొక్కి Face ID / Touch ID స్కాన్ చేయండి. మీ డేటా ఫోన్ దాటి బయటకు వెళ్లదు.<br><b>3. షేర్ చేయండి:</b> వచ్చిన QR & ప్రూఫ్ కోడ్‌ను అవతలి వారికి పంపండి.",
-sub: "మీ వ్యక్తిగత డేటా బయటకు ఇవ్వకుండా, Face ID / Touch ID ద్వారా మీరు 100% నిజమైన మనిషని నిరూపించుకోండి.",
-tabP: "🛡️ మనిషిగా నిరూపించుకోండి", tabV: "🔍 ప్రూఫ్ తనిఖీ చేయండి",
-ctx: "వెరిఫికేషన్ విభాగం ఎంచుకోండి",
-vBtn: "🔐 Face ID / Touch ID తో వెరిఫై చేయండి", sBtn: "🤖 నకిలీ బాట్ అటాక్ టెస్ట్ చేయండి",
-pLbl: "తనిఖీ చేయడానికి ZeroHuman ప్రూఫ్ కోడ్ పేస్ట్ చేయండి", cBtn: "🔍 ప్రూఫ్ నిజమైనదో కాదో చెక్ చేయండి",
-hist: "📜 మీ వెరిఫికేషన్ చరిత్ర (ఫోన్‌లోనే భద్రం)"
-},
-hi: {
-guideBtn: "ℹ️ यह कैसे काम करता है?",
-guide: "<b>1. संदर्भ चुनें:</b> वोटिंग, सोशल मीडिया या बैंकिंग चुनें।<br><b>2. बायोमेट्रिक स्कैन:</b> Face ID / Touch ID से सत्यापित करें। आपका डेटा फ़ोन से बाहर नहीं जाता।<br><b>3. प्रूफ शेयर करें:</b> अपना QR और प्रूफ कोड किसी भी बैंक या ऐप को भेजें।",
-sub: "बिना कोई निजी डेटा साझा किए Face ID / Touch ID से साबित करें कि आप 100% असली इंसान हैं।",
-tabP: "🛡️ इंसान होने का प्रमाण दें", tabV: "🔍 प्रूफ की जांच करें",
-ctx: "सत्यापन का क्षेत्र चुनें",
-vBtn: "🔐 Face ID / Touch ID से सत्यापित करें", sBtn: "🤖 डुप्लिकेट बॉट अटैक टेस्ट करें",
-pLbl: "जांचने के लिए ZeroHuman प्रूफ कोड पेस्ट करें", cBtn: "🔍 प्रूफ की सत्यता जांचें",
-hist: "📜 स्थानीय सत्यापन इतिहास"
-},
-ta: {
-guideBtn: "ℹ️ இது எப்படி வேலை செய்கிறது?",
-guide: "<b>1. பிரிவைத் தேர்ந்தெடுக்கவும்:</b> வாக்களிப்பு, சமூக வலைதளம் அல்லது வங்கியைத் தேர்ந்தெடுக்கவும்.<br><b>2. பயோமெட்ரிக் ஸ்கேன்:</b> Face ID / Touch ID மூலம் சரிபார்க்கவும். உங்கள் தரவு வெளியே செல்லாது.<br><b>3. பகிரவும்:</b> உங்கள் QR மற்றும் ஆதாரத்தைப் பகிரவும்.",
-sub: "தனிப்பட்ட தரவை வெளியிடாமல் Face ID / Touch ID மூலம் நீங்கள் 100% உண்மையான மனிதர் என்பதை நிரூபிக்கவும்.",
-tabP: "🛡️ மனிதர் என நிரூபிக்கவும்", tabV: "🔍 ஆதாரத்தைச் சரிபார்க்கவும்",
-ctx: "சரிபார்ப்பு பிரிவைத் தேர்ந்தெடுக்கவும்",
-vBtn: "🔐 Face ID / Touch ID மூலம் சரிபார்க்கவும்", sBtn: "🤖 போலி பாட் தாக்குதலைச் சோதிக்கவும்",
-pLbl: "சரிபார்க்க ZeroHuman ஆதாரத்தை ஒட்டவும்", cBtn: "🔍 ஆதாரத்தைச் சரிபார்க்கவும்",
-hist: "📜 உள்ளூர் சரிபார்ப்பு வரலாறு"
-},
-ml: {
-guideBtn: "ℹ️ ഇത് എങ്ങനെ പ്രവർത്തിക്കുന്നു?",
+const URL_APP="https://github.io";
+const L={
+en:{gb:"ℹ️ How it Works",g:"1. Choose Context (Voting/Social/Bank).<br>2. Scan Face ID / Touch ID (Zero data leaves phone).<br>3. Share QR & Proof token.",s:"Hardware-bound Face ID / Touch ID Zero-Knowledge Proof of Humanity. Zero data leaves your device.",tp:"🛡️ Prove Humanity",tv:"🔍 Verify Proof",cl:"Select Verification Context",vb:"🔐 Verify with Face ID / Touch ID",sb:"🤖 Test Sybil / Duplicate Bot Attack",pl:"Paste ZeroHuman Proof Token",cb:"🔍 Validate Human Proof"},
+te:{gb:"ℹ️ ఎలా పనిచేస్తుంది?",g:"1. విభాగం ఎంచుకోండి.<br>2. Face ID / Touch ID స్కాన్ చేయండి.<br>3. వచ్చిన QR & ప్రూఫ్ షేర్ చేయండి.",s:"మీ వ్యక్తిగత డేటా బయటకు ఇవ్వకుండా Face ID / Touch ID ద్వారా మీరు 100% నిజమైన మనిషని నిరూపించుకోండి.",tp:"🛡️ మనిషిగా నిరూపించుకోండి",tv:"🔍 ప్రూఫ్ తనిఖీ చేయండి",cl:"వెరిఫికేషన్ విభాగం ఎంచుకోండి",vb:"🔐 Face ID / Touch ID తో వెరిఫై చేయండి",sb:"🤖 నకిలీ బాట్ అటాక్ టెస్ట్ చేయండి",pl:"ZeroHuman ప్రూఫ్ కోడ్ పేస్ట్ చేయండి",cb:"🔍 ప్రూఫ్ చెక్ చేయండి"},
+hi:{gb:"ℹ️ यह कैसे काम करता है?",g:"1. संदर्भ चुनें।<br>2. Face ID / Touch ID से स्कैन करें।<br>3. अपना QR और प्रूफ शेयर करें।",s:"बिना निजी डेटा साझा किए Face ID / Touch ID से साबित करें कि आप 100% असली इंसान हैं।",tp:"🛡️ इंसान होने का प्रमाण दें",tv:"🔍 प्रूफ की जांच करें",cl:"सत्यापन क्षेत्र चुनें",vb:"🔐 Face ID / Touch ID से सत्यापित करें",sb:"🤖 डुप्लिकेट बॉट अटैक टेस्ट करें",pl:"ZeroHuman प्रूफ कोड पेस्ट करें",cb:"🔍 प्रूफ की सत्यता जांचें"},
+ta:{gb:"ℹ️ இது எப்படி வேலை செய்கிறது?",g:"1. பிரிவைத் தேர்ந்தெடுக்கவும்.<br>2. Face ID / Touch ID ஸ்கேன் செய்யவும்.<br>3. QR ஆதாரத்தைப் பகிரவும்.",s:"தனிப்பட்ட தரவை வெளியிடாமல் Face ID / Touch ID மூலம் நீங்கள் 100% உண்மையான மனிதர் என நிரூபிக்கவும்.",tp:"🛡️ மனிதர் என நிரூபிக்கவும்",tv:"🔍 ஆதாரத்தைச் சரிபார்க்கவும்",cl:"சரிபார்ப்பு பிரிவைத் தேர்ந்தெடுக்கவும்",vb:"🔐 Face ID / Touch ID மூலம் சரிபார்க்கவும்",sb:"🤖 போலி பாட் தாக்குதலைச் சோதிக்கவும்",pl:"ZeroHuman ஆதாரத்தை ஒட்டவும்",cb:"🔍 ஆதாரத்தைச் சரிபார்க்கவும்"},
+ml:{gb:"ℹ️ ഇത് എങ്ങനെ പ്രവർത്തിക്കുന്നു?",g:"1. വിഭാഗം തിരഞ്ഞെടുക്കുക.<br>2. Face ID / Touch ID സ്കാൻ ചെയ്യുക.<br>3. QR പ്രൂഫ് ഷെയർ ചെയ്യുക.",s:"വ്യക്തിഗത വിവരങ്ങൾ പുറത്തുവിടാതെ Face ID / Touch ID വഴി നിങ്ങൾ 100% യഥാർത്ഥ മനുഷ്യനാണെന്ന് തെളിയിക്കുക.",tp:"🛡️ മനുഷ്യനാണെന്ന് തെളിയിക്കുക",tv:"🔍 പ്രൂഫ് പരിശോധിക്കുക",cl:"പരിശോധനാ വിഭാഗം തിരഞ്ഞെടുക്കുക",vb:"🔐 Face ID / Touch ID വഴി പരിശോധിക്കുക",sb:"🤖 വ്യാജ ബോട്ട് ആക്രമണം പരിശോധിക്കുക",pl:"ZeroHuman പ്രൂഫ് കോഡ് പേസ്റ്റ് ചെയ്യുക",cb:"🔍 പ്രൂഫ് പരിശോധിക്കുക"},
+kn:{gb:"ℹ️ ಇದು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ?",g:"1. ವಿಭಾಗವನ್ನು ಆಯ್ಕೆಮಾಡಿ.<br>2. Face ID / Touch ID ಸ್ಕ್ಯಾನ್ ಮಾಡಿ.<br>3. QR ಪ್ರೂಫ್ ಹಂಚಿಕೊಳ್ಳಿ.",s:"ವೈಯಕ್ತಿಕ ಡೇಟಾ ನೀಡದೆ Face ID / Touch ID ಮೂಲಕ ನೀವು 100% ನಿಜವಾದ ಮನುಷ್ಯ ಎಂದು ಸಾಬೀತುಪಡಿಸಿ.",tp:"🛡️ ಮನುಷ್ಯ ಎಂದು ಸಾಬೀತುಪಡಿಸಿ",tv:"🔍 ಪ್ರೂಫ್ ಪರಿಶೀಲಿಸಿ",cl:"ಪರಿಶೀಲನಾ ವಿಭಾಗವನ್ನು ಆಯ್ಕೆಮಾಡಿ",vb:"🔐 Face ID / Touch ID ಮೂಲಕ ಪರಿಶೀಲಿಸಿ",sb:"🤖 ನಕಲಿ ಬಾಟ್ ದಾಳಿ ಪರೀಕ್ಷಿಸಿ",pl:"ZeroHuman ಪ್ರೂಫ್ ಕೋಡ್ ಅಂಟಿಸಿ",cb:"🔍 ಪ್ರೂಫ್ ಪರಿಶೀಲಿಸಿ"}
+};
+function sl(k,b){document.querySelectorAll('.lb').forEach(x=>x.classList.remove('on'));b.classList.add('on');const t=L[k];gb.innerText=t.gb;gbox.innerHTML=t.g;sub.innerText=t.s;tp.innerText=t.tp;tv.innerText=t.tv;cl.innerText=t.cl;vb.innerText=t.vb;sb.innerText=t.sb;pl.innerText=t.pl;cb.innerText=t.cb;}
+gbox.innerHTML=L.en.g;
+function tg(){gbox.style.display=gbox.style.display==='block'?'none':'block';}
+function st(t){tp.classList.toggle('on',t==='p');tv.classList.toggle('on',t==='v');ps.style.display=t==='p'?'block':'none';vs.style.display=t==='v'?'block':'none';}
+(function(){var c=document.createElement('canvas');c.width=180;c.height=180;var x=c.getContext('2d'),g=x.createLinearGradient(0,0,180,180);g.addColorStop(0,'#0f172a');g.addColorStop(0.5,'#1d4ed8');g.addColorStop(1,'#06b6d4');x.fillStyle=g;x.fillRect(0,0,180,180);x.beginPath();x.moveTo(90,26);x.lineTo(145,50);x.lineTo(145,95);x.quadraticCurveTo(145,136,90,158);x.quadraticCurveTo(35,136,35,95);x.lineTo(35,50);x.closePath();x.fillStyle='rgba(255,255,255,0.18)';x.fill();x.lineWidth=6;x.strokeStyle='#38bdf8';x.stroke();x.fillStyle='#fff';x.font='bold 52px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('ZH',90,94);appleIcon.href=c.toDataURL('image/png');})();
