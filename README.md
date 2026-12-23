@@ -16,7 +16,8 @@ Component	Live URL / Endpoint	Status
 📜 Technical Whitepaper
 	Read WHITEPAPER.md	🟢 PUBLISHED
 ❓ Official FAQ & Comparison
-	Read FAQ.md	🟢 PUBLISHED
+	Read FAQ.md	🟢 PUBLISHED 
+	| 🏛️ CERN / Zenodo Scientific DOI | https://doi.org/10.5281/zenodo.xxxxxxx | 🟢 ARCHIVED & CITED |
 
 2. భవిష్యత్తులో ఎలాంటి పేరు గందరగోళం రాకుండా 3 పరిష్కారాలుExport to Sheets
 
