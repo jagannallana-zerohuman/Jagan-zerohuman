@@ -1,8 +1,9 @@
-🛡️ ZeroHuman Protocol (v1.0)
+🛡️ ZeroHuman Protocol (v1.1)
 
 Quantum-Safe, Privacy-Preserving Decentralized Proof of Humanity
 Architected by: Nallana Jagannath Bharadwaj
 Co-Architected with: Google AI
+Official Scientific DOI: 10.5281/zenodo.25556546
 License: MIT Open-Source License
 
 🌐 Live Ecosystem & Endpoints
@@ -13,19 +14,20 @@ Component	Live URL / Endpoint	Status
 	https://jagannallana-zerohuman.github.io/Jagan-zerohuman/	🟢 LIVE
 ☁️ Global Cloud Verification API
 	https://zerohuman-api.jagannallana7878ai.workers.dev	🟢 ONLINE
-📜 Technical Whitepaper
+🏛️ CERN / Zenodo Scientific DOI
+	https://doi.org/10.5281/zenodo.25556546	🟢 ARCHIVED & CITED
+📜 Peer-Reviewed Whitepaper
 	Read WHITEPAPER.md	🟢 PUBLISHED
 ❓ Official FAQ & Comparison
-	Read FAQ.md	🟢 PUBLISHED 
-	| 🏛️ CERN / Zenodo Scientific DOI | https://doi.org/10.5281/zenodo.xxxxxxx | 🟢 ARCHIVED & CITED |
+	Read FAQ.md	🟢 PUBLISHED
 
-2. భవిష్యత్తులో ఎలాంటి పేరు గందరగోళం రాకుండా 3 పరిష్కారాలుExport to Sheets
+🌐 Live Ecosystem & EndpointsExport to Sheets
 
 🚀 Overview
 
-As autonomous AI agents and real-time deepfakes blur the line between humans and bots—and quantum computing threatens legacy encryption—ZeroHuman Protocol lets anyone prove they are a unique human in milliseconds using hardware-bound device biometrics (Face ID / Touch ID via WebAuthn), 2048-bit Finite Field Zero-Knowledge Proofs, and NIST Post-Quantum Cryptography (ML-DSA-65).
+As autonomous AI agents and real-time deepfakes blur the line between humans and bots—and quantum computing threatens legacy encryption—ZeroHuman Protocol lets anyone prove they are a unique human in milliseconds using hardware-bound device biometrics (Face ID / Touch ID via WebAuthn), Zero-Knowledge Proofs, and NIST Post-Quantum Cryptography (ML-DSA-65).
 • Zero Data Exposed: Biometric and personal data never leave the user's device.
-• Sybil-Resistant & Unlinkable: Deterministic nullifiers enforce 1 Human = 1 Account per platform while preventing cross-app tracking.
+• Sybil-Resistant & Unlinkable: Deterministic nullifiers enforce 1 Enrolment = 1 Account per platform while preventing cross-app tracking.
 • Anti-Replay Protection: Every proof token (ZH1|...) includes a strict 300-second (5-minute) cryptographic validity window.
 
 ⚡ Enterprise Cloud API Integration (Verify with ZeroHuman)
@@ -58,10 +60,8 @@ Use code with caution.
 
 📂 Repository Structure
 
-• index.html — Progressive Web App (PWA) with Hardware WebAuthn Biometrics, Cryptographic QR Matrix, and 5-Minute Anti-Replay Timer.
+• index.html — Progressive Web App (PWA) (v1.1) with Hardware WebAuthn Biometrics, Cryptographic QR Matrix, and 5-Minute Anti-Replay Timer.
 • zerohuman_v0_2.py — Core 2048-bit Finite Field Zero-Knowledge Proof & Post-Quantum (ML-DSA-65) Python Engine.
-• WHITEPAPER.md — Foundational Technical Whitepaper & Comparative Analysis.
+• WHITEPAPER.md — Peer-Reviewed Technical Whitepaper (v1.1), Trust Assumptions & v2.0 Lattice-ZK Roadmap.
 • FAQ.md — Technical Peer-Review FAQ & Differentiation Matrix.
 • LICENSE — MIT Open-Source Copyright License.
-
-
