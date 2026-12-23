@@ -1,11 +1,45 @@
 <!DOCTYPE html>
 <html>
 <body style="background:#070b14;color:#fff;font-family:sans-serif;text-align:center;padding:20px">
-<h3>LinkedIn Banner (1584 x 396)</h3>
+<h3>1. LinkedIn Profile Logo (1024 x 1024)</h3>
+<canvas id="l" width="1024" height="1024" style="width:220px;border-radius:50%;border:3px solid #38bdf8;box-shadow:0 0 30px rgba(56,189,248,0.4)"></canvas>
+<br><br>
+<a id="dlLogo" download="ZeroHuman-Profile-Logo.png" style="background:#10b981;color:#fff;padding:12px 24px;border-radius:10px;text-decoration:none;font-weight:bold;display:inline-block;margin-bottom:30px">📥 Download Profile Logo</a>
+
+<h3>2. LinkedIn Cover Banner (1584 x 396)</h3>
 <canvas id="b" width="1584" height="396" style="width:100%;border-radius:12px;border:1px solid #38bdf8"></canvas>
 <br><br>
 <a id="dl" download="ZeroHuman-LinkedIn-Banner.png" style="background:#2563eb;color:#fff;padding:12px 24px;border-radius:10px;text-decoration:none;font-weight:bold">📥 Download HD Banner</a>
+
 <script>
+// Draw 1024x1024 Profile Logo
+var lc=document.getElementById('l'),lx=lc.getContext('2d');
+var lg=lx.createRadialGradient(512,512,80,512,512,512);
+lg.addColorStop(0,'#1e3a8a');lg.addColorStop(0.6,'#0f172a');lg.addColorStop(1,'#040711');
+lx.fillStyle=lg;lx.fillRect(0,0,1024,1024);
+
+// Outer Tech Ring
+lx.beginPath();lx.arc(512,512,430,0,Math.PI*2);
+lx.lineWidth=10;lx.strokeStyle='rgba(56,189,248,0.35)';lx.stroke();
+
+// Glowing 3D Shield
+lx.beginPath();lx.moveTo(512,180);lx.lineTo(790,300);lx.lineTo(790,540);
+lx.quadraticCurveTo(790,750,512,860);lx.quadraticCurveTo(234,750,234,540);
+lx.lineTo(234,300);lx.closePath();
+var sg=lx.createLinearGradient(234,180,790,860);
+sg.addColorStop(0,'rgba(37,99,235,0.45)');sg.addColorStop(1,'rgba(6,182,212,0.2)');
+lx.fillStyle=sg;lx.fill();
+lx.lineWidth=22;lx.strokeStyle='#38bdf8';lx.stroke();
+
+// ZH Monogram
+lx.fillStyle='#ffffff';lx.font='bold 240px sans-serif';
+lx.textAlign='center';lx.textBaseline='middle';
+lx.fillText('ZH',512,515);
+lx.fillStyle='#38bdf8';lx.font='bold 42px sans-serif';
+lx.fillText('ZEROHUMAN',512,680);
+document.getElementById('dlLogo').href=lc.toDataURL('image/png');
+
+// Draw 1584x396 Cover Banner
 var c=document.getElementById('b'),x=c.getContext('2d');
 var g=x.createLinearGradient(0,0,1584,396);
 g.addColorStop(0,'#060913');g.addColorStop(0.5,'#0f2952');g.addColorStop(1,'#041e2e');
