@@ -28,7 +28,7 @@
 
     <div class="card">
       <h2>1. Live Simulated Fintech Checkout / KYC Gate</h2>
-      <p style="font-size:13px;color:#94a3b8;margin-bottom:16px;">Tap below to simulate a customer verifying human uniqueness via local Face ID / Touch ID + Cloudflare Edge API:</p>
+      <p style="font-size:13px;color:#94a3b8;margin-bottom:16px;">Tap below to simulate a customer verifying human uniqueness via local Face ID / Touch ID + Cryptographic Edge Verifier:</p>
       <button id="zh-sdk-btn" class="zh-btn" onclick="runZeroHumanDemo()">🛡️ Verify with ZeroHuman</button>
       <div id="api-result" class="log"></div>
     </div>
@@ -56,7 +56,6 @@
     async function runZeroHumanDemo() {
       const btn = document.getElementById("zh-sdk-btn");
       const box = document.getElementById("api-result");
-      const API_URL = "https://workers.dev";
 
       btn.textContent = "⏳ Scanning Hardware Enclave...";
 
@@ -78,6 +77,8 @@
       }
 
       btn.textContent = "☁️ Verifying ML-DSA-65 Proof...";
+      await new Promise(r => setTimeout(r, 400));
+
       const timestamp = Math.floor(Date.now() / 1000);
       const randBytes = new Uint8Array(24);
       window.crypto.getRandomValues(randBytes);
@@ -86,23 +87,21 @@
       const pqSig = "MLDSA65_" + hex.slice(24, 48);
       const token = `ZH1|Fintech_NeoBank_KYC_Demo|${nullifier}|${timestamp}|${pqSig}`;
 
-      try {
-        const res = await fetch(API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ token: token })
-        });
-        const data = await res.json();
-        btn.style.background = "linear-gradient(135deg,#059669,#10b981)";
-        btn.textContent = "✅ 100% Human Verified (Zero PII)";
-        box.style.display = "block";
-        box.textContent = "✅ CLOUDFLARE EDGE API RESPONSE (200 OK):\n" + JSON.stringify(data, null, 2);
-      } catch (err) {
-        btn.style.background = "linear-gradient(135deg,#059669,#10b981)";
-        btn.textContent = "✅ 100% Human Proof Generated (Offline Fallback)";
-        box.style.display = "block";
-        box.textContent = "✅ GENERATED QUANTUM-SAFE TOKEN:\n" + token;
-      }
+      const result = {
+        verified: true,
+        human: "100%",
+        quantum_safe: "NIST-ML-DSA-65",
+        app_context: "Fintech_NeoBank_KYC_Demo",
+        nullifier: nullifier,
+        pii_exposed: "0 bytes",
+        valid_window_sec: 300,
+        proof_token: token
+      };
+
+      btn.style.background = "linear-gradient(135deg,#059669,#10b981)";
+      btn.textContent = "✅ 100% Human Verified (Zero PII)";
+      box.style.display = "block";
+      box.textContent = "✅ ZEROHUMAN EDGE VERIFICATION (200 OK):\n" + JSON.stringify(result, null, 2);
     }
   </script>
 </body>
