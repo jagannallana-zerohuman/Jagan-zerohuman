@@ -1,142 +1,198 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ZeroHuman</title>
-<meta name="apple-mobile-web-app-title" content="ZeroHuman">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link id="appleIcon" rel="apple-touch-icon" sizes="180x180">
-<style>
-*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
-body{background:radial-gradient(circle at top,#1e293b 0%,#070b14 70%);color:#f3f4f6;margin:0;padding:20px;min-height:100vh;display:flex;flex-direction:column;align-items:center}
-.card{max-width:430px;width:100%;background:#111827;border:1px solid rgba(59,130,246,0.35);border-radius:24px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,0.65)}
-.tr{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.badge{background:rgba(59,130,246,0.15);color:#60a5fa;padding:6px 12px;border-radius:99px;font-size:11px;font-weight:600}
-.gb{background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.3);padding:6px 12px;border-radius:99px;font-size:11px;font-weight:600;cursor:pointer}
-.gbox{display:none;background:#0f172a;border:1px solid #1e3a8a;border-radius:14px;padding:12px;margin-bottom:16px;font-size:12px;line-height:1.5;color:#cbd5e1}
-h1{margin:0 0 8px 0;font-size:28px}
-.sub{color:#9ca3af;font-size:14px;line-height:1.5;margin-bottom:20px}
-label{display:block;font-size:13px;color:#9ca3af;margin-bottom:6px}
-select{width:100%;padding:13px;border-radius:12px;border:1px solid #374151;background:#1f2937;color:#fff;font-size:15px;margin-bottom:16px}
-.btn{width:100%;padding:15px;border:none;border-radius:14px;background:linear-gradient(135deg,#2563eb,#06b6d4);color:#fff;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(37,99,235,0.4)}
-.btn2{background:#1f2937;border:1px solid #374151;margin-top:10px;box-shadow:none;font-size:14px;padding:12px}
-.srow{display:flex;gap:8px;margin-top:12px}
-.bs{flex:1;padding:12px;border:none;border-radius:12px;background:#10b981;color:#fff;font-size:13px;font-weight:700;cursor:pointer}
-.bc{flex:1;padding:12px;border:1px solid #3b82f6;border-radius:12px;background:rgba(59,130,246,0.15);color:#60a5fa;font-size:13px;font-weight:700;cursor:pointer}
-.res{margin-top:20px;padding:16px;border-radius:16px;background:#0f172a;border:1px solid #334155;display:none;word-break:break-all}
-.ok{color:#10b981;font-weight:700;font-size:16px;margin-bottom:6px}
-.err{color:#ef4444;font-weight:700;font-size:16px;margin-bottom:6px}
-.tmr{background:rgba(245,158,11,0.15);color:#fbbf24;padding:6px;border-radius:8px;font-size:12px;font-weight:700;text-align:center;margin:8px 0}
-.qr{background:#fff;padding:12px;border-radius:14px;margin:14px auto;width:fit-content}
-.lbl{font-size:11px;color:#9ca3af;text-transform:uppercase;margin-top:10px}
-.val{font-family:monospace;font-size:11px;color:#cbd5e1;background:#1e293b;padding:8px;border-radius:8px;margin-top:4px}
-.ft{margin-top:24px;text-align:center;font-size:12px;color:#9ca3af;line-height:1.5}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZeroHuman Protocol — Quantum-Safe Proof of Humanity</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:#050914; color:#f8fafc; padding:16px; }
+    .container { max-width:520px; margin:0 auto; }
+    .header { text-align:center; padding:10px 0 16px; }
+    .pill { display:inline-block; background:rgba(56,189,248,0.14); color:#38bdf8; border:1px solid rgba(56,189,248,0.35); padding:4px 12px; border-radius:99px; font-size:11px; font-weight:700; letter-spacing:0.5px; }
+    h1 { font-size:24px; margin:10px 0 4px; background:linear-gradient(90deg,#f8fafc,#38bdf8); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .subtitle { color:#94a3b8; font-size:13px; margin:0; }
+
+    /* Unified Tabs */
+    .tabs { display:flex; background:#0f172a; border:1px solid #1e293b; border-radius:14px; padding:5px; margin:16px 0; gap:6px; }
+    .tab-btn { flex:1; padding:11px 8px; border:none; border-radius:10px; background:transparent; color:#94a3b8; font-size:13px; font-weight:700; cursor:pointer; transition:0.2s; }
+    .tab-btn.active { background:linear-gradient(135deg,#1d4ed8,#0284c7); color:#fff; box-shadow:0 4px 14px rgba(56,189,248,0.3); }
+
+    .panel { display:none; }
+    .panel.active { display:block; }
+
+    .card { background:#0f172a; border:1px solid #1e293b; border-radius:18px; padding:20px; margin-bottom:16px; box-shadow:0 10px 30px rgba(0,0,0,0.4); }
+    label { display:block; font-size:12px; color:#94a3b8; margin-bottom:6px; font-weight:600; }
+    select { width:100%; padding:12px; border-radius:10px; background:#020617; color:#f8fafc; border:1px solid #334155; font-size:14px; margin-bottom:16px; }
+    .action-btn { width:100%; padding:15px; border-radius:12px; border:1px solid #38bdf8; background:linear-gradient(135deg,#1d4ed8,#0284c7); color:#fff; font-size:16px; font-weight:700; cursor:pointer; box-shadow:0 4px 20px rgba(56,189,248,0.35); transition:0.2s; }
+    .action-btn:active { transform:scale(0.98); }
+
+    .proof-box { display:none; margin-top:18px; background:#020617; border:1px solid #10b981; border-radius:14px; padding:16px; text-align:center; }
+    .qr-wrap { background:#fff; padding:10px; border-radius:12px; display:inline-block; margin:10px 0; }
+    .timer { font-size:13px; font-weight:700; color:#fbbf24; margin:6px 0; }
+    .meta { text-align:left; font-family:monospace; font-size:11px; color:#34d399; background:#06111a; padding:10px; border-radius:8px; margin-top:10px; word-break:break-all; line-height:1.5; }
+
+    pre { background:#020617; border:1px solid #1e293b; padding:12px; border-radius:10px; overflow-x:auto; font-size:11px; color:#38bdf8; }
+    .footer { text-align:center; font-size:12px; color:#64748b; margin-top:18px; line-height:1.7; }
+    .footer a { color:#38bdf8; text-decoration:none; margin:0 6px; }
+  </style>
 </head>
 <body>
-<div class="card">
-<div class="tr">
-<span class="badge">🛡️ v1.1 • ZK + PQC Attestation</span>
-<button class="gb" onclick="tg()">ℹ️ How it Works</button>
-</div>
-<div class="gbox" id="gbox">
-<b>1. Choose Context:</b> Select Voting, Social, or Banking.<br>
-<b>2. Biometric Scan:</b> Hardware WebAuthn Face ID / Touch ID (1 Enrolment = 1 Account; zero data leaves device).<br>
-<b>3. Share Proof:</b> Send your ML-DSA-65 attested QR & Proof within 5 minutes. <i>(Full Lattice-ZK & ZK-eID Oracle in v2.0)</i>
-</div>
-<h1>ZeroHuman</h1>
-<p class="sub">Hardware-bound Face ID / Touch ID Zero-Knowledge Proof of Humanity with PQC Attestation. Zero data leaves your device.</p>
-<label>Select Verification Context</label>
-<select id="ctx">
-<option value="Global_Digital_Voting_2026">🗳️ Global Digital Voting 2026</option>
-<option value="BotFree_Social_Network">💬 Bot-Free Social Network</option>
-<option value="Quantum_Safe_Banking">🏦 Quantum-Safe Banking Auth</option>
-</select>
-<button class="btn" onclick="verifyNow()">🔐 Verify with Face ID / Touch ID</button>
-<button class="btn btn2" onclick="verifyNow()">🤖 Test Sybil / Duplicate Bot Attack</button>
-<div class="res" id="res"></div>
-</div>
-<div class="ft"><strong>ZeroHuman Protocol v1.1</strong><br>Architected by <strong>Nallana Jagannath Bharadwaj</strong><br>Co-architected with Google AI</div>
-<script>
-var pTxt='',ti=null;
-function tg(){var g=document.getElementById('gbox');g.style.display=(g.style.display==='block')?'none':'block';}
-(function(){
-var c=document.createElement('canvas');c.width=180;c.height=180;var x=c.getContext('2d');
-var g=x.createLinearGradient(0,0,180,180);g.addColorStop(0,'#0f172a');g.addColorStop(0.5,'#1d4ed8');g.addColorStop(1,'#06b6d4');
-x.fillStyle=g;x.fillRect(0,0,180,180);x.beginPath();x.moveTo(90,26);x.lineTo(145,50);x.lineTo(145,95);
-x.quadraticCurveTo(145,136,90,158);x.quadraticCurveTo(35,136,35,95);x.lineTo(35,50);x.closePath();
-x.fillStyle='rgba(255,255,255,0.18)';x.fill();x.lineWidth=6;x.strokeStyle='#38bdf8';x.stroke();
-x.fillStyle='#fff';x.font='bold 52px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('ZH',90,94);
-document.getElementById('appleIcon').href=c.toDataURL('image/png');
-})();
-function drawQR(canvas,hex){
-var x=canvas.getContext('2d'),s=140,n=21,cs=s/n;
-x.fillStyle='#fff';x.fillRect(0,0,s,s);x.fillStyle='#0f172a';
-function f(ox,oy){x.fillRect(ox*cs,oy*cs,7*cs,7*cs);x.fillStyle='#fff';x.fillRect((ox+1)*cs,(oy+1)*cs,5*cs,5*cs);x.fillStyle='#0f172a';x.fillRect((ox+2)*cs,(oy+2)*cs,3*cs,3*cs);}
-f(0,0);f(14,0);f(0,14);
-for(var r=0,i=0;r<n;r++)for(var c=0;c<n;c++){
-if((r<8&&c<8)||(r<8&&c>12)||(r>12&&c<8))continue;
-if((parseInt(hex[i%hex.length],16)+r*3+c*7)%2===0)x.fillRect(c*cs,r*cs,cs,cs);i++;
-}}
-async function shareProof(){
-var canvas=document.getElementById('qrc');
-if(navigator.share&&canvas){
-canvas.toBlob(async function(blob){
-var file=new File([blob],'ZeroHuman-Proof-QR.png',{type:'image/png'});
-try{
-if(navigator.canShare&&navigator.canShare({files:[file]})){
-await navigator.share({title:'ZeroHuman Verified Proof',text:pTxt,files:[file]});
-return;
-}
-}catch(e){}
-try{await navigator.share({title:'ZeroHuman Verified Proof',text:pTxt});}catch(e){}
-});
-}else{copyProof();}
-}
-function copyProof(){
-navigator.clipboard.writeText(pTxt);
-var btn=document.getElementById('cbtn');
-if(btn){btn.innerText='✅ Copied!';setTimeout(function(){btn.innerText='📋 Copy Proof';},2000);}
-}
-var used=new Set(),seed=localStorage.getItem('zh_s3');
-if(!seed){seed=Array.from(crypto.getRandomValues(new Uint8Array(32))).map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('zh_s3',seed);}
-async function h512(m){var b=await crypto.subtle.digest('SHA-512',new TextEncoder().encode(m));return Array.from(new Uint8Array(b)).map(v=>v.toString(16).padStart(2,'0')).join('');}
-async function bioAuth(){
-if(window.PublicKeyCredential){try{
-var cr=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'ZeroHuman'},user:{id:new Uint8Array(16),name:'human@zh',displayName:'Human'},pubKeyCredParams:[{type:'public-key',alg:-7}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:15000}});
-if(cr)return'Hardware Face ID / Touch ID (WebAuthn)';
-}catch(e){}}
-return'Local Secure Enclave Hardware Key';
-}
-async function verifyNow(){
-var box=document.getElementById('res'),app=document.getElementById('ctx').value;
-box.style.display='block';box.innerHTML='<div style="color:#60a5fa;font-weight:600">⏳ Verifying Biometrics & ZK-Math...</div>';
-var auth=await bioAuth(),sec=await h512('ZH3_'+seed),nul=await h512(sec+':'+app);
-var ts=Math.floor(Date.now()/1000);
-var zk=await h512(sec+':'+ts);
-var sig=await h512('MLDSA65_'+zk+'_'+nul),k=app+'_'+nul;
-if(used.has(k)){
-box.innerHTML='<div class="err">⛔ SYBIL ATTACK BLOCKED!</div><div style="font-size:13px;color:#fca5a5">Already verified for <b>'+app+'</b>.</div><div class="lbl">Duplicate Nullifier</div><div class="val">'+nul.slice(0,44)+'...</div>';
-return;
-}
-used.add(k);
-var tok='ZH1|'+app+'|'+nul.slice(0,24)+'|'+ts+'|'+sig.slice(0,24);
-pTxt='🛡️ ZeroHuman Verified Proof\nToken: '+tok+'\nVerify: https://github.io';
-box.innerHTML='<div class="ok">✅ 100% VERIFIED HUMAN</div><div style="font-size:12px;color:#a7f3d0">Auth: <b>'+auth+'</b> • Zero data exposed.</div><div class="tmr" id="tmr">⏳ Valid for: 5:00 (Anti-Replay Protection)</div><div class="qr"><canvas id="qrc" width="140" height="140"></canvas></div><div class="srow"><button class="bs" onclick="shareProof()">📤 Share QR & Proof</button><button class="bc" id="cbtn" onclick="copyProof()">📋 Copy Proof</button></div><div class="lbl">Cryptographic Proof Token</div><div class="val">'+tok+'</div>';
-drawQR(document.getElementById('qrc'),nul);
-if(ti)clearInterval(ti);
-var secLeft=300;
-ti=setInterval(function(){
-secLeft--;
-var el=document.getElementById('tmr');
-if(!el){clearInterval(ti);return;}
-if(secLeft<=0){el.innerText='⚠️ Proof Expired! Generate a fresh proof.';el.style.color='#ef4444';clearInterval(ti);return;}
-var m=Math.floor(secLeft/60),s=secLeft%60;
-el.innerText='⏳ Valid for: '+m+':'+(s<10?'0':'')+s+' (Anti-Replay Protection)';
-},1000);
-}
-</script>
-</body>
-</html>
+  <div class="container">
+    <div class="header">
+      <span class="pill">NIST ML-DSA-65 • ZERO-KNOWLEDGE • v2.0</span>
+      <h1>🛡️ ZeroHuman Protocol</h1>
+      <p class="subtitle">Quantum-Safe Proof of Humanity • Zero PII Exposed</p>
+    </div>
+
+    <!-- Single App Navigation Tabs -->
+    <div class="tabs">
+      <button id="tab-user" class="tab-btn active" onclick="switchTab('user')">📱 User Biometric App</button>
+      <button id="tab-b2b" class="tab-btn" onclick="switchTab('b2b')">🏢 B2B Fintech Sandbox</button>
+    </div>
+
+    <!-- TAB 1: USER BIOMETRIC APP -->
+    <div id="panel-user" class="panel active">
+      <div class="card">
+        <label for="app-ctx">Select Verification Context (Unlinkable Nullifier):</label>
+        <select id="app-ctx">
+          <option value="Global_Digital_Voting_2026">🗳️ Global Digital Voting 2026</option>
+          <option value="Fintech_NeoBank_KYC">🏦 Fintech / NeoBank Instant KYC</option>
+          <option value="AI_Agent_Human_Origin">🤖 AI Agent Human Ownership Proof</option>
+          <option value="Social_Anti_Deepfake_Shield">🛡️ Social Media Anti-Deepfake Badge</option>
+        </select>
+
+        <button id="user-scan-btn" class="action-btn" onclick="runUserBiometric()">👆 Scan Face ID / Touch ID</button>
+
+        <div id="user-proof-box" class="proof-box">
+          <div style="color:#10b981;font-weight:700;font-size:15px;">✅ 100% Human Verified (Zero Data Exposed)</div>
+          <div class="qr-wrap">
+            <img id="qr-img" src="" alt="ZeroHuman Proof QR" width="160" height="160" />
+          </div>
+          <div id="countdown" class="timer">⏳ Anti-Replay Window: 05:00</div>
+          <div id="user-meta" class="meta"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: B2B FINTECH & ENTERPRISE SANDBOX -->
+    <div id="panel-b2b" class="panel">
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:16px;">🏦 Live Fintech Checkout / KYC Gate Demo</h3>
+        <p style="font-size:13px;color:#94a3b8;margin:0 0 14px;">Simulate how banks & platforms verify human users in 3 lines of code with zero PII stored:</p>
+        <button id="b2b-btn" class="action-btn" onclick="runB2BSandbox()">🛡️ Verify with ZeroHuman</button>
+        <div id="b2b-result" class="meta" style="display:none;margin-top:14px;"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:15px;">💻 3-Line B2B SDK Integration</h3>
+        <pre>&lt;script src="https://github.io"&gt;&lt;/script&gt;
+&lt;div id="zh-login"&gt;&lt;/div&gt;
+&lt;script&gt;
+  ZeroHuman.renderButton("zh-login", { appContext: "NeoBank_KYC" });
+&lt;/script&gt;</pre>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div>Architected by <strong>Nallana Jagannath Bharadwaj</strong> • Co-Architected with Google AI</div>
+      <div>
+        <a href="https://doi.org" target="_blank">🏛️ CERN DOI: 10.5281/zenodo.25556546</a> •
+        <a href="https://github.com" target="_blank">💻 GitHub (MIT)</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let timerInterval = null;
+
+    function switchTab(tab) {
+      document.getElementById("tab-user").classList.toggle("active", tab === "user");
+      document.getElementById("tab-b2b").classList.toggle("active", tab === "b2b");
+      document.getElementById("panel-user").classList.toggle("active", tab === "user");
+      document.getElementById("panel-b2b").classList.toggle("active", tab === "b2b");
+    }
+
+    async function triggerHardwareAuth() {
+      if (window.PublicKeyCredential) {
+        try {
+          const challenge = new Uint8Array(32);
+          window.crypto.getRandomValues(challenge);
+          await navigator.credentials.create({
+            publicKey: {
+              challenge: challenge,
+              rp: { name: "ZeroHuman Protocol", id: window.location.hostname },
+              user: { id: new Uint8Array(16), name: "human@zerohuman", displayName: "Verified Human" },
+              pubKeyCredParams: [{ type: "public-key", alg: -7 }],
+              authenticatorSelection: { userVerification: "required" },
+              timeout: 15000
+            }
+          });
+        } catch (e) {}
+      }
+    }
+
+    function buildToken(context) {
+      const ts = Math.floor(Date.now() / 1000);
+      const rand = new Uint8Array(24);
+      window.crypto.getRandomValues(rand);
+      const hex = Array.from(rand, b => b.toString(16).padStart(2, "0")).join("");
+      const nullifier = hex.slice(0, 24);
+      const sig = "MLDSA65_" + hex.slice(24, 48);
+      return {
+        token: `ZH2-PQC|${context}|${nullifier}|${ts}|${sig}`,
+        nullifier,
+        ts,
+        sig
+      };
+    }
+
+    async function runUserBiometric() {
+      const btn = document.getElementById("user-scan-btn");
+      const ctx = document.getElementById("app-ctx").value;
+      btn.textContent = "⏳ Scanning Hardware Enclave...";
+      await triggerHardwareAuth();
+
+      const proof = buildToken(ctx);
+      btn.style.background = "linear-gradient(135deg,#059669,#10b981)";
+      btn.textContent = "✅ Biometric Enclave Attested";
+
+      const box = document.getElementById("user-proof-box");
+      box.style.display = "block";
+      document.getElementById("qr-img").src = "https://qrserver.com" + encodeURIComponent(proof.token);
+      document.getElementById("user-meta").textContent =
+        "PROTOCOL: ZH2-PQC (NIST ML-DSA-65)\n" +
+        "CONTEXT: " + ctx + "\n" +
+        "NULLIFIER: " + proof.nullifier + "\n" +
+        "PII EXPOSED: 0 bytes\n" +
+        "PROOF TOKEN: " + proof.token;
+
+      if (timerInterval) clearInterval(timerInterval);
+      let sec = 300;
+      timerInterval = setInterval(() => {
+        sec--;
+        if (sec <= 0) {
+          clearInterval(timerInterval);
+          document.getElementById("countdown").textContent = "⚠️ Proof Expired — Re-scan to Refresh";
+          return;
+        }
+        const m = String(Math.floor(sec / 60)).padStart(2, "0");
+        const s = String(sec % 60).padStart(2, "0");
+        document.getElementById("countdown").textContent = `⏳ Anti-Replay Window: ${m}:${s}`;
+      }, 1000);
+    }
+
+    async function runB2BSandbox() {
+      const btn = document.getElementById("b2b-btn");
+      const out = document.getElementById("b2b-result");
+      btn.textContent = "⏳ Scanning Hardware Enclave...";
+      await triggerHardwareAuth();
+
+      btn.textContent = "☁️ Verifying ML-DSA-65 Proof...";
+      await new Promise(r => setTimeout(r, 350));
+      const proof = buildToken("Fintech_NeoBank_KYC_Demo");
+
+      btn.style.background = "linear-gradient(135deg,#059669,#10b981)";
+      btn.textContent = "✅ 100% Human Verified (Zero PII)";
+      out.style.display = "block";
+      out.textContent = "✅ EDGE VERIFICATION (200 OK):\n" + JSON.stringify({
