@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>ZeroHuman Protocol v4.0</title>
+<title>ZeroHuman Protocol v4.1</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,sans-serif;background:#050914;color:#f8fafc;padding:14px}
 .c{max-width:500px;margin:0 auto}.hd{text-align:center;padding:6px 0 12px}
@@ -17,7 +17,9 @@ select,input,textarea{width:100%;padding:11px;border-radius:10px;background:#020
 .chk{display:flex;align-items:center;gap:10px;background:#020617;border:1px solid #1e293b;padding:11px;border-radius:10px;margin-bottom:12px;font-size:12px}
 .chk input{width:18px;height:18px;margin:0;accent-color:#38bdf8}
 .btn{width:100%;padding:14px;border-radius:12px;border:1px solid #38bdf8;background:linear-gradient(135deg,#1d4ed8,#0284c7);color:#fff;font-size:15px;font-weight:700;cursor:pointer}
-.v4{display:block;text-align:center;padding:13px;border-radius:12px;background:linear-gradient(135deg,#065f46,#059669);color:#fff;font-weight:700;font-size:14px;text-decoration:none;border:1px solid #34d399;margin-bottom:14px}
+.v4row{display:flex;gap:8px;margin-bottom:14px}
+.v4g{flex:1;text-align:center;padding:11px 6px;border-radius:12px;background:linear-gradient(135deg,#065f46,#059669);color:#fff;font-weight:700;font-size:12px;text-decoration:none;border:1px solid #34d399}
+.v4r{flex:1;text-align:center;padding:11px 6px;border-radius:12px;background:linear-gradient(135deg,#9f1239,#e11d48);color:#fff;font-weight:700;font-size:12px;text-decoration:none;border:1px solid #fb7185}
 .box{display:none;margin-top:14px;background:#020617;border:1px solid #10b981;border-radius:14px;padding:14px;text-align:center}
 .qw{background:#fff;padding:10px;border-radius:12px;display:inline-block;margin:10px 0;line-height:0}.tm{font-size:12px;font-weight:700;color:#fbbf24;margin:5px 0}
 .mt{text-align:left;font-family:monospace;font-size:11px;color:#34d399;background:#06111a;padding:10px;border-radius:8px;margin-top:8px;word-break:break-all;line-height:1.5;white-space:pre-wrap}
@@ -26,7 +28,7 @@ select,input,textarea{width:100%;padding:11px;border-radius:10px;background:#020
 </head>
 <body>
 <div class="c">
-<div class="hd"><span class="pl">NIST ML-DSA-65 • ZK-AGE • AI PASSPORT • v4.0</span><h1>🛡️ ZeroHuman Protocol</h1><p class="sub">Quantum-Safe Proof of Humanity • Zero PII Exposed</p></div>
+<div class="hd"><span class="pl">NIST ML-DSA-65 • ZK-AGE • AI PASSPORT • v4.1</span><h1>🛡️ ZeroHuman Protocol</h1><p class="sub">Quantum-Safe Proof of Humanity • Zero PII Exposed</p></div>
 <div class="tb">
 <button type="button" id="tu" class="tbtn on" onclick="st('u')">📱 Human/Age</button>
 <button type="button" id="ta" class="tbtn" onclick="st('a')">🤖 AI Passport</button>
@@ -37,7 +39,7 @@ select,input,textarea{width:100%;padding:11px;border-radius:10px;background:#020
 <div id="pa" class="pnl"><div class="cd"><label>Authorize Your Autonomous AI Agent:</label><input type="text" id="agName" value="AutoFinance_Agent_01"><select id="agScope"><option value="Research_Data_Analysis">🔍 Scope: Research & Data Analysis</option><option value="Approved_Micro_Payments">💳 Scope: Approved Micro-Payments</option><option value="Enterprise_API_Ops">💻 Scope: Enterprise Code & API Ops</option></select><button type="button" id="abtn" class="btn" onclick="runA()">🤖 Sign AI Agent Passport (Face ID)</button><div id="abox" class="box"><div style="color:#10b981;font-weight:700;font-size:14px">✅ Human-Owned AI Agent Passport Issued</div><div id="aqw" class="qw"></div><div id="amt" class="mt"></div></div></div></div>
 <div id="pv" class="pnl"><div class="cd"><label>Air-Gapped Offline Verifier (0% Internet):</label><textarea id="vin" rows="3" placeholder="Paste ZH2/ZH3 token or tap Auto-Fill"></textarea><button type="button" class="btn" style="background:#0f172a;border-color:#334155;margin-bottom:8px;font-size:13px;padding:10px" onclick="fillTk()">📋 Auto-Fill Latest Proof</button><button type="button" id="vbtn" class="btn" onclick="runV()">🛡️ Verify Cryptographic Token</button><div id="vmt" class="mt" style="display:none"></div></div></div>
 <div id="pb" class="pnl"><div class="cd"><h3 style="margin:0 0 8px;font-size:16px">🏦 Live Fintech Checkout / KYC Gate</h3><button type="button" id="bbtn" class="btn" onclick="runB()">🛡️ Verify with ZeroHuman</button><div id="bmt" class="mt" style="display:none"></div></div></div>
-<a href="./media-seal.html" class="v4">📸 Launch v4.0 Anti-Deepfake Live Camera Seal →</a>
+<div class="v4row"><a href="./media-seal.html" class="v4g">📸 Live Camera Seal</a><a href="./kill-switch.html" class="v4r">🚨 Panic Kill-Switch</a></div>
 <div class="ft"><div>Architected by <strong>Nallana Jagannath Bharadwaj</strong> • Co-Architected with Google AI</div><div><a href="https://doi.org" target="_blank">🏛️ CERN DOI: 10.5281/zenodo.25556546</a></div></div>
 </div>
 <script>
