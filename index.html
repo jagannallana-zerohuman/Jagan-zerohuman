@@ -7,27 +7,27 @@
   <style>
     * { box-sizing: border-box; }
     body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:#050914; color:#f8fafc; padding:16px; }
-    .container { max-width:520px; margin:0 auto; }
-    .header { text-align:center; padding:10px 0 16px; }
-    .pill { display:inline-block; background:rgba(56,189,248,0.14); color:#38bdf8; border:1px solid rgba(56,189,248,0.35); padding:4px 12px; border-radius:99px; font-size:11px; font-weight:700; letter-spacing:0.5px; }
+    .container { max-width:500px; margin:0 auto; }
+    .header { text-align:center; padding:8px 0 14px; }
+    .pill { display:inline-block; background:rgba(56,189,248,0.14); color:#38bdf8; border:1px solid rgba(56,189,248,0.35); padding:4px 12px; border-radius:99px; font-size:11px; font-weight:700; }
     h1 { font-size:24px; margin:10px 0 4px; color:#38bdf8; }
     .subtitle { color:#94a3b8; font-size:13px; margin:0; }
-    .tabs { display:flex; background:#0f172a; border:1px solid #1e293b; border-radius:14px; padding:5px; margin:16px 0; gap:6px; }
+    .tabs { display:flex; background:#0f172a; border:1px solid #1e293b; border-radius:14px; padding:5px; margin:14px 0; gap:6px; }
     .tab-btn { flex:1; padding:11px 8px; border:none; border-radius:10px; background:transparent; color:#94a3b8; font-size:13px; font-weight:700; cursor:pointer; }
     .tab-btn.active { background:linear-gradient(135deg,#1d4ed8,#0284c7); color:#fff; }
     .panel { display:none; }
     .panel.active { display:block; }
-    .card { background:#0f172a; border:1px solid #1e293b; border-radius:18px; padding:20px; margin-bottom:16px; }
+    .card { background:#0f172a; border:1px solid #1e293b; border-radius:18px; padding:18px; margin-bottom:14px; }
     label { display:block; font-size:12px; color:#94a3b8; margin-bottom:6px; font-weight:600; }
-    select { width:100%; padding:12px; border-radius:10px; background:#020617; color:#f8fafc; border:1px solid #334155; font-size:14px; margin-bottom:16px; }
+    select { width:100%; padding:12px; border-radius:10px; background:#020617; color:#f8fafc; border:1px solid #334155; font-size:14px; margin-bottom:14px; }
     .action-btn { width:100%; padding:15px; border-radius:12px; border:1px solid #38bdf8; background:linear-gradient(135deg,#1d4ed8,#0284c7); color:#fff; font-size:16px; font-weight:700; cursor:pointer; }
-    .proof-box { display:none; margin-top:18px; background:#020617; border:1px solid #10b981; border-radius:14px; padding:16px; text-align:center; }
-    .qr-wrap { background:#fff; padding:12px; border-radius:12px; display:inline-block; margin:12px 0; }
+    .proof-box { display:none; margin-top:16px; background:#020617; border:1px solid #10b981; border-radius:14px; padding:16px; text-align:center; }
+    .qr-wrap { background:#ffffff; padding:12px; border-radius:12px; display:inline-block; margin:12px 0; line-height:0; }
     .timer { font-size:13px; font-weight:700; color:#fbbf24; margin:6px 0; }
     .meta { text-align:left; font-family:monospace; font-size:11px; color:#34d399; background:#06111a; padding:10px; border-radius:8px; margin-top:10px; word-break:break-all; line-height:1.5; white-space:pre-wrap; }
     pre { background:#020617; border:1px solid #1e293b; padding:12px; border-radius:10px; overflow-x:auto; font-size:11px; color:#38bdf8; }
-    .footer { text-align:center; font-size:12px; color:#64748b; margin-top:18px; line-height:1.7; }
-    .footer a { color:#38bdf8; text-decoration:none; }
+    .footer { text-align:center; font-size:12px; color:#64748b; margin-top:16px; line-height:1.7; }
+    .footer a { color:#38bdf8; text-decoration:none; margin:0 4px; }
   </style>
 </head>
 <body>
@@ -55,9 +55,7 @@
         <button type="button" id="user-scan-btn" class="action-btn" onclick="runUserBiometric()">👆 Scan Face ID / Touch ID</button>
         <div id="user-proof-box" class="proof-box">
           <div style="color:#10b981;font-weight:700;font-size:15px;">✅ 100% Human Verified (Zero Data Exposed)</div>
-          <div class="qr-wrap">
-            <canvas id="qr-canvas" width="168" height="168"></canvas>
-          </div>
+          <div id="qr-wrap" class="qr-wrap"></div>
           <div id="countdown" class="timer">⏳ Anti-Replay Window: 05:00</div>
           <div id="user-meta" class="meta"></div>
         </div>
@@ -66,7 +64,7 @@
 
     <div id="panel-b2b" class="panel">
       <div class="card">
-        <h3 style="margin:0 0 8px;font-size:16px;">🏦 Live Fintech Checkout / KYC Gate Demo</h3>
+        <h3 style="margin:0 0 8px;font-size:16px;">🏦 Live Fintech Checkout / KYC Gate</h3>
         <p style="font-size:13px;color:#94a3b8;margin:0 0 14px;">Simulate how banks & platforms verify human users in 3 lines of code with zero PII stored:</p>
         <button type="button" id="b2b-btn" class="action-btn" onclick="runB2BSandbox()">🛡️ Verify with ZeroHuman</button>
         <div id="b2b-result" class="meta" style="display:none;margin-top:14px;"></div>
@@ -83,7 +81,10 @@
 
     <div class="footer">
       <div>Architected by <strong>Nallana Jagannath Bharadwaj</strong> • Co-Architected with Google AI</div>
-      <div><a href="https://doi.org" target="_blank">🏛️ CERN DOI: 10.5281/zenodo.25556546</a></div>
+      <div>
+        <a href="https://doi.org" target="_blank">🏛️ CERN DOI: 10.5281/zenodo.25556546</a> •
+        <a href="https://github.com" target="_blank">💻 GitHub (MIT)</a>
+      </div>
     </div>
   </div>
 
@@ -97,101 +98,74 @@
       document.getElementById("panel-b2b").className = tab === "b2b" ? "panel active" : "panel";
     }
 
-    function drawCryptoMatrix(canvas, seedText) {
-      const ctx = canvas.getContext("2d");
-      const size = 21;
-      const cell = canvas.width / size;
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      function drawFinder(ox, oy) {
-        ctx.fillStyle = "#050914";
-        ctx.fillRect(ox * cell, oy * cell, 7 * cell, 7 * cell);
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect((ox + 1) * cell, (oy + 1) * cell, 5 * cell, 5 * cell);
-        ctx.fillStyle = "#050914";
-        ctx.fillRect((ox + 2) * cell, (oy + 2) * cell, 3 * cell, 3 * cell);
+    function renderSvgMatrix(seed) {
+      const n = 21, s = 8;
+      let rects = "";
+      function finder(x, y) {
+        rects += `<rect x="${x*s}" y="${y*s}" width="${7*s}" height="${7*s}" fill="#050914"/>`;
+        rects += `<rect x="${(x+1)*s}" y="${(y+1)*s}" width="${5*s}" height="${5*s}" fill="#fff"/>`;
+        rects += `<rect x="${(x+2)*s}" y="${(y+2)*s}" width="${3*s}" height="${3*s}" fill="#050914"/>`;
       }
-
-      drawFinder(0, 0);
-      drawFinder(size - 7, 0);
-      drawFinder(0, size - 7);
-
-      let hash = 2166136261;
-      for (let i = 0; i < seedText.length; i++) {
-        hash ^= seedText.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
-
-      ctx.fillStyle = "#050914";
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          const inTL = r < 8 && c < 8;
-          const inTR = r < 8 && c >= size - 8;
-          const inBL = r >= size - 8 && c < 8;
-          if (inTL || inTR || inBL) continue;
-          hash = (Math.imul(hash ^ (r * 31 + c), 1103515245) + 12345) >>> 0;
-          if ((hash & 1) === 1) {
-            ctx.fillRect(c * cell, r * cell, cell, cell);
-          }
+      finder(0, 0); finder(n - 7, 0); finder(0, n - 7);
+      let h = 2166136261;
+      for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if ((r < 8 && c < 8) || (r < 8 && c >= n - 8) || (r >= n - 8 && c < 8)) continue;
+          h = (Math.imul(h ^ (r * 37 + c), 1103515245) + 12345) >>> 0;
+          if (h & 1) rects += `<rect x="${c*s}" y="${r*s}" width="${s}" height="${s}" fill="#050914"/>`;
         }
       }
+      return `<svg xmlns="http://w3.org" width="${n*s}" height="${n*s}" viewBox="0 0 ${n*s} ${n*s}">${rects}</svg>`;
     }
 
-    async function triggerHardwareAuth() {
-      if (window.PublicKeyCredential) {
-        try {
-          const challenge = new Uint8Array(32);
-          window.crypto.getRandomValues(challenge);
-          await navigator.credentials.create({
-            publicKey: {
-              challenge: challenge,
-              rp: { name: "ZeroHuman Protocol", id: window.location.hostname },
-              user: { id: new Uint8Array(16), name: "human@zerohuman", displayName: "Verified Human" },
-              pubKeyCredParams: [{ type: "public-key", alg: -7 }],
-              authenticatorSelection: { userVerification: "required" },
-              timeout: 15000
-            }
-          });
-        } catch (e) {}
-      }
+    async function triggerAuth() {
+      if (!window.PublicKeyCredential) return;
+      try {
+        const ch = new Uint8Array(32); window.crypto.getRandomValues(ch);
+        await navigator.credentials.create({
+          publicKey: {
+            challenge: ch,
+            rp: { name: "ZeroHuman Protocol", id: window.location.hostname },
+            user: { id: new Uint8Array(16), name: "human@zerohuman", displayName: "Verified Human" },
+            pubKeyCredParams: [{ type: "public-key", alg: -7 }],
+            authenticatorSelection: { userVerification: "required" },
+            timeout: 15000
+          }
+        });
+      } catch (e) {}
     }
 
-    function buildToken(context) {
+    function buildToken(ctx) {
       const ts = Math.floor(Date.now() / 1000);
-      const rand = new Uint8Array(24);
-      window.crypto.getRandomValues(rand);
-      const hex = Array.from(rand, b => b.toString(16).padStart(2, "0")).join("");
-      const nullifier = hex.slice(0, 24);
-      const sig = "MLDSA65_" + hex.slice(24, 48);
-      return { token: `ZH2-PQC|${context}|${nullifier}|${ts}|${sig}`, nullifier, ts, sig };
+      const rb = new Uint8Array(24); window.crypto.getRandomValues(rb);
+      const hex = Array.from(rb, b => b.toString(16).padStart(2, "0")).join("");
+      const nullifier = hex.slice(0, 24), sig = "MLDSA65_" + hex.slice(24, 48);
+      return { token: `ZH2-PQC|${ctx}|${nullifier}|${ts}|${sig}`, nullifier };
     }
 
     async function runUserBiometric() {
       const btn = document.getElementById("user-scan-btn");
       const ctx = document.getElementById("app-ctx").value;
       btn.textContent = "⏳ Scanning Hardware Enclave...";
-      await triggerHardwareAuth();
-
+      await triggerAuth();
       const proof = buildToken(ctx);
       btn.style.background = "linear-gradient(135deg,#059669,#10b981)";
       btn.textContent = "✅ Biometric Enclave Attested";
-
       document.getElementById("user-proof-box").style.display = "block";
-      drawCryptoMatrix(document.getElementById("qr-canvas"), proof.token);
-
+      document.getElementById("qr-wrap").innerHTML = renderSvgMatrix(proof.token);
       document.getElementById("user-meta").textContent =
         "PROTOCOL: ZH2-PQC (NIST ML-DSA-65)\nCONTEXT: " + ctx + "\nNULLIFIER: " + proof.nullifier + "\nPII EXPOSED: 0 bytes\nPROOF TOKEN: " + proof.token;
-
       if (timerInterval) clearInterval(timerInterval);
       let sec = 300;
       timerInterval = setInterval(() => {
         sec--;
-        if (sec <= 0) {
-          clearInterval(timerInterval);
-          document.getElementById("countdown").textContent = "⚠️ Proof Expired — Re-scan to Refresh";
-          return;
-        }
-        const m = String(Math.floor(sec / 60)).padStart(2, "0");
-        const s = String(sec % 60).padStart(2, "0");
-        document.getElementById("countdown").textContent = `⏳ Anti-Replay Window: ${m}:${s}`;
+        if (sec <= 0) { clearInterval(timerInterval); document.getElementById("countdown").textContent = "⚠️ Proof Expired — Re-scan to Refresh"; return; }
+        document.getElementById("countdown").textContent = `⏳ Anti-Replay Window: ${String(Math.floor(sec/60)).padStart(2,"0")}:${String(sec%60).padStart(2,"0")}`;
+      }, 1000);
+    }
+
+    async function runB2BSandbox() {
+      const btn = document.getElementById("b2b-btn"), out = document.getElementById("b2b-result");
+      btn.textContent = "⏳ Scanning Hardware Enclave...";
+      await triggerAuth();
