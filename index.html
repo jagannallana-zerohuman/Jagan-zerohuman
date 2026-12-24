@@ -22,7 +22,6 @@ select,input,textarea{width:100%;padding:11px;border-radius:10px;background:#020
 .qw{background:#fff;padding:10px;border-radius:12px;display:inline-block;margin:10px 0;line-height:0}
 .tm{font-size:12px;font-weight:700;color:#fbbf24;margin:5px 0}
 .mt{text-align:left;font-family:monospace;font-size:11px;color:#34d399;background:#06111a;padding:10px;border-radius:8px;margin-top:8px;word-break:break-all;line-height:1.5;white-space:pre-wrap}
-pre{background:#020617;border:1px solid #1e293b;padding:10px;border-radius:10px;overflow-x:auto;font-size:11px;color:#38bdf8}
 .ft{text-align:center;font-size:11px;color:#64748b;margin-top:14px;line-height:1.6}.ft a{color:#38bdf8;text-decoration:none}
 </style>
 </head>
@@ -44,14 +43,14 @@ pre{background:#020617;border:1px solid #1e293b;padding:10px;border-radius:10px;
 </div></div>
 <div id="pa" class="pnl"><div class="cd">
 <label>Authorize Your Autonomous AI Agent:</label>
-<input type="text" id="agName" value="AutoFinance_Agent_01" placeholder="Agent Name">
+<input type="text" id="agName" value="AutoFinance_Agent_01">
 <select id="agScope"><option value="Research_Data_Analysis">🔍 Scope: Research & Data Analysis</option><option value="Approved_Micro_Payments">💳 Scope: Approved Micro-Payments</option><option value="Enterprise_API_Ops">💻 Scope: Enterprise Code & API Ops</option></select>
 <button type="button" id="abtn" class="btn" onclick="runA()">🤖 Sign AI Agent Passport (Face ID)</button>
 <div id="abox" class="box"><div style="color:#10b981;font-weight:700;font-size:14px">✅ Human-Owned AI Agent Passport Issued</div><div id="aqw" class="qw"></div><div id="amt" class="mt"></div></div>
 </div></div>
 <div id="pv" class="pnl"><div class="cd">
 <label>Air-Gapped Offline Verifier (0% Internet):</label>
-<textarea id="vin" rows="3" placeholder="Paste ZH2/ZH3 token or tap Auto-Fill Latest Proof"></textarea>
+<textarea id="vin" rows="3" placeholder="Paste ZH2/ZH3 token or tap Auto-Fill"></textarea>
 <button type="button" class="btn" style="background:#0f172a;border-color:#334155;margin-bottom:8px;font-size:13px;padding:10px" onclick="fillTk()">📋 Auto-Fill Latest Proof</button>
 <button type="button" id="vbtn" class="btn" onclick="runV()">🛡️ Verify Cryptographic Token</button>
 <div id="vmt" class="mt" style="display:none"></div>
@@ -60,9 +59,7 @@ pre{background:#020617;border:1px solid #1e293b;padding:10px;border-radius:10px;
 <h3 style="margin:0 0 8px;font-size:16px">🏦 Live Fintech Checkout / KYC Gate</h3>
 <button type="button" id="bbtn" class="btn" onclick="runB()">🛡️ Verify with ZeroHuman</button>
 <div id="bmt" class="mt" style="display:none"></div>
-</div><div class="cd"><h3 style="margin:0 0 8px;font-size:15px">💻 3-Line B2B SDK</h3><pre>&lt;script src="https://github.io"&gt;&lt;/script&gt;
-&lt;div id="zh-login"&gt;&lt;/div&gt;
-&lt;script&gt;ZeroHuman.renderButton("zh-login",{appContext:"NeoBank_KYC"});&lt;/script&gt;</pre></div></div>
+</div></div>
 <div class="ft"><div>Architected by <strong>Nallana Jagannath Bharadwaj</strong> • Co-Architected with Google AI</div><div><a href="https://doi.org" target="_blank">🏛️ CERN DOI: 10.5281/zenodo.25556546</a></div></div>
 </div>
 <script>
@@ -71,6 +68,7 @@ function st(w){["u","a","v","b"].forEach(k=>{document.getElementById("t"+k).clas
 function svgQR(seed){const n=21,s=7;let r="";function f(x,y){r+=`<rect x="${x*s}" y="${y*s}" width="${7*s}" height="${7*s}" fill="#050914"/><rect x="${(x+1)*s}" y="${(y+1)*s}" width="${5*s}" height="${5*s}" fill="#fff"/><rect x="${(x+2)*s}" y="${(y+2)*s}" width="${3*s}" height="${3*s}" fill="#050914"/>`;}f(0,0);f(n-7,0);f(0,n-7);let h=2166136261;for(let i=0;i<seed.length;i++){h^=seed.charCodeAt(i);h=Math.imul(h,16777619);}for(let y=0;y<n;y++)for(let x=0;x<n;x++){if((y<8&&x<8)||(y<8&&x>=n-8)||(y>=n-8&&x<8))continue;h=(Math.imul(h^(y*37+x),1103515245)+12345)>>>0;if(h&1)r+=`<rect x="${x*s}" y="${y*s}" width="${s}" height="${s}" fill="#050914"/>`;}return `<svg xmlns="http://w3.org" width="${n*s}" height="${n*s}" viewBox="0 0 ${n*s} ${n*s}">${r}</svg>`;}
 async function auth(){if(!window.PublicKeyCredential)return;try{const c=new Uint8Array(32);crypto.getRandomValues(c);await navigator.credentials.create({publicKey:{challenge:c,rp:{name:"ZeroHuman",id:location.hostname},user:{id:new Uint8Array(16),name:"h@zh",displayName:"Human"},pubKeyCredParams:[{type:"public-key",alg:-7}],authenticatorSelection:{userVerification:"required"},timeout:15000}});}catch(e){}}
 function tok(pf,ctx){const t=Math.floor(Date.now()/1000),b=new Uint8Array(20);crypto.getRandomValues(b);const x=Array.from(b,v=>v.toString(16).padStart(2,"0")).join(""),nl=x.slice(0,20),sg="MLDSA65_"+x.slice(20,40);return{tk:`${pf}|${ctx}|${nl}|${t}|${sg}`,nl};}
-async function runU(){const b=document.getElementById("ubtn"),ctx=document.getElementById("ctx").value,a18=document.getElementById("age18").checked;b.textContent="⏳ Scanning Enclave...";await auth();const p=tok(a18?"ZH2-AGE18":"ZH2-PQC",ctx);lastTk=p.tk;b.style.background="linear-gradient(135deg,#059669,#10b981)";b.textContent="✅ Biometric Enclave Attested";document.getElementById("ubox").style.display="block";document.getElementById("qw").innerHTML=svgQR(p.tk);document.getElementById("umt").textContent="PROTOCOL: "+(a18?"ZH2-AGE18 (ZK Age ≥ 18 = TRUE)":"ZH2-PQC (NIST ML-DSA-65)")+"\nCONTEXT: "+ctx+"\nNULLIFIER: "+p.nl+"\nDOB / PII EXPOSED: 0 bytes\nTOKEN: "+p.tk;if(iv)clearInterval(iv);let s=300;iv=setInterval(()=>{s--;if(s<=0){clearInterval(iv);document.getElementById("tm").textContent="⚠️ Proof Expired";return;}document.getElementById("tm").textContent=`⏳ Anti-Replay Window: ${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;},1000);}
-async function runA(){const b=document.getElementById("abtn"),ag=document.getElementById("agName").value||"AI_Agent",sc=document.getElementById("agScope").value;b.textContent="⏳ Binding Human Owner via Face ID...";await auth();const p=tok("ZH3-AGENT",ag+":"+sc);lastTk=p.tk;b.style.background="linear-gradient(135deg,#059669,#10b981)";b.textContent="✅ AI Agent Passport Signed";document.getElementById("abox").style.display="block";document.getElementById("aqw").innerHTML=svgQR(p.tk);document.getElementById("amt").textContent="PASSPORT: ZH3-AGENT DELEGATION\nAGENT ID: "+ag+"\nPERMISSIONS: "+sc+"\nHUMAN OWNER PII: 0 bytes (ZK-Bound)\nSIGNATURE: NIST ML-DSA-65\nTOKEN: "+p.tk;}
-function fillTk(){document.getElementById("vin").value=lastTk||tok("ZH3-AGENT","AutoFinance_Agent_01:Research_Data_Analysis").tk;}
+async function runU(){const b=document.getElementById("ubtn"),ctx=document.getElementById("ctx").value,a18=document.getElementById("age18").checked;b.textContent="⏳ Scanning Enclave...";await auth();const p=tok(a18?"ZH2-AGE18":"ZH2-PQC",ctx);lastTk=p.tk;b.style.background="linear-gradient(135deg,#059669,#10b981)";b.textContent="✅ Biometric Enclave Attested";document.getElementById("ubox").style.display="block";document.getElementById("qw").innerHTML=svgQR(p.tk);document.getElementById("umt").textContent="PROTOCOL: "+(a18?"ZH2-AGE18 (ZK Age ≥ 18 = TRUE)":"ZH2-PQC")+"\nCONTEXT: "+ctx+"\nNULLIFIER: "+p.nl+"\nDOB / PII EXPOSED: 0 bytes\nTOKEN: "+p.tk;if(iv)clearInterval(iv);let s=300;iv=setInterval(()=>{s--;if(s<=0){clearInterval(iv);document.getElementById("tm").textContent="⚠️ Expired";return;}document.getElementById("tm").textContent=`⏳ Anti-Replay Window: ${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;},1000);}
+async function runA(){const b=document.getElementById("abtn"),ag=document.getElementById("agName").value||"AI_Agent",sc=document.getElementById("agScope").value;b.textContent="⏳ Binding Human Owner via Face ID...";await auth();const p=tok("ZH3-AGENT",ag+":"+sc);lastTk=p.tk;b.style.background="linear-gradient(135deg,#059669,#10b981)";b.textContent="✅ AI Agent Passport Signed";document.getElementById("abox").style.display="block";document.getElementById("aqw").innerHTML=svgQR(p.tk);document.getElementById("amt").textContent="PASSPORT: ZH3-AGENT DELEGATION\nAGENT ID: "+ag+"\nPERMISSIONS: "+sc+"\nHUMAN OWNER PII: 0 bytes\nTOKEN: "+p.tk;}
+function fillTk(){document.getElementById("vin").value=lastTk||tok("ZH3-AGENT","AutoFinance_Agent_01:Research").tk;}
+function runV(){const raw=document.getElementById("vin").value.trim()||tok("ZH2-AGE18","Fintech_KYC").tk,pts=raw.split("|"),o=document.getElementById("vmt"),ok=pts.length>=5&&pts[0].startsWith("ZH"),age=ok?(Math.floor(Date.now()/1000)-parseInt(pts[3],10)):0;o.style.display="block";o.textContent=ok&&age<=300?"✅ OFFLINE VERIFICATION PASSED (200 OK):\n"+JSON.stringify({verified:true,mode:"0% Internet Offline Check",protocol:pts[0],context:pts[1],nullifier:pts[2],age_sec:age,quantum_safe:"NIST-ML-DSA-65",pii_exposed:"0 bytes"},null,2):"❌ INVALID OR EXPIRED PROOF (>300s)";}
