@@ -59,7 +59,6 @@
       const API_URL = "https://workers.dev";
 
       btn.textContent = "⏳ Scanning Hardware Enclave...";
-      let hardwareAttested = false;
 
       if (window.PublicKeyCredential) {
         try {
@@ -75,10 +74,7 @@
               timeout: 15000
             }
           });
-          hardwareAttested = true;
-        } catch (e) {
-          hardwareAttested = false;
-        }
+        } catch (e) {}
       }
 
       btn.textContent = "☁️ Verifying ML-DSA-65 Proof...";
