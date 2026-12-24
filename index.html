@@ -12,26 +12,19 @@
     .pill { display:inline-block; background:rgba(56,189,248,0.14); color:#38bdf8; border:1px solid rgba(56,189,248,0.35); padding:4px 12px; border-radius:99px; font-size:11px; font-weight:700; letter-spacing:0.5px; }
     h1 { font-size:24px; margin:10px 0 4px; background:linear-gradient(90deg,#f8fafc,#38bdf8); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
     .subtitle { color:#94a3b8; font-size:13px; margin:0; }
-
-    /* Unified Tabs */
     .tabs { display:flex; background:#0f172a; border:1px solid #1e293b; border-radius:14px; padding:5px; margin:16px 0; gap:6px; }
-    .tab-btn { flex:1; padding:11px 8px; border:none; border-radius:10px; background:transparent; color:#94a3b8; font-size:13px; font-weight:700; cursor:pointer; transition:0.2s; }
+    .tab-btn { flex:1; padding:11px 8px; border:none; border-radius:10px; background:transparent; color:#94a3b8; font-size:13px; font-weight:700; cursor:pointer; }
     .tab-btn.active { background:linear-gradient(135deg,#1d4ed8,#0284c7); color:#fff; box-shadow:0 4px 14px rgba(56,189,248,0.3); }
-
     .panel { display:none; }
     .panel.active { display:block; }
-
-    .card { background:#0f172a; border:1px solid #1e293b; border-radius:18px; padding:20px; margin-bottom:16px; box-shadow:0 10px 30px rgba(0,0,0,0.4); }
+    .card { background:#0f172a; border:1px solid #1e293b; border-radius:18px; padding:20px; margin-bottom:16px; }
     label { display:block; font-size:12px; color:#94a3b8; margin-bottom:6px; font-weight:600; }
     select { width:100%; padding:12px; border-radius:10px; background:#020617; color:#f8fafc; border:1px solid #334155; font-size:14px; margin-bottom:16px; }
-    .action-btn { width:100%; padding:15px; border-radius:12px; border:1px solid #38bdf8; background:linear-gradient(135deg,#1d4ed8,#0284c7); color:#fff; font-size:16px; font-weight:700; cursor:pointer; box-shadow:0 4px 20px rgba(56,189,248,0.35); transition:0.2s; }
-    .action-btn:active { transform:scale(0.98); }
-
+    .action-btn { width:100%; padding:15px; border-radius:12px; border:1px solid #38bdf8; background:linear-gradient(135deg,#1d4ed8,#0284c7); color:#fff; font-size:16px; font-weight:700; cursor:pointer; box-shadow:0 4px 20px rgba(56,189,248,0.35); }
     .proof-box { display:none; margin-top:18px; background:#020617; border:1px solid #10b981; border-radius:14px; padding:16px; text-align:center; }
     .qr-wrap { background:#fff; padding:10px; border-radius:12px; display:inline-block; margin:10px 0; }
     .timer { font-size:13px; font-weight:700; color:#fbbf24; margin:6px 0; }
-    .meta { text-align:left; font-family:monospace; font-size:11px; color:#34d399; background:#06111a; padding:10px; border-radius:8px; margin-top:10px; word-break:break-all; line-height:1.5; }
-
+    .meta { text-align:left; font-family:monospace; font-size:11px; color:#34d399; background:#06111a; padding:10px; border-radius:8px; margin-top:10px; word-break:break-all; line-height:1.5; white-space:pre-wrap; }
     pre { background:#020617; border:1px solid #1e293b; padding:12px; border-radius:10px; overflow-x:auto; font-size:11px; color:#38bdf8; }
     .footer { text-align:center; font-size:12px; color:#64748b; margin-top:18px; line-height:1.7; }
     .footer a { color:#38bdf8; text-decoration:none; margin:0 6px; }
@@ -45,13 +38,11 @@
       <p class="subtitle">Quantum-Safe Proof of Humanity • Zero PII Exposed</p>
     </div>
 
-    <!-- Single App Navigation Tabs -->
     <div class="tabs">
-      <button id="tab-user" class="tab-btn active" onclick="switchTab('user')">📱 User Biometric App</button>
-      <button id="tab-b2b" class="tab-btn" onclick="switchTab('b2b')">🏢 B2B Fintech Sandbox</button>
+      <button type="button" id="tab-user" class="tab-btn active" onclick="switchTab('user')">📱 User Biometric App</button>
+      <button type="button" id="tab-b2b" class="tab-btn" onclick="switchTab('b2b')">🏢 B2B Fintech Sandbox</button>
     </div>
 
-    <!-- TAB 1: USER BIOMETRIC APP -->
     <div id="panel-user" class="panel active">
       <div class="card">
         <label for="app-ctx">Select Verification Context (Unlinkable Nullifier):</label>
@@ -61,9 +52,7 @@
           <option value="AI_Agent_Human_Origin">🤖 AI Agent Human Ownership Proof</option>
           <option value="Social_Anti_Deepfake_Shield">🛡️ Social Media Anti-Deepfake Badge</option>
         </select>
-
-        <button id="user-scan-btn" class="action-btn" onclick="runUserBiometric()">👆 Scan Face ID / Touch ID</button>
-
+        <button type="button" id="user-scan-btn" class="action-btn" onclick="runUserBiometric()">👆 Scan Face ID / Touch ID</button>
         <div id="user-proof-box" class="proof-box">
           <div style="color:#10b981;font-weight:700;font-size:15px;">✅ 100% Human Verified (Zero Data Exposed)</div>
           <div class="qr-wrap">
@@ -75,15 +64,13 @@
       </div>
     </div>
 
-    <!-- TAB 2: B2B FINTECH & ENTERPRISE SANDBOX -->
     <div id="panel-b2b" class="panel">
       <div class="card">
         <h3 style="margin:0 0 8px;font-size:16px;">🏦 Live Fintech Checkout / KYC Gate Demo</h3>
         <p style="font-size:13px;color:#94a3b8;margin:0 0 14px;">Simulate how banks & platforms verify human users in 3 lines of code with zero PII stored:</p>
-        <button id="b2b-btn" class="action-btn" onclick="runB2BSandbox()">🛡️ Verify with ZeroHuman</button>
+        <button type="button" id="b2b-btn" class="action-btn" onclick="runB2BSandbox()">🛡️ Verify with ZeroHuman</button>
         <div id="b2b-result" class="meta" style="display:none;margin-top:14px;"></div>
       </div>
-
       <div class="card">
         <h3 style="margin:0 0 8px;font-size:15px;">💻 3-Line B2B SDK Integration</h3>
         <pre>&lt;script src="https://github.io"&gt;&lt;/script&gt;
@@ -107,10 +94,10 @@
     let timerInterval = null;
 
     function switchTab(tab) {
-      document.getElementById("tab-user").classList.toggle("active", tab === "user");
-      document.getElementById("tab-b2b").classList.toggle("active", tab === "b2b");
-      document.getElementById("panel-user").classList.toggle("active", tab === "user");
-      document.getElementById("panel-b2b").classList.toggle("active", tab === "b2b");
+      document.getElementById("tab-user").className = tab === "user" ? "tab-btn active" : "tab-btn";
+      document.getElementById("tab-b2b").className = tab === "b2b" ? "tab-btn active" : "tab-btn";
+      document.getElementById("panel-user").className = tab === "user" ? "panel active" : "panel";
+      document.getElementById("panel-b2b").className = tab === "b2b" ? "panel active" : "panel";
     }
 
     async function triggerHardwareAuth() {
@@ -139,12 +126,7 @@
       const hex = Array.from(rand, b => b.toString(16).padStart(2, "0")).join("");
       const nullifier = hex.slice(0, 24);
       const sig = "MLDSA65_" + hex.slice(24, 48);
-      return {
-        token: `ZH2-PQC|${context}|${nullifier}|${ts}|${sig}`,
-        nullifier,
-        ts,
-        sig
-      };
+      return { token: `ZH2-PQC|${context}|${nullifier}|${ts}|${sig}`, nullifier, ts, sig };
     }
 
     async function runUserBiometric() {
@@ -157,15 +139,10 @@
       btn.style.background = "linear-gradient(135deg,#059669,#10b981)";
       btn.textContent = "✅ Biometric Enclave Attested";
 
-      const box = document.getElementById("user-proof-box");
-      box.style.display = "block";
+      document.getElementById("user-proof-box").style.display = "block";
       document.getElementById("qr-img").src = "https://qrserver.com" + encodeURIComponent(proof.token);
       document.getElementById("user-meta").textContent =
-        "PROTOCOL: ZH2-PQC (NIST ML-DSA-65)\n" +
-        "CONTEXT: " + ctx + "\n" +
-        "NULLIFIER: " + proof.nullifier + "\n" +
-        "PII EXPOSED: 0 bytes\n" +
-        "PROOF TOKEN: " + proof.token;
+        "PROTOCOL: ZH2-PQC (NIST ML-DSA-65)\nCONTEXT: " + ctx + "\nNULLIFIER: " + proof.nullifier + "\nPII EXPOSED: 0 bytes\nPROOF TOKEN: " + proof.token;
 
       if (timerInterval) clearInterval(timerInterval);
       let sec = 300;
@@ -196,3 +173,15 @@
       btn.textContent = "✅ 100% Human Verified (Zero PII)";
       out.style.display = "block";
       out.textContent = "✅ EDGE VERIFICATION (200 OK):\n" + JSON.stringify({
+        verified: true,
+        human: "100%",
+        protocol: "ZH2-PQC",
+        quantum_safe: "NIST-ML-DSA-65",
+        nullifier: proof.nullifier,
+        pii_exposed: "0 bytes",
+        valid_window_sec: 300
+      }, null, 2);
+    }
+  </script>
+</body>
+</html>
