@@ -2,31 +2,27 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>ZeroHuman Protocol — Cosmic Cyber-Neon v4.5</title>
+<title>ZeroHuman Protocol — Cosmic Cyber-Neon v4.6</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:radial-gradient(circle at 80% 5%,#2e1065 0%,#090d1f 45%,#03050c 100%);color:#f8fafc;padding:16px;min-height:100vh}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,sans-serif;background:radial-gradient(circle at 80% 5%,#2e1065 0%,#090d1f 45%,#03050c 100%);color:#f8fafc;padding:16px;min-height:100vh}
 .c{max-width:480px;margin:0 auto}.top{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,rgba(139,92,246,.18),rgba(56,189,248,.12));border:1px solid rgba(139,92,246,.45);border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:0 0 32px rgba(139,92,246,.25)}
 .pl{display:inline-flex;align-items:center;gap:6px;background:rgba(56,189,248,.15);color:#7dd3fc;border:1px solid rgba(56,189,248,.4);padding:4px 10px;border-radius:99px;font-size:10px;font-weight:700}
 .dot{width:7px;height:7px;background:#38bdf8;border-radius:50%;box-shadow:0 0 10px #38bdf8}
 h1{font-size:22px;margin:8px 0 3px;background:linear-gradient(90deg,#fff,#a78bfa,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:800}
 .sub{color:#cbd5e1;font-size:11px;margin:0}.orb{width:74px;height:74px;flex-shrink:0;filter:drop-shadow(0 0 18px rgba(139,92,246,.8))}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
-.mc{background:rgba(15,23,42,.75);border:1px solid rgba(139,92,246,.35);border-radius:14px;padding:10px 6px;text-align:center;box-shadow:inset 0 0 14px rgba(56,189,248,.1)}
-.mv{font-size:13px;font-weight:800;color:#38bdf8;text-shadow:0 0 10px rgba(56,189,248,.6)}.ml{font-size:9px;color:#94a3b8;margin-top:3px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}.mc{background:rgba(15,23,42,.75);border:1px solid rgba(139,92,246,.35);border-radius:14px;padding:10px 6px;text-align:center}.mv{font-size:13px;font-weight:800;color:#38bdf8}.ml{font-size:9px;color:#94a3b8;margin-top:3px;font-weight:600}
 .tb{display:flex;background:rgba(10,15,35,.85);border:1px solid rgba(139,92,246,.35);border-radius:16px;padding:4px;margin-bottom:14px;gap:4px}
-.tbtn{flex:1;padding:10px 2px;border:none;border-radius:12px;background:transparent;color:#94a3b8;font-size:10px;font-weight:700;cursor:pointer}
-.tbtn.on{background:linear-gradient(135deg,#7c3aed,#0284c7);color:#fff;box-shadow:0 0 16px rgba(124,58,237,.6)}
-.pnl{display:none}.pnl.on{display:block}.cd{background:rgba(13,19,42,.82);backdrop-filter:blur(16px);border:1px solid rgba(139,92,246,.35);border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:0 12px 32px rgba(0,0,0,.6),inset 0 0 20px rgba(139,92,246,.08)}
-label{display:block;font-size:10px;color:#a78bfa;margin-bottom:6px;font-weight:700;text-transform:uppercase;letter-spacing:.6px}
-select,input,textarea{width:100%;padding:12px;border-radius:12px;background:rgba(4,7,20,.9);color:#f8fafc;border:1px solid rgba(56,189,248,.35);font-size:13px;margin-bottom:12px;outline:none}
-.chk{display:flex;align-items:center;gap:10px;background:rgba(124,58,237,.12);border:1px solid rgba(167,139,250,.35);padding:11px;border-radius:12px;margin-bottom:14px;font-size:12px;color:#e2e8f0}
-.chk input{width:18px;height:18px;margin:0;accent-color:#8b5cf6}
+.tbtn{flex:1;padding:10px 2px;border:none;border-radius:12px;background:transparent;color:#94a3b8;font-size:10px;font-weight:700;cursor:pointer}.tbtn.on{background:linear-gradient(135deg,#7c3aed,#0284c7);color:#fff;box-shadow:0 0 16px rgba(124,58,237,.6)}
+.pnl{display:none}.pnl.on{display:block}.cd{background:rgba(13,19,42,.82);border:1px solid rgba(139,92,246,.35);border-radius:22px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:10px;color:#a78bfa;margin-bottom:6px;font-weight:700;text-transform:uppercase}
+select,input,textarea{width:100%;padding:12px;border-radius:12px;background:rgba(4,7,20,.9);color:#f8fafc;border:1px solid rgba(56,189,248,.35);font-size:13px;margin-bottom:12px}
+.chk{display:flex;align-items:center;gap:10px;background:rgba(124,58,237,.12);border:1px solid rgba(167,139,250,.35);padding:11px;border-radius:12px;margin-bottom:14px;font-size:12px}.chk input{width:18px;height:18px;margin:0;accent-color:#8b5cf6}
 .btn{width:100%;padding:15px;border-radius:14px;border:1px solid rgba(167,139,250,.6);background:linear-gradient(135deg,#7c3aed,#2563eb,#06b6d4);color:#fff;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 0 22px rgba(124,58,237,.55)}
-.v4row{display:flex;gap:10px;margin-bottom:14px}
-.v4g,.v4r{flex:1;text-align:center;padding:12px 6px;border-radius:14px;color:#fff;font-weight:700;font-size:12px;text-decoration:none}
-.v4g{background:linear-gradient(135deg,#0d9488,#0284c7);border:1px solid #38bdf8;box-shadow:0 0 16px rgba(56,189,248,.35)}
-.v4r{background:linear-gradient(135deg,#9333ea,#e11d48);border:1px solid #f472b6;box-shadow:0 0 16px rgba(236,72,153,.35)}
-.box{display:none;margin-top:14px;background:rgba(4,7,20,.95);border:1px solid #38bdf8;border-radius:16px;padding:14px;text-align:center;box-shadow:0 0 24px rgba(56,189,248,.25)}
+.v4row{display:flex;justify-content:center;gap:26px;margin:18px 0}
+.v4g,.v4r{width:116px;height:116px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px;color:#fff;font-weight:800;font-size:11px;line-height:1.3;text-decoration:none}
+.v4g{background:radial-gradient(circle at 30% 30%,#14b8a6,#0284c7);border:2px solid #38bdf8;box-shadow:0 0 24px rgba(56,189,248,.55)}
+.v4r{background:radial-gradient(circle at 30% 30%,#f43f5e,#9333ea);border:2px solid #f472b6;box-shadow:0 0 24px rgba(244,63,94,.55)}
+.box{display:none;margin-top:14px;background:rgba(4,7,20,.95);border:1px solid #38bdf8;border-radius:16px;padding:14px;text-align:center}
 .qw{background:#fff;padding:10px;border-radius:14px;display:inline-block;margin:10px 0;line-height:0}.tm{font-size:12px;font-weight:700;color:#c084fc;margin:5px 0}
 .mt{text-align:left;font-family:monospace;font-size:11px;color:#7dd3fc;background:#030612;padding:10px;border-radius:10px;margin-top:8px;word-break:break-all;line-height:1.5;white-space:pre-wrap;border:1px solid rgba(139,92,246,.3)}
 .ft{text-align:center;font-size:11px;color:#94a3b8;margin-top:10px;line-height:1.6}.ft a{color:#a78bfa;text-decoration:none;font-weight:700}
@@ -41,7 +37,7 @@ select,input,textarea{width:100%;padding:12px;border-radius:12px;background:rgba
 <div id="pa" class="pnl"><div class="cd"><label>Autonomous AI Agent ID</label><input type="text" id="agName" value="AutoFinance_Agent_01"><label>Delegated Permission Scope</label><select id="agScope"><option value="Research_Data_Analysis">🔍 Research & Data Analysis</option><option value="Approved_Micro_Payments">💳 Approved Micro-Payments</option><option value="Enterprise_API_Ops">💻 Enterprise Code & API Ops</option></select><button type="button" id="abtn" class="btn" onclick="runA()">🤖 Sign AI Agent Passport</button><div id="abox" class="box"><div style="color:#38bdf8;font-weight:700;font-size:14px">✅ Human-Owned AI Passport Issued</div><div id="aqw" class="qw"></div><div id="amt" class="mt"></div></div></div></div>
 <div id="pv" class="pnl"><div class="cd"><label>Air-Gapped Verifier (0% Internet)</label><textarea id="vin" rows="3" placeholder="Paste ZH2/ZH3 token or tap Auto-Fill"></textarea><button type="button" class="btn" style="background:rgba(124,58,237,.25);border-color:#8b5cf6;box-shadow:none;margin-bottom:8px;font-size:13px;padding:11px" onclick="fillTk()">📋 Auto-Fill Latest Proof</button><button type="button" id="vbtn" class="btn" onclick="runV()">🛡️ Verify Cryptographic Token</button><div id="vmt" class="mt" style="display:none"></div></div></div>
 <div id="pb" class="pnl"><div class="cd"><label>Enterprise Banking / Fintech Gate</label><button type="button" id="bbtn" class="btn" onclick="runB()">🛡️ Verify with ZeroHuman</button><div id="bmt" class="mt" style="display:none"></div></div></div>
-<div class="v4row"><a href="./media-seal.html" class="v4g">📸 Live Camera Seal</a><a href="./kill-switch.html" class="v4r">🚨 Panic Kill-Switch</a></div>
+<div class="v4row"><a href="./media-seal.html" class="v4g"><span style="font-size:24px;margin-bottom:4px">📸</span>Live Camera<br>Seal</a><a href="./kill-switch.html" class="v4r"><span style="font-size:24px;margin-bottom:4px">🚨</span>Panic<br>Kill-Switch</a></div>
 <div class="ft"><div>Architected by <strong>Nallana Jagannath Bharadwaj</strong> • Co-Architected with Google AI</div><div><a href="https://doi.org" target="_blank">🏛️ CERN Scientific Archive: DOI 10.5281/zenodo.25556546</a></div></div>
 </div>
 <script>
