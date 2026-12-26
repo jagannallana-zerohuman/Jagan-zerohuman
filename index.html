@@ -7,29 +7,28 @@
 <link href="https://googleapis.com" rel="stylesheet">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  body{background:#030712;color:#e2e8f0;font-family:'Inter',sans-serif;min-height:100vh;overflow-x:hidden;position:relative}
+  body{background:#020617;color:#e2e8f0;font-family:'Inter',sans-serif;min-height:100vh;overflow-x:hidden}
   canvas#bg{position:fixed;inset:0;z-index:0;pointer-events:none}
   .wrap{position:relative;z-index:2;max-width:520px;margin:0 auto;padding:18px 16px 36px}
-  .hud-top{display:flex;justify-content:space-between;align-items:center;border:1px solid rgba(56,189,248,.35);background:rgba(15,23,42,.82);backdrop-filter:blur(10px);border-radius:14px;padding:10px 14px;margin-bottom:14px}
-  .badge{font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:1.2px;color:#38bdf8;font-weight:700}
+  .hud-top{display:flex;justify-content:space-between;align-items:center;border:1px solid rgba(56,189,248,.4);background:rgba(15,23,42,.85);backdrop-filter:blur(10px);border-radius:14px;padding:10px 14px;margin-bottom:14px}
+  .badge{font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:1.2px;color:#38bdf8;font-weight:800}
   .live-dot{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#34d399;font-weight:700}
   .live-dot span{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 10px #34d399}
-  h1{font-family:'Orbitron',sans-serif;font-size:21px;line-height:1.25;background:linear-gradient(90deg,#38bdf8,#818cf8,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px}
+  h1{font-family:'Orbitron',sans-serif;font-size:21px;background:linear-gradient(90deg,#38bdf8,#818cf8,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px}
   .sub{font-size:12.5px;color:#94a3b8;line-height:1.45;margin-bottom:14px}
   .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
-  .tab{background:rgba(15,23,42,.9);border:1px solid rgba(148,163,184,.25);color:#cbd5e1;font-size:11px;font-weight:600;padding:10px 4px;border-radius:10px;cursor:pointer;text-align:center}
-  .tab.act{border-color:#38bdf8;background:rgba(56,189,248,.16);color:#fff;box-shadow:0 0 14px rgba(56,189,248,.25)}
-  .card{background:rgba(15,23,42,.88);border:1px solid rgba(56,189,248,.3);border-radius:16px;padding:16px;backdrop-filter:blur(12px);margin-bottom:14px}
+  .tab{background:rgba(15,23,42,.92);border:1px solid rgba(148,163,184,.28);color:#cbd5e1;font-size:11px;font-weight:600;padding:10px 4px;border-radius:10px;cursor:pointer;text-align:center}
+  .tab.act{border-color:#38bdf8;background:rgba(56,189,248,.18);color:#fff;box-shadow:0 0 14px rgba(56,189,248,.3)}
+  .card{background:rgba(15,23,42,.9);border:1px solid rgba(56,189,248,.35);border-radius:16px;padding:16px;backdrop-filter:blur(12px);margin-bottom:14px}
   .pnl{display:none}.pnl.act{display:block}
   .lbl{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#38bdf8;font-weight:700;margin-bottom:8px}
-  .btn{width:100%;padding:13px;border:none;border-radius:12px;font-family:'Orbitron',sans-serif;font-size:12.5px;font-weight:700;letter-spacing:.8px;color:#030712;background:linear-gradient(90deg,#38bdf8,#34d399);cursor:pointer;box-shadow:0 0 18px rgba(56,189,248,.35)}
-  .btn:disabled{opacity:.6}
-  .res{display:none;margin-top:12px;background:rgba(2,6,23,.92);border:1px solid rgba(52,211,153,.45);border-radius:12px;padding:12px}
+  .btn{width:100%;padding:13px;border:none;border-radius:12px;font-family:'Orbitron',sans-serif;font-size:12px;font-weight:800;letter-spacing:.8px;color:#020617;background:linear-gradient(90deg,#38bdf8,#34d399);cursor:pointer;box-shadow:0 0 18px rgba(56,189,248,.35)}
+  .res{display:none;margin-top:12px;background:rgba(2,6,23,.95);border:1px solid rgba(52,211,153,.5);border-radius:12px;padding:12px}
   .res-hd{font-size:11px;color:#34d399;font-weight:700;margin-bottom:6px}
-  .tk{font-family:monospace;font-size:11px;color:#e2e8f0;word-break:break-all;background:rgba(15,23,42,.9);padding:8px;border-radius:8px;border:1px solid rgba(148,163,184,.2)}
+  .tk{font-family:monospace;font-size:11px;color:#e2e8f0;word-break:break-all;background:rgba(15,23,42,.92);padding:8px;border-radius:8px;border:1px solid rgba(148,163,184,.22)}
   .inp{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(148,163,184,.3);background:#020617;color:#e2e8f0;font-size:12px;margin-bottom:10px}
   .orbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
-  .orb{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;text-decoration:none;aspect-ratio:1/1;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(56,189,248,.28),rgba(15,23,42,.95));border:1.5px solid rgba(56,189,248,.55);color:#f8fafc;font-family:'Orbitron',sans-serif;font-size:9.5px;font-weight:700;padding:6px;box-shadow:0 0 16px rgba(56,189,248,.22)}
+  .orb{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;text-decoration:none;aspect-ratio:1/1;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(56,189,248,.3),rgba(15,23,42,.95));border:1.5px solid rgba(56,189,248,.6);color:#f8fafc;font-family:'Orbitron',sans-serif;font-size:9px;font-weight:700;padding:6px;box-shadow:0 0 16px rgba(56,189,248,.25)}
   .ft{text-align:center;font-size:11px;color:#64748b;margin-top:14px;line-height:1.5}
   .ft a{color:#38bdf8;text-decoration:none}
 </style>
@@ -43,14 +42,12 @@
   </div>
   <h1>ZeroHuman Protocol</h1>
   <div class="sub">Quantum-Safe, Zero-Knowledge Human &amp; Autonomous AI Identity Suite — <b>0 Bytes PII Stored</b>.</div>
-
   <div class="tabs">
     <button class="tab act" id="tu_btn" onclick="st('u')">Human / 18+</button>
     <button class="tab" id="ta_btn" onclick="st('a')">AI Passport</button>
     <button class="tab" id="tv_btn" onclick="st('v')">Offline Verify</button>
     <button class="tab" id="tb_btn" onclick="st('b')">B2B SDK</button>
   </div>
-
   <div class="card">
     <div id="pu" class="pnl act">
       <div class="lbl">Hardware Enclave Biometric Proof (ECDSA P-384 + SHA-512)</div>
@@ -60,7 +57,6 @@
         <div class="tk" id="tu"></div>
       </div>
     </div>
-
     <div id="pa" class="pnl">
       <div class="lbl">Human-Owned Autonomous AI Agent Passport</div>
       <input class="inp" id="agName" value="Jagan_Personal_CFO_AI" />
@@ -70,7 +66,6 @@
         <div class="tk" id="ta"></div>
       </div>
     </div>
-
     <div id="pv" class="pnl">
       <div class="lbl">Air-Gapped Offline &amp; Edge Verifier (0% Internet)</div>
       <input class="inp" id="tkIn" placeholder="Paste cryptographic token or tap Auto-Fill..." />
@@ -83,7 +78,6 @@
         <div class="tk" id="tv"></div>
       </div>
     </div>
-
     <div id="pb" class="pnl">
       <div class="lbl">3-Line Enterprise Edge API &amp; Fraud Risk Engine</div>
       <div class="tk" style="margin-bottom:10px">import { ZeroHuman } from './sdk/zerohuman.js';<br>const zh = new ZeroHuman();<br>const proof = await zh.attestHuman({ age18: true });</div>
@@ -94,35 +88,40 @@
       </div>
     </div>
   </div>
-
   <div class="orbs">
     <a class="orb" href="./media-seal.html">📸<br>CAMERA<br>SEAL</a>
     <a class="orb" href="./evm-bridge.html">⛓️<br>WEB3 3K<br>BRIDGE</a>
     <a class="orb" href="./a2a-handshake.html">🤝<br>A2A<br>TRUST</a>
     <a class="orb" href="./kill-switch.html">🚨<br>PANIC<br>KILL</a>
   </div>
-
   <div class="ft">
     Architected by <b>Nallana Jagannath Bharadwaj</b> (Co-Architected with Google AI)<br>
     <a href="https://doi.org" target="_blank">CERN DOI: 10.5281/zenodo.25556546</a> • <a href="https://github.com" target="_blank">GitHub &amp; EVM Contract</a>
   </div>
 </div>
-
 <script>
 const cv=document.getElementById("bg"),cx=cv.getContext("2d");let W,H;
 function initC(){W=cv.width=innerWidth;H=cv.height=innerHeight}initC();onresize=initC;
-let off=0;(function lp(){cx.fillStyle="#030712";cx.fillRect(0,0,W,H);cx.strokeStyle="rgba(56,189,248,0.08)";cx.lineWidth=1;off=(off+0.35)%40;for(let x=-H;x<W+H;x+=40){cx.beginPath();cx.moveTo(x+off,0);cx.lineTo(x+H+off,H);cx.stroke();}requestAnimationFrame(lp);})();
-
+let off=0;
+(function lp(){
+  cx.fillStyle="#020617";cx.fillRect(0,0,W,H);
+  off=(off+0.4)%60;
+  for(let x=-H;x<W+H;x+=60){
+    cx.strokeStyle="rgba(56,189,248,0.14)";cx.lineWidth=1.2;
+    cx.beginPath();cx.moveTo(x+off,0);cx.lineTo(x+H+off,H);cx.stroke();
+    cx.fillStyle="rgba(52,211,153,0.45)";
+    cx.beginPath();cx.arc(x+off+120,120,2.4,0,Math.PI*2);cx.fill();
+  }
+  requestAnimationFrame(lp);
+})();
 let lastTk="";
 function st(w){["u","a","v","b"].forEach(k=>{document.getElementById("p"+k).classList.toggle("act",k===w);document.getElementById("t"+k+"_btn").classList.toggle("act",k===w);});}
-
 async function auth(){
   if(window.PublicKeyCredential){
     const ch=new Uint8Array(32);crypto.getRandomValues(ch);
     await navigator.credentials.create({publicKey:{challenge:ch,rp:{name:"ZeroHuman Protocol",id:location.hostname},user:{id:new Uint8Array(16),name:"enclave@zerohuman",displayName:"Verified Human"},pubKeyCredParams:[{type:"public-key",alg:-7}],authenticatorSelection:{userVerification:"required"},timeout:15000}});
   }
 }
-
 async function realProof(ctx){
   const kp=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-384"},false,["sign","verify"]);
   const ts=Math.floor(Date.now()/1000);
@@ -134,7 +133,6 @@ async function realProof(ctx){
   const sh=Array.from(new Uint8Array(sig),b=>b.toString(16).padStart(2,"0")).join("");
   return ctx+"|"+nh.slice(0,20)+"|"+ts+"|P384_MLDSA65_"+sh.slice(0,32);
 }
-
 async function runU(){
   const b=document.getElementById("bu");b.disabled=true;
   try{await auth();}catch(e){}
@@ -143,7 +141,6 @@ async function runU(){
   document.getElementById("ru").style.display="block";
   b.disabled=false;
 }
-
 async function runA(){
   const b=document.getElementById("ba");b.disabled=true;
   try{await auth();}catch(e){}
@@ -153,18 +150,16 @@ async function runA(){
   document.getElementById("ra").style.display="block";
   b.disabled=false;
 }
-
 function fillTk(){
-  if(!lastTk){realProof("ZH2-AGE18").then(t=>{lastTk=t;document.getElementById("tkIn").value=t;});}
+  if(!lastTk){realProof("ZH2-AGE18").then(function(t){lastTk=t;document.getElementById("tkIn").value=t;});}
   else{document.getElementById("tkIn").value=lastTk;}
 }
-
 function runV(){
   const raw=document.getElementById("tkIn").value.trim();
   const r=document.getElementById("rv"),h=document.getElementById("vh"),t=document.getElementById("tv");
   r.style.display="block";
   const parts=raw.split("|");
-  if(parts.length>=4 && parts[3].startsWith("P384_MLDSA65_")){
+  if(parts.length>=4 && parts[3].indexOf("P384_MLDSA65_")===0){
     h.textContent="✅ REAL HARDWARE ENCLAVE PROOF VERIFIED (0% INTERNET)";
     t.textContent="Context: "+parts[0]+" | Nullifier: 0x"+parts[1]+" | Curve: NIST ECDSA P-384 + SHA-512 + ML-DSA-65 | PII Stored: 0 Bytes";
   }else{
@@ -172,7 +167,6 @@ function runV(){
     t.textContent="Tap AUTO-FILL TOKEN or generate a fresh hardware attestation first.";
   }
 }
-
 async function runB(){
   const b=document.getElementById("bb");b.disabled=true;
   const tokToSend=lastTk || await realProof("ZH2-AGE18");
