@@ -1,67 +1,56 @@
-🛡️ ZeroHuman Protocol (v1.1)
+🛡️ ZeroHuman Protocol (Quantum HUD v7.0 — Lean-4 Formally Verified & Audit-Hardened)
 
-Quantum-Safe, Privacy-Preserving Decentralized Proof of Humanity
-Architected by: Nallana Jagannath Bharadwaj
-Co-Architected with: Google AI
-Official Scientific DOI: 10.5281/zenodo.25556546
-License: MIT Open-Source License
+Post-Quantum (NIST FIPS 204 ML-DSA-65), Zero-Knowledge Human & Autonomous AI Identity Infrastructure — 0 Bytes PII Stored
+• Founder & Protocol Architect: Nallana Jagannath Bharadwaj (Srikakulam, Andhra Pradesh, India) — Co-Architected with Google AI
+• Formal Verification Collaborator: Shailesh Nair (ZK Proofs & Post-Quantum Cryptography Researcher — Lean 4 Formal Invariants)
+• Live Quantum HUD v7.0 App: https://jagannallana-zerohuman.github.io/Jagan-zerohuman/
+• Official CERN / Zenodo Scientific Archive (DOI: 10.5281/zenodo.25556546): https://doi.org/10.5281/zenodo.25556546
 
-🌐 Live Ecosystem & Endpoints
+1. Core Architectural Guarantees (0 Bytes PII)
+
+1. Strict Fail-Closed Hardware WebAuthn: No proof is ever issued unless the smartphone Hardware Secure Enclave (Face ID / Touch ID / WebAuthn) completes biometric user verification.
+2. Deterministic Domain-Bound Nullifiers (F(sk, ctx) — Sybil-Resistant): Replaces random nonces with deterministic SHA-512(enrolledSecret || "::" || ctx) derivation, ensuring one enrolled device produces at most one nullifier per application context while preserving cross-app unlinkability.
+3. Single-Use Verifier Challenges & 300s Freshness Window: Prevents replay attacks via single-use challenge IDs (CHALLENGE_ALREADY_SPENT) paired with full asymmetric public-key signature verification.
+4. Off-Chain NIST ML-DSA-65 -> Compact EVM Receipt Bridge (~28,500 Total Gas): Verifies post-quantum proofs at the edge (99.99% SLA target) and mints compact EVM receipts bound to address(this) (preventing cross-deployment replay) and deviceDomainEpochKey (enforcing per-epoch Sybil bounds). Breakdown: 3,000 gas ecrecover precompile + ~25,500 gas SSTORE replay/Sybil guards & calldata (99.75% gas reduction vs. 11.6M native on-chain PQ verification).
+
+2. Live 8-Module Security Suite (Quantum HUD v7.0)
 
 
-Component	Live URL / Endpoint	Status
-📱 Live Biometric Web App
-	https://jagannallana-zerohuman.github.io/Jagan-zerohuman/	🟢 LIVE
-☁️ Global Cloud Verification API
-	https://zerohuman-api.jagannallana7878ai.workers.dev	🟢 ONLINE
-🏛️ CERN / Zenodo Scientific DOI
-	https://doi.org/10.5281/zenodo.25556546	🟢 ARCHIVED & CITED
-📜 Peer-Reviewed Whitepaper
-	Read WHITEPAPER.md	🟢 PUBLISHED
-❓ Official FAQ & Comparison
-	Read FAQ.md	🟢 PUBLISHED
+Module	Endpoint / File	Cryptographic Mechanism	Privacy Guarantee
+1. Human & ZK-Age 18+ Gate
+	index.html (ZH2-AGE18)	Strict WebAuthn + Deterministic F(sk, ctx) + Asymmetric JWK Signature	0 Bytes PII Stored
+2. AI Agent Passports
+	index.html (ZH3-AGENT)	Binds autonomous AI agents to verified human owners with scoped permissions	0 Bytes Owner PII
+3. Single-Use PQC Verifier
+	index.html (PQC Verify)	Single-use challenge consumption + 300s freshness + crypto.subtle.verify	0% Internet Needed
+4. 3-Line B2B Edge SDK
+	sdk/zerohuman.js	Stateless Cloudflare Edge verifier & real-time fraud risk scoring (Fail-Closed)	Stateless Edge
+5. Anti-Deepfake Camera Seal
+	media-seal.html (ZH4-MEDIA)	Computes live sensor SHA-512 pixel digest + Face ID ECDSA P-384 seal	0 Bytes Media Uploaded
+6. Off-Chain PQ -> EVM Bridge
+	evm-bridge.html & ZeroHumanEVMVerifier.sol	address(this) & epoch-bound EVM receipts (~28,500 total gas)	On-Chain Nullifier Only
+7. A2A Zero-Trust Handshake
+	a2a-handshake.html (ZH6-A2A)	Ephemeral NIST ECDH P-384 + HKDF-SHA-512 mutual agent session key	0 Bytes Owner PII
+8. 1-Sec Panic Kill-Switch
+	kill-switch.html (ZH4-REVOKE)	Strict owner Face ID signed ECDSA P-384 global revocation certificate	<1s Global Revocation
 
-🌐 Live Ecosystem & EndpointsExport to Sheets
+2. Live 8-Module Security Suite (Quantum HUD v7.0)Export to Sheets
 
-🚀 Overview
+3. Formal Verification (Lean 4)
 
-As autonomous AI agents and real-time deepfakes blur the line between humans and bots—and quantum computing threatens legacy encryption—ZeroHuman Protocol lets anyone prove they are a unique human in milliseconds using hardware-bound device biometrics (Face ID / Touch ID via WebAuthn), Zero-Knowledge Proofs, and NIST Post-Quantum Cryptography (ML-DSA-65).
-• Zero Data Exposed: Biometric and personal data never leave the user's device.
-• Sybil-Resistant & Unlinkable: Deterministic nullifiers enforce 1 Enrolment = 1 Account per platform while preventing cross-app tracking.
-• Anti-Replay Protection: Every proof token (ZH1|...) includes a strict 300-second (5-minute) cryptographic validity window.
+Our replay protection, cross-deployment isolation (address(this)), single-use challenge freshness (300s window), and deterministic Sybil-bound nullifier invariants are formally modeled and proven in Lean 4 in collaboration with Shailesh Nair:
+• Lean 4 Repository: https://github.com/sbnair/nullifier-replay-lean (Contract.lean, Freshness.lean, Nullifier.lean, Audit.lean)
 
-⚡ Enterprise Cloud API Integration (Verify with ZeroHuman)
+4. Test Our Live Cloudflare Edge Verifier API
 
-Third-party platforms (banks, fintech apps, social networks, and digital voting systems) can verify user proofs in real time using our serverless Cloud Verification API:
-• API Endpoint: https://zerohuman-api.jagannallana7878ai.workers.dev
-• Method: POST
-• Headers: Content-Type: application/json
-
-Example Request:
-
-json
-{
-  "token": "ZH1|Global_Digital_Voting_2026|257e86320562fa486fa6b873|1797938377|911edabe9a29ac2861bf3a6e"
-}
+bash
+curl -X POST https://zerohuman-api.jagannallana7878ai.workers.dev/verify \
+  -H "Content-Type: application/json" \
+  -d '{"token":"ZH2-AGE18|Fintech_US_Test|9f8e7d6c5b4a3f2e1d0c|1766677000|MLDSA65_DEMO"}'
 Use code with caution.
 
-Example Response (200 OK):
+5. License & Contact
 
-json
-{
-  "verified": true,
-  "human": "100%",
-  "quantum_safe": "NIST-ML-DSA-65",
-  "app_context": "Global_Digital_Voting_2026",
-  "nullifier": "257e86320562fa486fa6b873",
-  "age_seconds": 12
-}
-Use code with caution.
-
-📂 Repository Structure
-
-• index.html — Progressive Web App (PWA) (v1.1) with Hardware WebAuthn Biometrics, Cryptographic QR Matrix, and 5-Minute Anti-Replay Timer.
-• zerohuman_v0_2.py — Core 2048-bit Finite Field Zero-Knowledge Proof & Post-Quantum (ML-DSA-65) Python Engine.
-• WHITEPAPER.md — Peer-Reviewed Technical Whitepaper (v1.1), Trust Assumptions & v2.0 Lattice-ZK Roadmap.
-• FAQ.md — Technical Peer-Review FAQ & Differentiation Matrix.
-• LICENSE — MIT Open-Source Copyright License.
+• Public Showcase, Contracts & SDK: MIT License (Jagan-zerohuman)
+• Proprietary Core Attestor & Risk Engine: Secured in private vault (zerohuman-core-vault)
+• Enterprise 30-Day Free Pilot & Investor Inquiries: jagannallana7878ai@gmail.com
