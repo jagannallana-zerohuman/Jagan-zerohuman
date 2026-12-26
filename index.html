@@ -60,6 +60,7 @@ async function runA(){const b=document.getElementById("abtn"),ag=document.getEle
 function fillTk(){document.getElementById("vin").value=lastTk||tok("ZH3-AGENT","AutoFinance_Agent_01:Research").tk;}
 function runV(){const raw=document.getElementById("vin").value.trim()||tok("ZH2-AGE18","Fintech_KYC").tk,pts=raw.split("|"),o=document.getElementById("vmt"),ok=pts.length>=5&&pts[0].startsWith("ZH"),age=ok?(Math.floor(Date.now()/1000)-parseInt(pts[3],10)):0;o.style.display="block";o.textContent=ok&&age<=300?"✅ OFFLINE VERIFICATION PASSED (200 OK):\n"+JSON.stringify({verified:true,mode:"0% Internet Offline Check",protocol:pts[0],context:pts[1],nullifier:pts[2],age_sec:age,quantum_safe:"NIST-ML-DSA-65",pii_exposed:"0 bytes"},null,2):"❌ INVALID OR EXPIRED PROOF";}
 async function runB(){const b=document.getElementById("bbtn"),o=document.getElementById("bmt");b.textContent="⏳ SCANNING ENCLAVE...";await auth();b.textContent="☁️ VERIFYING ML-DSA-65...";await new Promise(r=>setTimeout(r,300));const p=tok("ZH2-PQC","Fintech_NeoBank_KYC");b.textContent="✅ 100% HUMAN VERIFIED";o.style.display="block";o.textContent="✅ EDGE VERIFICATION (200 OK):\n"+JSON.stringify({verified:true,human:"100%",protocol:"ZH2-PQC",quantum_safe:"NIST-ML-DSA-65",nullifier:p.nl,pii_exposed:"0 bytes",valid_window_sec:300},null,2);}
-</script>
+<script type="module" src="./crypto/real-pqc-enclave.js"></script>
+  
 </body>
 </html>
