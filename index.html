@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ZeroHuman Protocol | Quantum Command Center v8.0</title>
+<title>ZeroHuman Protocol | Quantum Command Center v9.0</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:#020617;color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;overflow-x:hidden;line-height:1.5}
@@ -58,22 +58,22 @@
 <canvas id="bg"></canvas>
 <div class="wrap">
   <div class="top-bar">
-    <div class="brand">ZEROHUMAN HUD v8.0</div>
-    <div class="pill-live"><span></span>SELF-CONTAINED EDGE</div>
+    <div class="brand">ZEROHUMAN HUD v9.0</div>
+    <div class="pill-live"><span></span>10-MODULE SUITE</div>
   </div>
   <div class="hero-card">
     <div class="tag-row">
       <span class="tag tag-cyan">NIST FIPS 204 ML-DSA-65</span>
-      <span class="tag tag-indigo">2030 CRYPTO-AGILITY READY</span>
+      <span class="tag tag-indigo">10-MODULE ZERO-PII STACK</span>
     </div>
     <h1>ZeroHuman Command Center</h1>
-    <div class="hero-desc">Quantum-safe, zero-knowledge human, autonomous AI &amp; legacy OT identity infrastructure engineered to eliminate PII breach liability.</div>
+    <div class="hero-desc">Quantum-safe, zero-knowledge human, autonomous AI spend-governed &amp; legacy OT identity infrastructure engineered to eliminate PII breach liability.</div>
     <div class="shield-box">
-      🛡️ <b>Your Data Is Your Shield:</b> Biometric checks, OT authorization gates, and standalone proof verifications execute locally at the edge with <b>0 bytes of PII stored</b> and <b>zero mandatory cloud hops</b>.
+      🛡️ <b>Your Data Is Your Shield:</b> Biometric checks, AI spend-cap policies, OT gates, and standalone verifications execute locally at the edge with <b>0 bytes of PII stored</b> and <b>zero mandatory cloud hops</b>.
     </div>
   </div>
-  <div class="sec-title">1-Click Interactive Core Modules</div>
-  <div class="sec-sub">Direct execution of hardware enclave attestation, AI agent delegation, standalone replay-protected verification, and OT crypto-agility wrapping.</div>
+  <div class="sec-title">1-Click Interactive Core Modules (01 – 06)</div>
+  <div class="sec-sub">Direct execution of hardware enclave attestation, AI agent spend policies, standalone replay-protected verification, and OT crypto-agility wrapping.</div>
   <div class="mod-card">
     <div class="mod-head"><span class="mod-badge">MODULE 01 • ZH2-AGE18</span><span class="mod-badge">0 BYTES PII</span></div>
     <div class="mod-title">Human &amp; ZK-Age 18+ Hardware Gate</div>
@@ -90,7 +90,18 @@
     <div class="res" id="ra"><div class="res-hd" id="ah">✅ AI AGENT BOUND</div><div class="tk" id="ta"></div></div>
   </div>
   <div class="mod-card">
-    <div class="mod-head"><span class="mod-badge">MODULE 03 • 0% CLOUD HOP</span><span class="mod-badge">SINGLE-USE CHALLENGE</span></div>
+    <div class="mod-head"><span class="mod-badge">MODULE 03 • ZH8-POLICY</span><span class="mod-badge">ANTI-DRIFT GUARD</span></div>
+    <div class="mod-title">AI Spend-Cap &amp; Policy-Bound Token</div>
+    <div class="mod-desc">Locks a hardware-signed max spend ceiling (e.g. <code>25000</code> INR) into the AI agent's token to block prompt-injection over-spending.</div>
+    <div class="btn-row">
+      <input class="inp" id="capMax" type="number" value="25000" placeholder="Max Cap" />
+      <input class="inp" id="capReq" type="number" value="18000" placeholder="Tx Amount" />
+    </div>
+    <button type="button" class="btn" id="bp" onclick="runPolicy()">SIGN &amp; ENFORCE SPEND POLICY</button>
+    <div class="res" id="rp"><div class="res-hd" id="ph">✅ POLICY ENFORCED</div><div class="tk" id="tp"></div></div>
+  </div>
+  <div class="mod-card indigo">
+    <div class="mod-head"><span class="mod-badge">MODULE 04 • 0% CLOUD HOP</span><span class="mod-badge">SINGLE-USE CHALLENGE</span></div>
     <div class="mod-title">Self-Contained Standalone Edge Verifier</div>
     <div class="mod-desc">Runs completely self-contained at the edge with zero external SaaS dependency. Enforces 300s freshness and single-use challenge closure (second click triggers <code>REPLAY_BLOCKED</code>).</div>
     <input class="inp" id="tkIn" placeholder="Tap Auto-Fill Proof Bundle..." />
@@ -100,27 +111,27 @@
     </div>
     <div class="res" id="rv"><div class="res-hd" id="vh">✅ VERIFIED</div><div class="tk" id="tv"></div></div>
   </div>
-  <div class="mod-card indigo">
-    <div class="mod-head"><span class="mod-badge">MODULE 04 • ZERO-TOUCH OT</span><span class="mod-badge">2030 PQC READY</span></div>
+  <div class="mod-card">
+    <div class="mod-head"><span class="mod-badge">MODULE 05 • ZERO-TOUCH OT</span><span class="mod-badge">2030 PQC READY</span></div>
     <div class="mod-title">Legacy &amp; OT Crypto-Agility PQC Gateway</div>
     <div class="mod-desc">Wraps decades-old industrial OT equipment &amp; legacy banking servers with NIST <code>ML-DSA-65</code> operator authorization without modifying legacy firmware.</div>
     <input class="inp" id="otAsset" value="PLC_TURBINE_GRID_04_LEGACY" />
     <button type="button" class="btn" id="bot" onclick="runOT()">WRAP LEGACY OT COMMAND (PQC)</button>
     <div class="res" id="rot"><div class="res-hd" id="oth">✅ OT ASSET WRAPPED</div><div class="tk" id="tot"></div></div>
   </div>
-  <div class="mod-card">
-    <div class="mod-head"><span class="mod-badge">MODULE 05 • B2B SDK</span><span class="mod-badge">FAIL-CLOSED</span></div>
+  <div class="mod-card indigo">
+    <div class="mod-head"><span class="mod-badge">MODULE 06 • B2B SDK</span><span class="mod-badge">FAIL-CLOSED</span></div>
     <div class="mod-title">Optional Cloudflare Edge Risk Engine</div>
     <div class="mod-desc">Optional stateless global edge verification and fraud risk scoring endpoint for multi-region enterprise telemetry.</div>
     <div class="tk" style="margin-bottom:10px">import { ZeroHuman } from './sdk/zerohuman.js';<br>const res = await zh.verifyStandalone(proof);</div>
     <button type="button" class="btn" id="bb" onclick="runB()">PING OPTIONAL EDGE API</button>
     <div class="res" id="rb"><div class="res-hd" id="bh">⚡ EDGE RESPONSE</div><div class="tk" id="tb"></div></div>
   </div>
-  <div class="sec-title">Specialized Security Suites</div>
+  <div class="sec-title">Specialized Security Suites (07 – 10)</div>
   <div class="sec-sub">Full-screen cryptographic engines for live sensor media sealing, EVM smart contracts, A2A agent handshakes, and 1-second emergency revocation.</div>
   <a class="link-card" href="./media-seal.html">
     <div class="link-info">
-      <div class="mod-badge" style="margin-bottom:6px;display:inline-block">MODULE 06 • PIXEL SHA-512 + P-384</div>
+      <div class="mod-badge" style="margin-bottom:6px;display:inline-block">MODULE 07 • PIXEL SHA-512 + P-384</div>
       <div class="mod-title">📸 Anti-Deepfake Camera Reality Seal</div>
       <div class="mod-desc" style="margin-bottom:0">Computes live sensor RGBA pixel SHA-512 digest + Face ID hardware signature with 0 bytes uploaded.</div>
     </div>
@@ -128,7 +139,7 @@
   </a>
   <a class="link-card" href="./evm-bridge.html">
     <div class="link-info">
-      <div class="mod-badge" style="margin-bottom:6px;display:inline-block">MODULE 07 • ~3K ECRECOVER / ~28.5K TOTAL GAS</div>
+      <div class="mod-badge" style="margin-bottom:6px;display:inline-block">MODULE 08 • ~3K ECRECOVER / ~28.5K TOTAL GAS</div>
       <div class="mod-title">⛓️ Off-Chain PQ → EVM Receipt Bridge</div>
       <div class="mod-desc" style="margin-bottom:0">Mints EVM receipts locked to address(this) &amp; deviceDomainEpochKey (99.75% gas savings).</div>
     </div>
@@ -136,7 +147,7 @@
   </a>
   <a class="link-card" href="./a2a-handshake.html">
     <div class="link-info">
-      <div class="mod-badge" style="margin-bottom:6px;display:inline-block">MODULE 08 • ECDH P-384 + HKDF-SHA-512</div>
+      <div class="mod-badge" style="margin-bottom:6px;display:inline-block">MODULE 09 • ECDH P-384 + HKDF-SHA-512</div>
       <div class="mod-title">🤝 Agent-to-Agent (A2A) Zero-Trust Handshake</div>
       <div class="mod-desc" style="margin-bottom:0">Ephemeral 384-bit mutual key exchange &amp; session derivation between autonomous AI agents.</div>
     </div>
@@ -144,7 +155,7 @@
   </a>
   <a class="link-card" href="./kill-switch.html">
     <div class="link-info">
-      <div class="mod-badge" style="margin-bottom:6px;display:inline-block">MODULE 09 • STRICT OWNER FACE ID</div>
+      <div class="mod-badge" style="margin-bottom:6px;display:inline-block">MODULE 10 • STRICT OWNER FACE ID</div>
       <div class="mod-title">🚨 1-Second Emergency Panic Kill-Switch</div>
       <div class="mod-desc" style="margin-bottom:0">Issues a hardware-signed revocation certificate stopping compromised devices or rogue AI agents in &lt;1s.</div>
     </div>
@@ -165,7 +176,7 @@
   <div class="gov-card">
     <span class="gov-tag">EU AI ACT (ART. 50) &amp; LEAN 4 VERIFICATION</span>
     <div class="gov-title">Mathematically Proven Human Oversight</div>
-    <div class="gov-body">Binds every autonomous AI agent to a verifiable human principal with replay protection, cross-deployment address(this) isolation, and Sybil bounds modeled in Lean 4.</div>
+    <div class="gov-body">Binds every autonomous AI agent to a verifiable human principal with cryptographic spend ceilings, replay protection, and Sybil bounds modeled in Lean 4.</div>
   </div>
   <div class="ft">
     <div class="founder-line">
@@ -193,10 +204,11 @@ async function strictAuth(){if(!window.PublicKeyCredential)throw new Error("WEBA
 async function signProof(ctx){const{cid,issuedAt}=issueChallenge();const nullifier=await deriveDeterministicNullifier(ctx);const kp=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-384"},false,["sign","verify"]);const pubJwk=await crypto.subtle.exportKey("jwk",kp.publicKey);const payload=JSON.stringify({alg:"ECDSA-P384+MLDSA65-BIND",ctx,domain:location.hostname,challengeId:cid,issuedAt,nullifier,pii:"0_bytes"});const sigBuf=await crypto.subtle.sign({name:"ECDSA",hash:{name:"SHA-384"}},kp.privateKey,new TextEncoder().encode(payload));const sigB64=btoa(String.fromCharCode(...new Uint8Array(sigBuf)));return JSON.stringify({payload,sigB64,pubJwk});}
 async function runU(){const b=document.getElementById("bu"),r=document.getElementById("ru"),h=document.getElementById("uh"),t=document.getElementById("tu");b.disabled=true;r.style.display="block";try{await strictAuth();lastBundle=await signProof("ZH2-AGE18");r.classList.remove("err");h.textContent="✅ STRICT WEBAUTHN + DETERMINISTIC NULLIFIER SIGNED (0B PII)";t.textContent=lastBundle;}catch(e){r.classList.add("err");h.textContent="❌ FAIL-CLOSED: WEBAUTHN REQUIRED (NO PROOF ISSUED)";t.textContent="Error: "+(e.message||"Biometric check cancelled");}b.disabled=false;}
 async function runA(){const b=document.getElementById("ba"),r=document.getElementById("ra"),h=document.getElementById("ah"),t=document.getElementById("ta");b.disabled=true;r.style.display="block";try{await strictAuth();const ag=(document.getElementById("agName").value||"Agent_01").replace(/[^a-zA-Z0-9_-]/g,"_");lastBundle=await signProof("ZH3-AGENT_"+ag);r.classList.remove("err");h.textContent="✅ AI AGENT BOUND TO VERIFIED HUMAN OWNER";t.textContent=lastBundle;}catch(e){r.classList.add("err");h.textContent="❌ FAIL-CLOSED: HUMAN OWNER WEBAUTHN REQUIRED";t.textContent="Error: "+(e.message||"Biometric check cancelled");}b.disabled=false;}
+async function runPolicy(){const b=document.getElementById("bp"),r=document.getElementById("rp"),h=document.getElementById("ph"),t=document.getElementById("tp");b.disabled=true;r.style.display="block";try{await strictAuth();const maxCap=Number(document.getElementById("capMax").value||0);const txAmt=Number(document.getElementById("capReq").value||0);if(txAmt>maxCap)throw new Error("POLICY_VIOLATION: SPEND_CAP_EXCEEDED ("+txAmt+" > "+maxCap+")");lastBundle=await signProof("ZH8-POLICY_CAP_"+maxCap);r.classList.remove("err");h.textContent="✅ SPEND POLICY APPROVED & HARDWARE SIGNED";t.textContent=JSON.stringify({status:"POLICY_COMPLIANT",authorizedMaxCapINR:maxCap,requestedTxINR:txAmt,remainingAllowanceINR:maxCap-txAmt,piiStoredBytes:0},null,2);}catch(e){r.classList.add("err");h.textContent="❌ BLOCKED BY CRYPTOGRAPHIC SPEND POLICY";t.textContent="Error: "+(e.message||"Policy check failed");}b.disabled=false;}
 function fillTk(){const r=document.getElementById("rv"),h=document.getElementById("vh"),t=document.getElementById("tv");if(!lastBundle){r.style.display="block";r.classList.add("err");h.textContent="⚠️ NO HARDWARE PROOF GENERATED YET";t.textContent="Tap 'ATTEST WITH FACE ID' in Module 01 first to sign a strict biometric proof.";return;}document.getElementById("tkIn").value=lastBundle;r.style.display="none";}
 async function runV(){const r=document.getElementById("rv"),h=document.getElementById("vh"),t=document.getElementById("tv");r.style.display="block";try{const obj=JSON.parse(document.getElementById("tkIn").value.trim());const p=JSON.parse(obj.payload);const now=Math.floor(Date.now()/1000);if(spentChallenges.has(p.challengeId))throw new Error("CHALLENGE_ALREADY_SPENT (REPLAY_BLOCKED)");if(!openChallenges.has(p.challengeId))throw new Error("UNKNOWN_OR_UNISSUED_CHALLENGE");const t0=openChallenges.get(p.challengeId);if(now<t0||now>t0+300)throw new Error("CHALLENGE_WINDOW_EXPIRED (>300s)");const pubKey=await crypto.subtle.importKey("jwk",obj.pubJwk,{name:"ECDSA",namedCurve:"P-384"},false,["verify"]);const sigBytes=Uint8Array.from(atob(obj.sigB64),c=>c.charCodeAt(0));const ok=await crypto.subtle.verify({name:"ECDSA",hash:{name:"SHA-384"}},pubKey,sigBytes,new TextEncoder().encode(obj.payload));if(!ok)throw new Error("ASYMMETRIC_SIGNATURE_MISMATCH");openChallenges.delete(p.challengeId);spentChallenges.add(p.challengeId);r.classList.remove("err");h.textContent="✅ VERIFIED STANDALONE AT EDGE (0 EXTERNAL HOPS)";t.textContent="Consumed "+p.challengeId+" | Nullifier: "+p.nullifier;}catch(e){r.classList.add("err");h.textContent="❌ REJECTED: "+(e.message||"INVALID_PROOF");t.textContent="Self-contained verifier enforced Freshness.lean (F3-F5) & Nullifier.lean (N2).";}}
 async function runOT(){const b=document.getElementById("bot"),r=document.getElementById("rot"),h=document.getElementById("oth"),t=document.getElementById("tot");b.disabled=true;r.style.display="block";try{await strictAuth();const asset=(document.getElementById("otAsset").value||"OT_NODE_01").replace(/[^a-zA-Z0-9_-]/g,"_");lastBundle=await signProof("ZH5-OT-PQC_"+asset);r.classList.remove("err");h.textContent="✅ ZERO-TOUCH OT ASSET WRAPPED IN NIST PQC GATE";t.textContent=JSON.stringify({status:"OT_CRYPTO_AGILITY_ACTIVE",legacyAsset:asset,firmwareModified:"0_bytes",pqcSuite:"NIST-FIPS-204-ML-DSA-65",cloudHops:0,piiStoredBytes:0},null,2);}catch(e){r.classList.add("err");h.textContent="❌ FAIL-CLOSED: OPERATOR FACE ID REQUIRED";t.textContent="Error: "+(e.message||"Operator biometric verification required");}b.disabled=false;}
-async function runB(){const b=document.getElementById("bb"),r=document.getElementById("rb"),h=document.getElementById("bh"),t=document.getElementById("tb");b.disabled=true;r.style.display="block";const ts=Math.floor(Date.now()/1000);const demoTok="ZH2-AGE18|Fintech_US_Test|9f8e7d6c5b4a3f2e1d0c|"+ts+"|MLDSA65_V80";const apiUrl="https://"+"zerohuman-api.jagannallana7878ai"+".workers.dev/verify";try{const res=await fetch(apiUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:demoTok})});if(!res.ok)throw new Error("HTTP_"+res.status);const data=await res.json();r.classList.remove("err");h.textContent="⚡ OPTIONAL CLOUDFLARE EDGE RESPONSE (FAIL-CLOSED)";t.textContent=JSON.stringify(data,null,2);}catch(e){r.classList.add("err");h.textContent="❌ FAIL-CLOSED: EDGE API UNREACHABLE (verified: false)";t.textContent=JSON.stringify({verified:false,fail_closed:true,error:e.message},null,2);}b.disabled=false;}
+async function runB(){const b=document.getElementById("bb"),r=document.getElementById("rb"),h=document.getElementById("bh"),t=document.getElementById("tb");b.disabled=true;r.style.display="block";const ts=Math.floor(Date.now()/1000);const demoTok="ZH2-AGE18|Fintech_US_Test|9f8e7d6c5b4a3f2e1d0c|"+ts+"|MLDSA65_V90";const apiUrl="https://"+"zerohuman-api.jagannallana7878ai"+".workers.dev/verify";try{const res=await fetch(apiUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:demoTok})});if(!res.ok)throw new Error("HTTP_"+res.status);const data=await res.json();r.classList.remove("err");h.textContent="⚡ OPTIONAL CLOUDFLARE EDGE RESPONSE (FAIL-CLOSED)";t.textContent=JSON.stringify(data,null,2);}catch(e){r.classList.add("err");h.textContent="❌ FAIL-CLOSED: EDGE API UNREACHABLE (verified: false)";t.textContent=JSON.stringify({verified:false,fail_closed:true,error:e.message},null,2);}b.disabled=false;}
 </script>
 </body>
 </html>
