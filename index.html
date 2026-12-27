@@ -47,8 +47,11 @@
   .gov-tag{display:inline-block;font-size:10px;font-weight:800;color:#a5b4fc;background:rgba(129,140,248,.16);border:1px solid rgba(129,140,248,.4);padding:3px 8px;border-radius:6px;margin-bottom:8px}
   .gov-title{font-size:15px;font-weight:800;color:#f8fafc;margin-bottom:6px}
   .gov-body{font-size:12.5px;color:#cbd5e1}
-  .ft{text-align:center;font-size:12px;color:#94a3b8;margin-top:24px;padding-top:18px;border-top:1px solid rgba(148,163,184,.2);line-height:1.6}
-  .ft a{color:#38bdf8;text-decoration:none;font-weight:700}
+  .ft{text-align:center;margin-top:26px;padding:22px 16px;border-radius:18px;background:linear-gradient(145deg,rgba(15,23,42,.96),rgba(30,27,75,.88));border:1.5px solid rgba(56,189,248,.45);box-shadow:0 10px 28px rgba(2,6,23,.6)}
+  .founder-line{font-size:15px;font-weight:800;color:#f8fafc;line-height:1.6;margin-bottom:12px}
+  .founder-sub{display:block;font-size:13px;font-weight:700;color:#94a3b8}
+  .sponsor-card{display:block;margin-top:8px;padding:12px 16px;border-radius:14px;background:linear-gradient(90deg,rgba(56,189,248,.18),rgba(129,140,248,.22));border:1.5px solid rgba(56,189,248,.55);color:#67e8f9;font-size:15.5px;font-weight:900;letter-spacing:.3px;box-shadow:0 0 18px rgba(56,189,248,.22)}
+  .sponsor-sub{display:block;font-size:12.5px;font-weight:700;color:#e0f2fe;margin-top:3px}
 </style>
 </head>
 <body>
@@ -154,11 +157,17 @@
   <div class="gov-card">
     <span class="gov-tag">LEAN 4 FORMAL VERIFICATION AUDIT</span>
     <div class="gov-title">Mathematically Proven Replay &amp; Sybil Bounds</div>
-    <div class="gov-body">Replay protection, cross-deployment address(this) isolation, single-use challenges, and deterministic Sybil bounds formally modeled in Lean 4 by cryptography researcher Shailesh Nair.</div>
+    <div class="gov-body">Replay protection, cross-deployment address(this) isolation, single-use challenges, and deterministic Sybil bounds formally modeled in Lean 4.</div>
   </div>
   <div class="ft">
-    Architected by Nallana Jagannath Bharadwaj (Co-Architected with Google AI)<br>
-    Formal Lean 4 Model by Shailesh Nair • Zenodo Technical Preprint (DOI: 10.5281/zenodo.25556546)
+    <div class="founder-line">
+      Architected by <b>Nallana Jagannath Bharadwaj</b>
+      <span class="founder-sub">Founder &amp; CEO • Co-Architected with Google AI</span>
+    </div>
+    <div class="sponsor-card">
+      ✨ Sponsored by Spandana
+      <span class="sponsor-sub">First Angel &amp; Domain Sponsor</span>
+    </div>
   </div>
 </div>
 <script>
@@ -176,8 +185,9 @@ async function strictAuth(){if(!window.PublicKeyCredential)throw new Error("WEBA
 async function signProof(ctx){const{cid,issuedAt}=issueChallenge();const nullifier=await deriveDeterministicNullifier(ctx);const kp=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-384"},false,["sign","verify"]);const pubJwk=await crypto.subtle.exportKey("jwk",kp.publicKey);const payload=JSON.stringify({alg:"ECDSA-P384+MLDSA65-BIND",ctx,domain:location.hostname,challengeId:cid,issuedAt,nullifier,pii:"0_bytes"});const sigBuf=await crypto.subtle.sign({name:"ECDSA",hash:{name:"SHA-384"}},kp.privateKey,new TextEncoder().encode(payload));const sigB64=btoa(String.fromCharCode(...new Uint8Array(sigBuf)));return JSON.stringify({payload,sigB64,pubJwk});}
 async function runU(){const b=document.getElementById("bu"),r=document.getElementById("ru"),h=document.getElementById("uh"),t=document.getElementById("tu");b.disabled=true;r.style.display="block";try{await strictAuth();lastBundle=await signProof("ZH2-AGE18");r.classList.remove("err");h.textContent="✅ STRICT WEBAUTHN + DETERMINISTIC NULLIFIER SIGNED (0B PII)";t.textContent=lastBundle;}catch(e){r.classList.add("err");h.textContent="❌ FAIL-CLOSED: WEBAUTHN REQUIRED (NO PROOF ISSUED)";t.textContent="Error: "+(e.message||"Biometric check cancelled");}b.disabled=false;}
 async function runA(){const b=document.getElementById("ba"),r=document.getElementById("ra"),h=document.getElementById("ah"),t=document.getElementById("ta");b.disabled=true;r.style.display="block";try{await strictAuth();const ag=(document.getElementById("agName").value||"Agent_01").replace(/[^a-zA-Z0-9_-]/g,"_");lastBundle=await signProof("ZH3-AGENT_"+ag);r.classList.remove("err");h.textContent="✅ AI AGENT BOUND TO VERIFIED HUMAN OWNER";t.textContent=lastBundle;}catch(e){r.classList.add("err");h.textContent="❌ FAIL-CLOSED: HUMAN OWNER WEBAUTHN REQUIRED";t.textContent="Error: "+(e.message||"Biometric check cancelled");}b.disabled=false;}
-function fillTk(){document.getElementById("tkIn").value=lastBundle||"";}
-async function runV(){const r=document.getElementById("rv"),h=document.getElementById("vh"),t=document.getElementById("tv");r.style.display="block";try{const obj=JSON.parse(document.getElementById("tkIn").value.trim());const p=JSON.parse(obj.payload);const now=Math.floor(Date.now()/1000);if(spentChallenges.has(p.challengeId))throw new Error("CHALLENGE_ALREADY_SPENT (REPLAY_BLOCKED)");if(!openChallenges.has(p.challengeId))throw new Error("UNKNOWN_OR_UNISSUED_CHALLENGE");const t0=openChallenges.get(p.challengeId);if(now<t0||now>t0+300)throw new Error("CHALLENGE_WINDOW_EXPIRED (>300s)");const pubKey=await crypto.subtle.importKey("jwk",obj.pubJwk,{name:"ECDSA",namedCurve:"P-384"},false,["verify"]);const sigBytes=Uint8Array.from(atob(obj.sigB64),c=>c.charCodeAt(0));const ok=await crypto.subtle.verify({name:"ECDSA",hash:{name:"SHA-384"}},pubKey,sigBytes,new TextEncoder().encode(obj.payload));if(!ok)throw new Error("ASYMMETRIC_SIGNATURE_MISMATCH");openChallenges.delete(p.challengeId);spentChallenges.add(p.challengeId);r.classList.remove("err");h.textContent="✅ VERIFIED STANDALONE AT EDGE (0 EXTERNAL HOPS)";t.textContent="Consumed "+p.challengeId+" | Nullifier: "+p.nullifier;}catch(e){r.classList.add("err");h.textContent="❌ REJECTED: "+(e.message||"INVALID_PROOF");t.textContent="Self-contained verifier enforced Freshness.lean (F3-F5) & Nullifier.lean (N2).";}}
+function fillTk(){const r=document.getElementById("rv"),h=document.getElementById("vh"),t=document.getElementById("tv");if(!lastBundle){r.style.display="block";r.classList.add("err");h.textContent="⚠️ NO HARDWARE PROOF GENERATED YET";t.textContent="Tap 'ATTEST WITH FACE ID' in Module 01 first to sign a strict biometric proof.";return;}document.getElementById("tkIn").value=lastBundle;r.style.display="none";}
+async function runV(){const r=document.getElementById("rv"),h=document.getElementById("vh"),t=document.getElementById("tv");r.style.display="block";try{const obj=JSON.parse(document.getElementById("tkIn").value.trim());const p=JSON.parse(obj.payload);const now=Math.floor(Date.now()/1000);if(spentChallenges.has(p.challengeId))throw new Error("CHALLENGE_ALREADY_SPENT (REPLAY_BLOCKED)");if(!openChallenges.has(p.challengeId))throw new Error("UNKNOWN_OR_UNISSUED_CHALLENGE");const t0=openChallenges.get(p.challengeId);if(now<t0||now>t0+300)throw new Error("CHALLENGE_WINDOW_EXPIRED (>300s)");const pubKey=await crypto.subtle.importKey("jwk",obj.pubJwk,{name:"ECDSA",namedCurve:"P-384"},false,["verify"]);const sigBytes=Uint8Array.from(atob(obj.sigB64),c=>c.charCodeAt(0));const ok=await crypto.subtle.verify({name:"ECDSA",hash:{name:"SHA-384"}},pubKey,sigBytes,new TextEncoder().encode(obj.payload));if(!ok)throw new Error("ASYMMETRIC_SIGNATURE_MISMATCH");openChallenges.delete(p.challengeId);spentChallenges.add(p.challengeId);r.classList.remove("err");h.textContent="✅ VERIFIED STANDALONE AT EDGE (0 EXTERNAL HOPS)";t.textContent="Consumed "+p.challengeId+" | Nullifier: "+p.nullifier;}catch(e){r.classList.add("err");h.textContent="❌ REJECTED: "+(e.message||"INVALID_PROOF");t.textContent="Self-contained verifier enforced Freshness.lean (F3-F5) & Nullifier.lean (N2).";}
+}
 async function runB(){const b=document.getElementById("bb"),r=document.getElementById("rb"),h=document.getElementById("bh"),t=document.getElementById("tb");b.disabled=true;r.style.display="block";const ts=Math.floor(Date.now()/1000);const demoTok="ZH2-AGE18|Fintech_US_Test|9f8e7d6c5b4a3f2e1d0c|"+ts+"|MLDSA65_V72";const apiUrl="https://"+"zerohuman-api.jagannallana7878ai"+".workers.dev/verify";try{const res=await fetch(apiUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:demoTok})});if(!res.ok)throw new Error("HTTP_"+res.status);const data=await res.json();r.classList.remove("err");h.textContent="⚡ OPTIONAL CLOUDFLARE EDGE RESPONSE (FAIL-CLOSED)";t.textContent=JSON.stringify(data,null,2);}catch(e){r.classList.add("err");h.textContent="❌ FAIL-CLOSED: EDGE API UNREACHABLE (verified: false)";t.textContent=JSON.stringify({verified:false,fail_closed:true,error:e.message},null,2);}b.disabled=false;}
 </script>
 </body>
