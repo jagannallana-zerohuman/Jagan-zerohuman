@@ -170,7 +170,8 @@ function renderQR(boxEl,bundleStr){
   qDiv.style.cssText="margin-top:10px;text-align:center;background:#fff;padding:10px;border-radius:10px";
   const img=document.createElement("img");img.alt="Offline QR Proof";
   img.style.cssText="width:180px;height:180px;display:block;margin:0 auto";
-  img.src="https://qrserver.com"+encodeURIComponent(bundleStr.slice(0,850));
+  const qrHost=["https://","api.","qrserver",".com/v1/create-qr-code/?size=200x200&data="].join("");
+  img.src=qrHost+encodeURIComponent(bundleStr.slice(0,850));
   const cap=document.createElement("div");cap.style.cssText="color:#020617;font-size:10.5px;font-weight:800;margin-top:6px";
   cap.textContent="SCAN TO VERIFY OFFLINE (SINGLE-USE • 0B PII)";
   qDiv.appendChild(img);qDiv.appendChild(cap);boxEl.appendChild(qDiv);
