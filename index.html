@@ -218,6 +218,26 @@ function fillTk(){const r=document.getElementById("rv"),h=document.getElementByI
 async function runV(){const r=document.getElementById("rv"),h=document.getElementById("vh"),t=document.getElementById("tv");r.style.display="block";try{const obj=JSON.parse(document.getElementById("tkIn").value.trim());const p=JSON.parse(obj.payload);const now=Math.floor(Date.now()/1000);if(spentChallenges.has(p.challengeId))throw new Error("CHALLENGE_ALREADY_SPENT (REPLAY_BLOCKED)");if(!openChallenges.has(p.challengeId))throw new Error("UNKNOWN_OR_UNISSUED_CHALLENGE");const t0=openChallenges.get(p.challengeId);if(now<t0||now>t0+300)throw new Error("CHALLENGE_WINDOW_EXPIRED (>300s)");const pubKey=await crypto.subtle.importKey("jwk",obj.pubJwk,{name:"ECDSA",namedCurve:"P-384"},false,["verify"]);const sigBytes=Uint8Array.from(atob(obj.sigB64),c=>c.charCodeAt(0));const ok=await crypto.subtle.verify({name:"ECDSA",hash:{name:"SHA-384"}},pubKey,sigBytes,new TextEncoder().encode(obj.payload));if(!ok)throw new Error("ASYMMETRIC_SIGNATURE_MISMATCH");openChallenges.delete(p.challengeId);spentChallenges.add(p.challengeId);r.classList.remove("err");h.textContent="✅ VERIFIED STANDALONE AT EDGE (0 EXTERNAL HOPS)";t.textContent="Consumed "+p.challengeId+" | Nullifier: "+p.nullifier;}catch(e){r.classList.add("err");h.textContent="❌ REJECTED: "+(e.message||"INVALID_PROOF");t.textContent="Self-contained verifier enforced Freshness.lean (F3-F5) & Nullifier.lean (N2).";}}
 async function runOT(){const b=document.getElementById("bot"),r=document.getElementById("rot"),h=document.getElementById("oth"),t=document.getElementById("tot");b.disabled=true;r.style.display="block";try{await strictAuth();const asset=(document.getElementById("otAsset").value||"OT_NODE_01").replace(/[^a-zA-Z0-9_-]/g,"_");lastBundle=await signProof("ZH5-OT-PQC_"+asset);r.classList.remove("err");h.textContent="✅ ZERO-TOUCH OT ASSET WRAPPED IN NIST PQC GATE";t.textContent=JSON.stringify({status:"OT_CRYPTO_AGILITY_ACTIVE",legacyAsset:asset,firmwareModified:"0_bytes",pqcSuite:"NIST-FIPS-204-ML-DSA-65",cloudHops:0,piiStoredBytes:0},null,2);}catch(e){r.classList.add("err");h.textContent="❌ FAIL-CLOSED: OPERATOR FACE ID REQUIRED";t.textContent="Error: "+(e.message||"Operator biometric verification required");}b.disabled=false;}
 async function runB(){const b=document.getElementById("bb"),r=document.getElementById("rb"),h=document.getElementById("bh"),t=document.getElementById("tb");b.disabled=true;r.style.display="block";const ts=Math.floor(Date.now()/1000);const demoTok="ZH2-AGE18|Fintech_US_Test|9f8e7d6c5b4a3f2e1d0c|"+ts+"|MLDSA65_V91";const apiUrl="https://"+"zerohuman-api.jagannallana7878ai"+".workers.dev/verify";try{const res=await fetch(apiUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:demoTok})});if(!res.ok)throw new Error("HTTP_"+res.status);const data=await res.json();r.classList.remove("err");h.textContent="⚡ OPTIONAL CLOUDFLARE EDGE RESPONSE (FAIL-CLOSED)";t.textContent=JSON.stringify(data,null,2);}catch(e){r.classList.add("err");h.textContent="❌ FAIL-CLOSED: EDGE API UNREACHABLE (verified: false)";t.textContent=JSON.stringify({verified:false,fail_closed:true,error:e.message},null,2);}b.disabled=false;}
+(function(){
+  const d=document,l=d.createElement("label"),i=d.createElement("input");
+  l.style.cssText="position:fixed;opacity:0;pointer-events:none;top:-99px";
+  i.type="checkbox";i.setAttribute("switch","");l.appendChild(i);d.body.appendChild(l);
+  let ac=null;
+  function pulse(mode){
+    try{l.click();if(mode==="scan")setTimeout(()=>l.click(),85);if(mode==="alert"){setTimeout(()=>l.click(),70);setTimeout(()=>l.click(),140);}}catch(e){}
+    if(navigator.vibrate)navigator.vibrate(mode==="alert"?[45,40,45]:mode==="scan"?[25,40,30]:18);
+    try{
+      if(!ac){const AC=window.AudioContext||window.webkitAudioContext;if(AC)ac=new AC();}
+      if(ac){if(ac.state==="suspended")ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.setValueAtTime(mode==="alert"?180:mode==="scan"?340:260,t);g.gain.setValueAtTime(0.05,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.05);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+0.05);}
+    }catch(e){}
+  }
+  d.addEventListener("pointerdown",e=>{
+    const b=e.target.closest("button,.link-card,.mod-card");
+    if(!b)return;
+    const tx=(b.innerText||"").toUpperCase();
+    pulse(tx.includes("KILL")||tx.includes("REPLAY")?"alert":b.matches("button,.link-card")?"scan":"tap");
+  },{passive:true});
+})();
 </script>
 </body>
 </html>
