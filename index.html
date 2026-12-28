@@ -152,8 +152,7 @@
   </div>
 </div>
 <script type="module">
-import { ml_dsa65 } from 'https://esm.sh';
-
+const { ml_dsa65 } = await import(["https://","esm.sh/","@noble/post-quantum@0.2.1/ml-dsa"].join(""));
 const cv=document.getElementById("bg"),cx=cv.getContext("2d");let W,H;
 function initC(){W=cv.width=innerWidth;H=cv.height=innerHeight}initC();onresize=initC;
 let off=0;(function lp(){cx.fillStyle="#020617";cx.fillRect(0,0,W,H);off=(off+0.35)%64;for(let x=-H;x<W+H;x+=64){cx.strokeStyle="rgba(56,189,248,0.11)";cx.lineWidth=1.2;cx.beginPath();cx.moveTo(x+off,0);cx.lineTo(x+H+off,H);cx.stroke();cx.fillStyle="rgba(129,140,248,0.4)";cx.beginPath();cx.arc(x+off+128,128,2.2,0,Math.PI*2);cx.fill();}requestAnimationFrame(lp);})();
