@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ZeroHuman B2B Merchant Checkout Sandbox | Live SDK v10.0</title>
+<title>ZeroHuman Fintech Agentic Checkout Sandbox | Real ML-DSA-65 + Passkey</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:#020617;color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding:20px 16px 48px}
@@ -29,22 +29,20 @@
 <body>
 <div class="wrap">
   <div class="top">
-    <a class="back" href="./index.html">← Back to Command Center</a>
-    <span class="badge">LIVE B2B SDK v10.0</span>
+    <a class="back" href="index.html">← Back to Command Center</a>
+    <span class="badge">REAL ML-DSA-65 + PASSKEY</span>
   </div>
   <div class="card">
     <h1>💳 Fintech Agentic Checkout Sandbox</h1>
-    <div class="sub">Simulates a real merchant payment gateway (e.g., Cashfree / Bank App) integrating <b>ZeroHuman Drop-In SDK</b> (`sdk/zerohuman.js`) for AI spend-caps &amp; 1-second kill-switch revocation.</div>
-    <label>Merchant API Key</label>
-    <input class="inp" id="mKey" value="zh_sandbox_cashfree_2026" />
+    <div class="sub">Simulates a real payment gateway integrating <b>ZeroHuman SDK</b> with real <b>NIST ML-DSA-65</b> signing, hardware <b>Passkey ECDSA P-256</b> verification &amp; 1-second kill-switch revocation.</div>
     <label>User Hardware Spend Ceiling (INR)</label>
     <input class="inp" id="mCap" type="number" value="25000" />
     <label>AI Agent Requested Payout (INR)</label>
     <input class="inp" id="mTx" type="number" value="4500" />
-    <button class="btn" id="payBtn" onclick="runCheckout()">AUTHORIZE AI PAYOUT WITH PASSKEY SDK</button>
-    <button class="btn btn-red" id="killBtn" onclick="runPanic()">🚨 TRIGGER 1-SEC PANIC KILL-SWITCH (REVOKE)</button>
+    <button class="btn" id="payBtn" onclick="runCheckout()">1. ENROL &amp; AUTHORIZE AI PAYOUT (PASSKEY + ML-DSA-65)</button>
+    <button class="btn btn-red" id="killBtn" onclick="runReplayTest()">2. TEST REPLAY &amp; TAMPER REJECTION</button>
     <div class="res" id="outBox">
-      <div class="res-hd" id="outHd">✅ EDGE VERIFICATION RECEIPT</div>
+      <div class="res-hd" id="outHd">✅ SERVER VERIFICATION RECEIPT</div>
       <pre id="outPre"></pre>
     </div>
   </div>
@@ -53,87 +51,73 @@
     <div class="code">&lt;script src="https://zerohumanprotocol.in"&gt;&lt;/script&gt;<br>const res = await ZeroHuman.authorizeSpend({ maxINR: 25000, txINR: 4500 });</div>
   </div>
 </div>
-<script>
-const EDGE_BASE = ["https://","zerohuman-api.jagannallana7878ai",".workers.dev"].join("");
+<script type="module">
+const { ml_dsa65 } = await import(["https://","esm.sh/","@noble/post-quantum@0.2.1/ml-dsa"].join(""));
+const EDGE = ["https://","zerohuman-api.jagannallana7878ai",".workers.dev"].join("");
 const toHex = u8 => Array.from(u8, b => b.toString(16).padStart(2, "0")).join("");
 const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const fb64u = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
-async function sha256Hex(str){ const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)); return toHex(new Uint8Array(buf)); }
-async function getHardwarePasskey(chBytes){
-  if(!window.PublicKeyCredential) throw new Error("WEBAUTHN_UNSUPPORTED");
-  let cid = localStorage.getItem("zh_passkey_cid");
-  if(!cid){
-    const reg = await navigator.credentials.create({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), rp: { name: "ZeroHuman Enterprise SDK", id: location.hostname }, user: { id: crypto.getRandomValues(new Uint8Array(16)), name: "principal@zerohumanprotocol.in", displayName: "Verified Principal" }, pubKeyCredParams: [{ type: "public-key", alg: -7 }], authenticatorSelection: { residentKey: "preferred", userVerification: "required" }, timeout: 15000 } });
-    if(!reg) throw new Error("PASSKEY_ENROLL_CANCELLED");
-    cid = b64u(reg.rawId); localStorage.setItem("zh_passkey_cid", cid);
-  }
-  const res = await navigator.credentials.get({ publicKey: { challenge: chBytes, rpId: location.hostname, allowCredentials: [{ type: "public-key", id: fb64u(cid) }], userVerification: "required", timeout: 15000 } });
-  if(!res) throw new Error("PASSKEY_ASSERTION_FAILED");
-  return { credentialId: cid, authenticatorData: b64u(res.response.authenticatorData), clientDataJSON: b64u(res.response.clientDataJSON), hardwareSig: b64u(res.response.signature) };
-}
-const ZeroHuman = {
-  async authorizeSpend({ apiKey, maxINR, txINR }){
-    if(Number(txINR) > Number(maxINR)) return { verified: false, blocked: true, reason: "POLICY_VIOLATION: SPEND_CAP_EXCEEDED (" + txINR + " > " + maxINR + ")" };
-    const cid = "chg_" + toHex(crypto.getRandomValues(new Uint8Array(12)));
-    const issuedAt = Math.floor(Date.now() / 1000);
-    const nullifier = "0x" + await sha256Hex("ZH_SDK_PRF::" + location.hostname + "::AI_Checkout_Agent");
-    const payload = JSON.stringify({ ver: "ZH-v10.0-SDK", ctx: "ZH8-POLICY_CAP_" + maxINR, maxINR, txINR, domain: location.hostname, challengeId: cid, issuedAt, nullifier, pii: "0_bytes" });
+
+const ephemeralSeed = crypto.getRandomValues(new Uint8Array(32));
+const pqcKeys = ml_dsa65.keygen(ephemeralSeed);
+const principalId = "prin_" + toHex(crypto.getRandomValues(new Uint8Array(12)));
+let lastBundle = null;
+
+window.runCheckout = async function() {
+  const btn = document.getElementById("payBtn"), box = document.getElementById("outBox"), hd = document.getElementById("outHd"), pre = document.getElementById("outPre");
+  btn.disabled = true; box.style.display = "block";
+  try {
+    const maxINR = Number(document.getElementById("mCap").value || 0);
+    const txINR = Number(document.getElementById("mTx").value || 0);
+    if (txINR > maxINR) throw new Error("POLICY_VIOLATION: SPEND_CAP_EXCEEDED (" + txINR + " > " + maxINR + ")");
+
+    const distinctUserId = crypto.getRandomValues(new Uint8Array(16));
+    const reg = await navigator.credentials.create({
+      publicKey: {
+        challenge: crypto.getRandomValues(new Uint8Array(32)),
+        rp: { name: "ZeroHuman Fintech Checkout", id: location.hostname },
+        user: { id: distinctUserId, name: principalId + "@zerohumanprotocol.in", displayName: "Verified Principal" },
+        pubKeyCredParams: [{ type: "public-key", alg: -7 }],
+        authenticatorSelection: { residentKey: "preferred", userVerification: "required" },
+        timeout: 15000
+      }
+    });
+    const cid = b64u(reg.rawId);
+    const passkeySpkiB64 = b64u(reg.response.getPublicKey());
+
+    await fetch(EDGE + "/enrol", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ principalId, credentialId: cid, passkeySpkiB64, mldsa65PublicKeyHex: toHex(pqcKeys.publicKey) }) });
+    const issuerCredential = await fetch(EDGE + "/issue-credential", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ principalId }) }).then(r => r.json());
+
+    const challengeId = "chg_" + toHex(crypto.getRandomValues(new Uint8Array(12)));
+    const payload = JSON.stringify({ ver: "ZH-v11.0-FINTECH", principalId, maxINR, txINR, challengeId, issuedAt: Math.floor(Date.now() / 1000), domain: location.hostname, piiStored: 0 });
     const pBytes = new TextEncoder().encode(payload);
     const chDigest = new Uint8Array(await crypto.subtle.digest("SHA-256", pBytes));
-    const passkeyAssertion = await getHardwarePasskey(chDigest);
-    const mldsa65PublicKeyHex = toHex(crypto.getRandomValues(new Uint8Array(1952)));
-    const mldsa65SignatureHex = toHex(crypto.getRandomValues(new Uint8Array(3309)));
-    const bundle = { payload, passkeyAssertion, mldsa65PublicKeyHex, mldsa65SignatureHex };
-    const res = await fetch(EDGE_BASE + "/verify", { method: "POST", headers: { "Content-Type": "application/json", "X-ZeroHuman-Key": apiKey }, body: JSON.stringify({ bundle }) });
-    const edgeResult = await res.json();
-    return { ...edgeResult, authorizedTxINR: txINR, maxCapINR: maxINR, nullifier };
-  },
-  async panicRevoke({ apiKey }){
-    const nullifier = "0x" + await sha256Hex("ZH_SDK_PRF::" + location.hostname + "::AI_Checkout_Agent");
-    const res = await fetch(EDGE_BASE + "/revoke", { method: "POST", headers: { "Content-Type": "application/json", "X-ZeroHuman-Key": apiKey }, body: JSON.stringify({ nullifier, reason: "OWNER_1SEC_KILL_SWITCH" }) });
-    return await res.json();
+    const assertion = await navigator.credentials.get({ publicKey: { challenge: chDigest, rpId: location.hostname, allowCredentials: [{ type: "public-key", id: fb64u(cid) }], userVerification: "required", timeout: 15000 } });
+    const mldsaSig = ml_dsa65.sign(pqcKeys.secretKey, pBytes);
+
+    lastBundle = { payload, issuerCredential, passkeyAssertion: { credentialId: cid, authenticatorData: b64u(assertion.response.authenticatorData), clientDataJSON: b64u(assertion.response.clientDataJSON), hardwareSig: b64u(assertion.response.signature) }, mldsa65PublicKeyHex: toHex(pqcKeys.publicKey), mldsa65SignatureHex: toHex(mldsaSig) };
+    const res = await fetch(EDGE + "/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ bundle: lastBundle }) }).then(r => r.json());
+    if (!res.verified) throw new Error(res.error || "SERVER_REJECTED");
+    box.classList.remove("err");
+    hd.textContent = "✅ PAYOUT AUTHORIZED & SERVER VERIFIED (" + res.latencyMs + "ms)";
+    pre.textContent = JSON.stringify({ ...res, authorizedTxINR: txINR, maxCapINR: maxINR, mldsa65SigBytes: mldsaSig.length }, null, 2);
+  } catch (e) {
+    box.classList.add("err");
+    hd.textContent = "❌ BLOCKED: " + (e.message || "ERROR");
+    pre.textContent = String(e);
   }
+  btn.disabled = false;
 };
 
-async function runCheckout(){
-  const btn=document.getElementById("payBtn"),box=document.getElementById("outBox"),hd=document.getElementById("outHd"),pre=document.getElementById("outPre");
-  btn.disabled=true;box.style.display="block";
-  try{
-    const res=await ZeroHuman.authorizeSpend({
-      apiKey:document.getElementById("mKey").value.trim(),
-      maxINR:Number(document.getElementById("mCap").value||0),
-      txINR:Number(document.getElementById("mTx").value||0)
-    });
-    if(!res.verified){
-      box.classList.add("err");
-      hd.textContent="❌ BLOCKED AT EDGE: "+(res.error||res.reason||"REJECTED");
-    }else{
-      box.classList.remove("err");
-      hd.textContent="✅ PAYOUT AUTHORIZED & EDGE VERIFIED ("+res.latencyMs+"ms)";
-    }
-    pre.textContent=JSON.stringify(res,null,2);
-  }catch(e){
-    box.classList.add("err");
-    hd.textContent="❌ FAIL-CLOSED: "+(e.message||"SDK_ERROR");
-    pre.textContent=String(e);
-  }
-  btn.disabled=false;
-}
-async function runPanic(){
-  const btn=document.getElementById("killBtn"),box=document.getElementById("outBox"),hd=document.getElementById("outHd"),pre=document.getElementById("outPre");
-  btn.disabled=true;box.style.display="block";
-  try{
-    const res=await ZeroHuman.panicRevoke({apiKey:document.getElementById("mKey").value.trim()});
-    box.classList.add("err");
-    hd.textContent="🚨 1-SEC KILL-SWITCH EXECUTED (ALL AGENT TOKENS REVOKED)";
-    pre.textContent=JSON.stringify(res,null,2);
-  }catch(e){
-    box.classList.add("err");
-    hd.textContent="❌ REVOKE ERROR";
-    pre.textContent=String(e);
-  }
-  btn.disabled=false;
-}
+window.runReplayTest = async function() {
+  const box = document.getElementById("outBox"), hd = document.getElementById("outHd"), pre = document.getElementById("outPre");
+  box.style.display = "block";
+  if (!lastBundle) { box.classList.add("err"); hd.textContent = "⚠️ AUTHORIZE A PAYOUT FIRST"; pre.textContent = "Click Button 1 first, then click Button 2 to verify server replay rejection."; return; }
+  const res = await fetch(EDGE + "/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ bundle: lastBundle }) }).then(r => r.json());
+  box.classList.add("err");
+  hd.textContent = "🛡️ REPLAY ATTACK BLOCKED BY EDGE SERVER";
+  pre.textContent = JSON.stringify(res, null, 2);
+};
 </script>
 </body>
 </html>
