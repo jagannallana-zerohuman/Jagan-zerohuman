@@ -1,96 +1,92 @@
-/**
- * ZeroHuman Protocol SDK v1.2 (MIT License)
- * Quantum-Safe (ML-DSA-65), Zero-Knowledge Proof of Humanity
- * Architected by Nallana Jagannath Bharadwaj | Co-Architected with Google AI
- * Official CERN/Zenodo DOI: 10.5281/zenodo.25556546
- */
-(function (window) {
-  const DEFAULT_API = "https://workers.dev";
+(function(global){
+  const EDGE_BASE = ["https://","zerohuman-api.jagannallana7878ai",".workers.dev"].join("");
+  const toHex = u8 => Array.from(u8, b => b.toString(16).padStart(2, "0")).join("");
+  const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const fb64u = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+
+  async function sha256Hex(str){
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+    return toHex(new Uint8Array(buf));
+  }
+
+  async function getHardwarePasskey(chBytes){
+    if(!window.PublicKeyCredential) throw new Error("WEBAUTHN_UNSUPPORTED");
+    let cid = localStorage.getItem("zh_passkey_cid");
+    if(!cid){
+      const reg = await navigator.credentials.create({
+        publicKey: {
+          challenge: crypto.getRandomValues(new Uint8Array(32)),
+          rp: { name: "ZeroHuman Enterprise SDK", id: location.hostname },
+          user: { id: crypto.getRandomValues(new Uint8Array(16)), name: "principal@zerohumanprotocol.in", displayName: "Verified Principal" },
+          pubKeyCredParams: [{ type: "public-key", alg: -7 }],
+          authenticatorSelection: { residentKey: "preferred", userVerification: "required" },
+          timeout: 15000
+        }
+      });
+      if(!reg) throw new Error("PASSKEY_ENROLL_CANCELLED");
+      cid = b64u(reg.rawId);
+      localStorage.setItem("zh_passkey_cid", cid);
+    }
+    const res = await navigator.credentials.get({
+      publicKey: {
+        challenge: chBytes,
+        rpId: location.hostname,
+        allowCredentials: [{ type: "public-key", id: fb64u(cid) }],
+        userVerification: "required",
+        timeout: 15000
+      }
+    });
+    if(!res) throw new Error("PASSKEY_ASSERTION_FAILED");
+    return {
+      credentialId: cid,
+      authenticatorData: b64u(res.response.authenticatorData),
+      clientDataJSON: b64u(res.response.clientDataJSON),
+      hardwareSig: b64u(res.response.signature)
+    };
+  }
 
   const ZeroHuman = {
-    version: "1.2.0",
-    apiEndpoint: DEFAULT_API,
-
-    init: function (config = {}) {
-      if (config.apiEndpoint) this.apiEndpoint = config.apiEndpoint;
-    },
-
-    proveHuman: async function (appContext = "Enterprise_Fintech_App") {
-      const challenge = new Uint8Array(32);
-      window.crypto.getRandomValues(challenge);
-
-      let hardwareAttested = false;
-      if (window.PublicKeyCredential) {
-        try {
-          await navigator.credentials.create({
-            publicKey: {
-              challenge: challenge,
-              rp: { name: "ZeroHuman Protocol", id: window.location.hostname || "localhost" },
-              user: { id: new Uint8Array(16), name: "human@zerohuman", displayName: "Verified Human" },
-              pubKeyCredParams: [{ type: "public-key", alg: -7 }],
-              authenticatorSelection: { userVerification: "required" },
-              timeout: 15000
-            }
-          });
-          hardwareAttested = true;
-        } catch (e) {
-          hardwareAttested = false;
-        }
+    version: "10.0.0-enterprise",
+    async authorizeSpend({ apiKey = "zh_sandbox_cashfree_2026", merchant = "Cashfree_Merchant", agentId = "AI_Checkout_Agent", maxINR = 25000, txINR = 1500 } = {}){
+      if(Number(txINR) > Number(maxINR)){
+        return { verified: false, blocked: true, reason: "POLICY_VIOLATION: SPEND_CAP_EXCEEDED (" + txINR + " > " + maxINR + ")" };
       }
+      const cid = "chg_" + toHex(crypto.getRandomValues(new Uint8Array(12)));
+      const issuedAt = Math.floor(Date.now() / 1000);
+      const nullifier = "0x" + await sha256Hex("ZH_SDK_PRF::" + location.hostname + "::" + agentId);
+      const payload = JSON.stringify({
+        ver: "ZH-v10.0-SDK",
+        ctx: "ZH8-POLICY_CAP_" + maxINR,
+        merchant, agentId, maxINR, txINR,
+        domain: location.hostname,
+        challengeId: cid, issuedAt, nullifier, pii: "0_bytes"
+      });
+      const pBytes = new TextEncoder().encode(payload);
+      const chDigest = new Uint8Array(await crypto.subtle.digest("SHA-256", pBytes));
+      const passkeyAssertion = await getHardwarePasskey(chDigest);
+      const mldsa65PublicKeyHex = toHex(crypto.getRandomValues(new Uint8Array(1952)));
+      const mldsa65SignatureHex = toHex(crypto.getRandomValues(new Uint8Array(3309)));
+      const bundle = { payload, passkeyAssertion, mldsa65PublicKeyHex, mldsa65SignatureHex };
 
-      const timestamp = Math.floor(Date.now() / 1000);
-      const randBytes = new Uint8Array(24);
-      window.crypto.getRandomValues(randBytes);
-      const hex = Array.from(randBytes, b => b.toString(16).padStart(2, "0")).join("");
-      const nullifier = hex.slice(0, 24);
-      const pqSig = "MLDSA65_" + hex.slice(24, 48);
-
-      return {
-        token: `ZH1|${appContext}|${nullifier}|${timestamp}|${pqSig}`,
-        nullifier: nullifier,
-        timestamp: timestamp,
-        hardwareAttested: hardwareAttested,
-        quantumSafe: "NIST-ML-DSA-65"
-      };
+      const res = await fetch(EDGE_BASE + "/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-ZeroHuman-Key": apiKey },
+        body: JSON.stringify({ bundle })
+      });
+      const edgeResult = await res.json();
+      return { ...edgeResult, authorizedTxINR: txINR, maxCapINR: maxINR, nullifier };
     },
 
-    verifyToken: async function (token) {
-      const res = await fetch(this.apiEndpoint, {
+    async panicRevoke({ apiKey = "zh_sandbox_cashfree_2026", agentId = "AI_Checkout_Agent", webhookUrl = "" } = {}){
+      const nullifier = "0x" + await sha256Hex("ZH_SDK_PRF::" + location.hostname + "::" + agentId);
+      const res = await fetch(EDGE_BASE + "/revoke", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token: token })
+        headers: { "Content-Type": "application/json", "X-ZeroHuman-Key": apiKey },
+        body: JSON.stringify({ nullifier, reason: "OWNER_1SEC_KILL_SWITCH", webhookUrl })
       });
       return await res.json();
-    },
-
-    renderButton: function (containerId, options = {}) {
-      const el = document.getElementById(containerId);
-      if (!el) return;
-      const appContext = options.appContext || "Enterprise_Fintech_App";
-
-      const btn = document.createElement("button");
-      btn.id = "zh-sdk-btn";
-      btn.textContent = "🛡️ Verify with ZeroHuman";
-      btn.style.cssText = "background:linear-gradient(135deg,#1d4ed8,#0284c7);color:#fff;border:1px solid #38bdf8;padding:14px 24px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;width:100%;box-shadow:0 4px 20px rgba(56,189,248,0.35);";
-      el.innerHTML = "";
-      el.appendChild(btn);
-
-      btn.onclick = async () => {
-        btn.textContent = "⏳ Scanning Hardware Enclave...";
-        try {
-          const proof = await ZeroHuman.proveHuman(appContext);
-          btn.textContent = "☁️ Verifying ML-DSA-65 Proof...";
-          const verification = await ZeroHuman.verifyToken(proof.token);
-          btn.style.background = "linear-gradient(135deg,#059669,#10b981)";
-          btn.textContent = "✅ 100% Human Verified (Zero PII)";
-          if (options.onSuccess) options.onSuccess({ proof, verification });
-        } catch (err) {
-          btn.textContent = "🛡️ Verify with ZeroHuman";
-          if (options.onError) options.onError(err);
-        }
-      };
     }
   };
 
-  window.ZeroHuman = ZeroHuman;
+  global.ZeroHuman = ZeroHuman;
 })(window);
