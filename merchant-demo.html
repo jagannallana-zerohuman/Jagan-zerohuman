@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ZeroHuman B2B Merchant Checkout Sandbox | Live SDK v10.0</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#020617;color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding:20px 16px 48px}
+  .wrap{max-width:520px;margin:0 auto}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+  .back{color:#38bdf8;text-decoration:none;font-size:13px;font-weight:800}
+  .badge{font-size:10.5px;font-weight:800;color:#34d399;background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.4);padding:4px 10px;border-radius:999px}
+  .card{background:rgba(15,23,42,.95);border:1px solid rgba(56,189,248,.38);border-radius:18px;padding:20px;margin-bottom:16px}
+  h1{font-size:21px;font-weight:900;color:#f8fafc;margin-bottom:6px}
+  .sub{font-size:13px;color:#94a3b8;margin-bottom:16px}
+  label{display:block;font-size:11.5px;font-weight:800;color:#38bdf8;margin-bottom:5px;text-transform:uppercase}
+  .inp{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(148,163,184,.35);background:#020617;color:#f1f5f9;font-size:13.5px;margin-bottom:12px}
+  .btn{width:100%;padding:14px;border:none;border-radius:12px;font-size:13px;font-weight:800;color:#020617;background:linear-gradient(90deg,#38bdf8,#818cf8);cursor:pointer;margin-bottom:10px}
+  .btn-red{background:linear-gradient(90deg,#f87171,#ef4444);color:#fff}
+  .res{display:none;margin-top:12px;background:#020617;border:1px solid rgba(56,189,248,.5);border-radius:12px;padding:12px}
+  .res.err{border-color:#f87171}
+  .res-hd{font-size:12px;font-weight:800;color:#38bdf8;margin-bottom:6px}
+  .res.err .res-hd{color:#f87171}
+  pre{font-family:monospace;font-size:11px;color:#e2e8f0;white-space:pre-wrap;word-break:break-all}
+  .code{font-family:monospace;font-size:11px;background:#020617;padding:10px;border-radius:8px;border:1px solid rgba(148,163,184,.25);color:#67e8f9;overflow-x:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="./index.html">← Back to Command Center</a>
+    <span class="badge">LIVE B2B SDK v10.0</span>
+  </div>
+  <div class="card">
+    <h1>💳 Fintech Agentic Checkout Sandbox</h1>
+    <div class="sub">Simulates a real merchant payment gateway (e.g., Cashfree / Bank App) integrating <b>ZeroHuman Drop-In SDK</b> (`sdk/zerohuman.js`) for AI spend-caps &amp; 1-second kill-switch revocation.</div>
+    <label>Merchant API Key</label>
+    <input class="inp" id="mKey" value="zh_sandbox_cashfree_2026" />
+    <label>User Hardware Spend Ceiling (INR)</label>
+    <input class="inp" id="mCap" type="number" value="25000" />
+    <label>AI Agent Requested Payout (INR)</label>
+    <input class="inp" id="mTx" type="number" value="4500" />
+    <button class="btn" id="payBtn" onclick="runCheckout()">AUTHORIZE AI PAYOUT WITH PASSKEY SDK</button>
+    <button class="btn btn-red" id="killBtn" onclick="runPanic()">🚨 TRIGGER 1-SEC PANIC KILL-SWITCH (REVOKE)</button>
+    <div class="res" id="outBox">
+      <div class="res-hd" id="outHd">✅ EDGE VERIFICATION RECEIPT</div>
+      <pre id="outPre"></pre>
+    </div>
+  </div>
+  <div class="card">
+    <div class="res-hd">3-LINE ENTERPRISE INTEGRATION CODE</div>
+    <div class="code">&lt;script src="https://zerohumanprotocol.in"&gt;&lt;/script&gt;<br>const res = await ZeroHuman.authorizeSpend({ maxINR: 25000, txINR: 4500 });</div>
+  </div>
+</div>
+<script src="./sdk/zerohuman.js"></script>
+<script>
+async function runCheckout(){
+  const btn=document.getElementById("payBtn"),box=document.getElementById("outBox"),hd=document.getElementById("outHd"),pre=document.getElementById("outPre");
+  btn.disabled=true;box.style.display="block";
+  try{
+    const res=await ZeroHuman.authorizeSpend({
+      apiKey:document.getElementById("mKey").value.trim(),
+      maxINR:Number(document.getElementById("mCap").value||0),
+      txINR:Number(document.getElementById("mTx").value||0)
+    });
+    if(!res.verified){
+      box.classList.add("err");
+      hd.textContent="❌ BLOCKED AT EDGE: "+(res.error||res.reason||"REJECTED");
+    }else{
+      box.classList.remove("err");
+      hd.textContent="✅ PAYOUT AUTHORIZED & EDGE VERIFIED ("+res.latencyMs+"ms)";
+    }
+    pre.textContent=JSON.stringify(res,null,2);
+  }catch(e){
+    box.classList.add("err");
+    hd.textContent="❌ FAIL-CLOSED: "+(e.message||"SDK_ERROR");
+    pre.textContent=String(e);
+  }
+  btn.disabled=false;
+}
+async function runPanic(){
+  const btn=document.getElementById("killBtn"),box=document.getElementById("outBox"),hd=document.getElementById("outHd"),pre=document.getElementById("outPre");
+  btn.disabled=true;box.style.display="block";
+  try{
+    const res=await ZeroHuman.panicRevoke({apiKey:document.getElementById("mKey").value.trim()});
+    box.classList.add("err");
+    hd.textContent="🚨 1-SEC KILL-SWITCH EXECUTED (ALL AGENT TOKENS REVOKED)";
+    pre.textContent=JSON.stringify(res,null,2);
+  }catch(e){
+    box.classList.add("err");
+    hd.textContent="❌ REVOKE ERROR";
+    pre.textContent=String(e);
+  }
+  btn.disabled=false;
+}
+</script>
+</body>
+</html>
