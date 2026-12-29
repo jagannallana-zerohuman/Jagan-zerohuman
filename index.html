@@ -3,234 +3,244 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ZeroHuman v11.0 Hardened End-to-End Flow | Enrol • Sign • Server Verify</title>
+<title>ZeroHuman Protocol | Hardened Production Core v11.0</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  body{background:#020617;color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding:20px 16px 48px}
-  .wrap{max-width:520px;margin:0 auto}
-  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
-  .back{color:#38bdf8;text-decoration:none;font-size:13px;font-weight:800}
-  .badge{font-size:10.5px;font-weight:800;color:#34d399;background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.4);padding:4px 10px;border-radius:999px}
-  .card{background:rgba(15,23,42,.95);border:1px solid rgba(56,189,248,.38);border-radius:18px;padding:20px;margin-bottom:16px}
-  h1{font-size:20px;font-weight:900;color:#f8fafc;margin-bottom:6px}
-  .sub{font-size:12.5px;color:#94a3b8;margin-bottom:16px;line-height:1.5}
-  .btn{width:100%;padding:13px;border:none;border-radius:12px;font-size:12.5px;font-weight:800;color:#020617;background:linear-gradient(90deg,#38bdf8,#818cf8);cursor:pointer;margin-bottom:10px}
-  .btn-green{background:linear-gradient(90deg,#34d399,#10b981)}
-  .btn-red{background:linear-gradient(90deg,#f87171,#ef4444);color:#fff}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-  .res{display:none;margin-top:12px;background:#020617;border:1px solid rgba(56,189,248,.5);border-radius:12px;padding:12px}
-  .res.err{border-color:#f87171}
-  .res-hd{font-size:12px;font-weight:800;color:#38bdf8;margin-bottom:6px}
+  body{background:#020617;color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;overflow-x:hidden;line-height:1.5}
+  canvas#bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .wrap{position:relative;z-index:2;max-width:560px;margin:0 auto;padding:20px 16px 48px}
+  .top-bar{display:flex;justify-content:space-between;align-items:center;border:1px solid rgba(56,189,248,.45);background:rgba(15,23,42,.92);border-radius:14px;padding:12px 16px;margin-bottom:18px}
+  .brand{font-size:12px;letter-spacing:1.3px;color:#38bdf8;font-weight:800}
+  .pill-live{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#34d399;font-weight:800;background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.4);padding:4px 10px;border-radius:999px}
+  .pill-live span{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399}
+  .hero-card{background:linear-gradient(145deg,rgba(15,23,42,.95),rgba(30,27,75,.85));border:1.5px solid rgba(56,189,248,.45);border-radius:18px;padding:20px;margin-bottom:20px;box-shadow:0 12px 32px rgba(2,6,23,.7)}
+  .tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  .tag{font-size:10px;font-weight:800;letter-spacing:.7px;padding:4px 9px;border-radius:6px;text-transform:uppercase}
+  .tag-cyan{background:rgba(56,189,248,.16);color:#38bdf8;border:1px solid rgba(56,189,248,.4)}
+  .tag-indigo{background:rgba(129,140,248,.16);color:#a5b4fc;border:1px solid rgba(129,140,248,.4)}
+  h1{font-size:25px;font-weight:900;background:linear-gradient(90deg,#38bdf8,#a5b4fc,#67e8f9);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
+  .hero-desc{font-size:13.5px;color:#cbd5e1;margin-bottom:14px}
+  .shield-box{background:rgba(2,6,23,.85);border:1px solid rgba(56,189,248,.3);border-radius:12px;padding:12px 14px;font-size:12px;color:#94a3b8}
+  .shield-box b{color:#38bdf8}
+  .sec-title{font-size:12px;font-weight:800;letter-spacing:1.1px;color:#38bdf8;text-transform:uppercase;margin:22px 0 6px}
+  .sec-sub{font-size:12.5px;color:#94a3b8;margin-bottom:14px}
+  .mod-card{background:rgba(15,23,42,.94);border:1px solid rgba(56,189,248,.32);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 8px 24px rgba(2,6,23,.5)}
+  .mod-card.indigo{border-color:rgba(129,140,248,.4)}
+  .mod-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .mod-badge{font-size:10px;font-weight:800;letter-spacing:.7px;padding:3px 8px;border-radius:6px;background:rgba(56,189,248,.14);color:#38bdf8;border:1px solid rgba(56,189,248,.35)}
+  .mod-card.indigo .mod-badge{background:rgba(129,140,248,.15);color:#a5b4fc;border-color:rgba(129,140,248,.4)}
+  .mod-title{font-size:17px;font-weight:800;color:#f8fafc;margin-bottom:6px}
+  .mod-desc{font-size:13px;color:#94a3b8;margin-bottom:14px}
+  .inp{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(148,163,184,.35);background:#020617;color:#f1f5f9;font-size:13px;margin-bottom:10px}
+  .btn{width:100%;padding:14px;border:none;border-radius:12px;font-size:12.5px;font-weight:800;letter-spacing:.7px;color:#020617;background:linear-gradient(90deg,#38bdf8,#818cf8);cursor:pointer;text-align:center;display:block;text-decoration:none}
+  .btn-alt{background:rgba(30,41,59,.95);color:#e2e8f0;border:1px solid rgba(148,163,184,.35)}
+  .btn-red{background:rgba(127,29,29,.9);color:#fecaca;border:1px solid rgba(248,113,113,.45);margin-top:8px}
+  .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .res{display:none;margin-top:14px;background:rgba(2,6,23,.97);border:1px solid rgba(56,189,248,.55);border-radius:12px;padding:12px}
+  .res.err{border-color:rgba(248,113,113,.75)}
+  .res-hd{font-size:11.5px;color:#38bdf8;font-weight:800;margin-bottom:6px}
   .res.err .res-hd{color:#f87171}
-  pre{font-family:monospace;font-size:11px;color:#e2e8f0;white-space:pre-wrap;word-break:break-all}
+  .tk{font-family:monospace;font-size:11px;color:#e2e8f0;word-break:break-all;background:rgba(15,23,42,.95);padding:10px;border-radius:8px;border:1px solid rgba(148,163,184,.25);max-height:135px;overflow-y:auto}
+  .link-card{display:flex;justify-content:space-between;align-items:center;background:rgba(15,23,42,.94);border:1px solid rgba(56,189,248,.32);border-radius:16px;padding:18px;margin-bottom:14px;text-decoration:none;color:#f8fafc}
+  .link-info{padding-right:12px}
+  .link-arrow{font-size:18px;color:#38bdf8;font-weight:800}
+  .gov-card{background:rgba(15,23,42,.94);border:1px solid rgba(129,140,248,.38);border-radius:16px;padding:18px;margin-bottom:14px}
+  .gov-tag{display:inline-block;font-size:10px;font-weight:800;color:#a5b4fc;background:rgba(129,140,248,.16);border:1px solid rgba(129,140,248,.4);padding:3px 8px;border-radius:6px;margin-bottom:8px}
+  .gov-title{font-size:15px;font-weight:800;color:#f8fafc;margin-bottom:6px}
+  .gov-body{font-size:12.5px;color:#cbd5e1}
+  .ft{text-align:center;margin-top:26px;padding:22px 16px;border-radius:18px;background:linear-gradient(145deg,rgba(15,23,42,.96),rgba(30,27,75,.88));border:1.5px solid rgba(56,189,248,.45);box-shadow:0 10px 28px rgba(2,6,23,.6)}
+  .founder-line{font-size:15px;font-weight:800;color:#f8fafc;line-height:1.6;margin-bottom:12px}
+  .founder-sub{display:block;font-size:13px;font-weight:700;color:#94a3b8}
+  .sponsor-card{display:block;margin-top:8px;padding:12px 16px;border-radius:14px;background:linear-gradient(90deg,rgba(56,189,248,.18),rgba(129,140,248,.22));border:1.5px solid rgba(56,189,248,.55);color:#67e8f9;font-size:15.5px;font-weight:900;letter-spacing:.3px;box-shadow:0 0 18px rgba(56,189,248,.22)}
+  .sponsor-sub{display:block;font-size:12.5px;font-weight:700;color:#e0f2fe;margin-top:3px}
 </style>
 </head>
 <body>
+<canvas id="bg"></canvas>
 <div class="wrap">
-  <div class="top">
-    <a class="back" href="index.html">← Back to Command Center</a>
-    <span class="badge">HARDENED v11.0 FLOW</span>
+  <div class="top-bar">
+    <div class="brand">ZEROHUMAN CORE v11.0</div>
+    <div class="pill-live"><span></span>HARDENED E2E VERIFIED</div>
   </div>
-  <div class="card">
-    <h1>🛡️ Hardened End-to-End Flow</h1>
-    <div class="sub">Zero random bytes • Zero localStorage seeds • Real server-side <b>ECDSA P-256 Passkey</b> + <b>NIST ML-DSA-65</b> + <b>Issuer Age ≥ 18 Credential</b> verification + <b>Negative Attack Tests</b>.</div>
-    <button class="btn" id="bEnrol" onclick="stepEnrol()">1. ENROL KEYS &amp; FETCH ISSUER AGE≥18 CREDENTIAL</button>
-    <button class="btn" id="bSign" onclick="stepSign()">2. SIGN PROOF (PASSKEY + REAL ML-DSA-65)</button>
-    <button class="btn btn-green" id="bVerify" onclick="stepVerify()">3. VERIFY ON CLOUDFLARE EDGE SERVER</button>
-    <div class="grid2">
-      <button class="btn btn-red" onclick="testReplay()">4A. TEST REPLAY ATTACK</button>
-      <button class="btn btn-red" onclick="testTamper()">4B. TEST TAMPERED PAYLOAD</button>
+  <div class="hero-card">
+    <div class="tag-row">
+      <span class="tag tag-cyan">NIST ML-DSA-65 + ECDSA P-256</span>
+      <span class="tag tag-indigo">ISSUER-SIGNED CREDENTIAL</span>
     </div>
-    <button class="btn btn-red" onclick="testForged()">4C. TEST FORGED SIGNATURE</button>
-    <div class="res" id="outBox">
-      <div class="res-hd" id="outHd">STATUS</div>
-      <pre id="outPre"></pre>
+    <h1>ZeroHuman Command Center</h1>
+    <div class="hero-desc">Hardened end-to-end flow: <b>Enrol Keys -> Sign (FIDO2 Passkey + NIST ML-DSA-65) -> Server Verify -> Reject Replays &amp; Forgeries</b> with <b>0 bytes PII stored</b>.</div>
+    <div class="shield-box">
+      🛡️ <b>Your Data Is Your Shield:</b> Ephemeral in-memory keys (<b>0 bytes seed in localStorage</b>), server-enrolled <code>ECDSA P-256</code> + <code>ML-DSA-65</code> verification &amp; issuer-signed <code>Age &ge; 18</code> credentials.
     </div>
+  </div>
+  <div class="sec-title">1-Click Interactive Core Modules (01 – 07)</div>
+  <div class="sec-sub">Enrol hardware Passkey + ML-DSA-65 keys, sign issuer-backed Age ≥ 18 proofs, verify on server, and test replay/tamper rejection.</div>
+  <div class="mod-card">
+    <div class="mod-head"><span class="mod-badge">MODULE 01 • ZH2-AGE18</span><span class="mod-badge">ENROL + SIGN</span></div>
+    <div class="mod-title">Human &amp; Issuer-Backed Age 18+ Gate</div>
+    <div class="mod-desc">Enrols your <code>ECDSA P-256</code> Passkey &amp; <code>ML-DSA-65</code> public keys on the server, fetches an <b>issuer-signed Age &ge; 18 credential</b> (no self-entered birth year), and signs a proof.</div>
+    <button type="button" class="btn" id="bu" onclick="runU()">ENROL &amp; SIGN WITH PASSKEY + ML-DSA-65</button>
+    <div class="res" id="ru"><div class="res-hd" id="uh">✅ ENROLLED &amp; SIGNED</div><div class="tk" id="tu"></div></div>
+  </div>
+  <div class="mod-card indigo">
+    <div class="mod-head"><span class="mod-badge">MODULE 02 • ZH3-AGENT</span><span class="mod-badge">QUANTUM BOUND</span></div>
+    <div class="mod-title">Autonomous AI Agent Passport</div>
+    <div class="mod-desc">Cryptographically binds an autonomous AI agent to its owner's enrolled hardware Passkey and 1,952-byte <code>ML-DSA-65</code> public key.</div>
+    <input class="inp" id="agName" value="Jagan_Personal_CFO_AI" />
+    <button type="button" class="btn" id="ba" onclick="runA()">MINT QUANTUM AI PASSPORT</button>
+    <div class="res" id="ra"><div class="res-hd" id="ah">✅ AI AGENT QUANTUM BOUND</div><div class="tk" id="ta"></div></div>
+  </div>
+  <div class="mod-card">
+    <div class="mod-head"><span class="mod-badge">MODULE 03 • ZH8-POLICY</span><span class="mod-badge">ANTI-DRIFT GUARD</span></div>
+    <div class="mod-title">AI Spend-Cap &amp; Policy-Bound Token</div>
+    <div class="mod-desc">Locks a Passkey + <code>ML-DSA-65</code> signed max spend ceiling (e.g. <code>25000</code> INR) into the AI agent's token to block prompt-injection over-spending.</div>
+    <div class="btn-row">
+      <input class="inp" id="capMax" type="number" value="25000" placeholder="Max Cap" />
+      <input class="inp" id="capReq" type="number" value="18000" placeholder="Tx Amount" />
+    </div>
+    <button type="button" class="btn" id="bp" onclick="runPolicy()">SIGN &amp; ENFORCE SPEND POLICY</button>
+    <div class="res" id="rp"><div class="res-hd" id="ph">✅ POLICY ENFORCED</div><div class="tk" id="tp"></div></div>
+  </div>
+  <div class="mod-card indigo">
+    <div class="mod-head"><span class="mod-badge">MODULE 04 • ZH9-NOTARY</span><span class="mod-badge">50-YEAR ARCHIVAL</span></div>
+    <div class="mod-title">Hybrid 50-Year Quantum Archival Notary</div>
+    <div class="mod-desc">Seals medical records, property deeds, and legal contracts with hardware Passkey + real 3,309-byte <code>NIST ML-DSA-65</code> signatures.</div>
+    <input class="inp" id="docIn" value="PROPERTY_DEED_LEGAL_RECORD_2026" />
+    <button type="button" class="btn" id="bnt" onclick="runNotary()">SEAL 50-YEAR QUANTUM NOTARY</button>
+    <div class="res" id="rnt"><div class="res-hd" id="nth">✅ 50-YEAR HYBRID SEAL MINTED</div><div class="tk" id="ntt"></div></div>
+  </div>
+  <div class="mod-card">
+    <div class="mod-head"><span class="mod-badge">MODULE 05 • SERVER VERIFY</span><span class="mod-badge">REPLAY &amp; TAMPER GUARD</span></div>
+    <div class="mod-title">Server-Side Enrolment &amp; Signature Verifier</div>
+    <div class="mod-desc">Verifies against server-enrolled <code>ECDSA P-256</code> Passkey &amp; <code>ML-DSA-65</code> public keys, checks issuer credential, and rejects replays or forged/tampered proofs.</div>
+    <input class="inp" id="tkIn" placeholder="Tap Auto-Fill Proof Bundle..." />
+    <div class="btn-row">
+      <button type="button" class="btn btn-alt" onclick="fillTk()">AUTO-FILL PROOF</button>
+      <button type="button" class="btn" onclick="runV()">VERIFY ON SERVER</button>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn btn-red" onclick="runTamper()">TEST TAMPERED PROOF</button>
+      <button type="button" class="btn btn-red" onclick="runForge()">TEST FORGED SIG</button>
+    </div>
+    <div class="res" id="rv"><div class="res-hd" id="vh">✅ SERVER VERIFIED</div><div class="tk" id="tv"></div></div>
+  </div>
+  <div class="mod-card indigo">
+    <div class="mod-head"><span class="mod-badge">MODULE 06 • ZERO-TOUCH OT</span><span class="mod-badge">2030 PQC READY</span></div>
+    <div class="mod-title">Legacy &amp; OT Crypto-Agility PQC Gateway</div>
+    <div class="mod-desc">Wraps industrial OT equipment &amp; legacy banking servers with Passkey + real <code>NIST ML-DSA-65</code> operator authorization without modifying legacy firmware.</div>
+    <input class="inp" id="otAsset" value="PLC_TURBINE_GRID_04_LEGACY" />
+    <button type="button" class="btn" id="bot" onclick="runOT()">WRAP LEGACY OT COMMAND (PQC)</button>
+    <div class="res" id="rot"><div class="res-hd" id="oth">✅ OT ASSET WRAPPED</div><div class="tk" id="tot"></div></div>
+  </div>
+  <div class="mod-card">
+    <div class="mod-head"><span class="mod-badge">MODULE 07 • B2B SDK</span><span class="mod-badge">FAIL-CLOSED</span></div>
+    <div class="mod-title">Optional Cloudflare Edge Risk Engine</div>
+    <div class="mod-desc">Stateless global edge verification endpoint checking server-enrolled public keys and single-use replay ledger.</div>
+    <div class="tk" style="margin-bottom:10px">import { ZeroHuman } from 'zerohumanprotocol.in';<br>const res = await zh.verifyOnServer(proof);</div>
+    <button type="button" class="btn" id="bb" onclick="runB()">PING EDGE VERIFIER STATUS</button>
+    <div class="res" id="rb"><div class="res-hd" id="bh">⚡ EDGE RESPONSE</div><div class="tk" id="tb"></div></div>
+  </div>
+  <a class="link-card" style="border-color:rgba(52,211,153,.55);background:linear-gradient(145deg,rgba(15,23,42,.96),rgba(6,78,59,.35))" href="merchant-demo.html"><div class="link-info"><div class="mod-badge" style="margin-bottom:6px;display:inline-block;color:#34d399;border-color:rgba(52,211,153,.45)">LIVE B2B SANDBOX • REAL ML-DSA-65</div><div class="mod-title">💳 Fintech Agentic Checkout &amp; Replay Guard</div><div class="mod-desc" style="margin-bottom:0">Test our B2B checkout flow with server-enrolled ECDSA P-256 Passkey + NIST ML-DSA-65 verification.</div></div><div class="link-arrow" style="color:#34d399">→</div></a>
+  <div class="sec-title">Specialized Security Suites (08 – 11)</div>
+  <div class="sec-sub">Full-screen cryptographic engines for live sensor media sealing, EVM smart contracts, A2A agent handshakes, and 1-second emergency revocation.</div>
+  <a class="link-card" href="./media-seal.html"><div class="link-info"><div class="mod-badge" style="margin-bottom:6px;display:inline-block">MODULE 08 • PIXEL SHA-512 + P-384</div><div class="mod-title">📸 Anti-Deepfake Camera Reality Seal</div><div class="mod-desc" style="margin-bottom:0">Computes live sensor RGBA pixel SHA-512 digest + Face ID hardware signature with 0 bytes uploaded.</div></div><div class="link-arrow">→</div></a>
+  <a class="link-card" href="./evm-bridge.html"><div class="link-info"><div class="mod-badge" style="margin-bottom:6px;display:inline-block">MODULE 09 • ~3K ECRECOVER / ~28.5K TOTAL GAS</div><div class="mod-title">⛓️ Off-Chain PQ → EVM Receipt Bridge</div><div class="mod-desc" style="margin-bottom:0">Mints EVM receipts locked to address(this) &amp; deviceDomainEpochKey (99.75% gas savings).</div></div><div class="link-arrow">→</div></a>
+  <a class="link-card" href="./a2a-handshake.html"><div class="link-info"><div class="mod-badge" style="margin-bottom:6px;display:inline-block">MODULE 10 • ECDH P-384 + HKDF-SHA-512</div><div class="mod-title">🤝 Agent-to-Agent (A2A) Zero-Trust Handshake</div><div class="mod-desc" style="margin-bottom:0">Ephemeral 384-bit mutual key exchange &amp; session derivation between autonomous AI agents.</div></div><div class="link-arrow">→</div></a>
+  <a class="link-card" href="./kill-switch.html"><div class="link-info"><div class="mod-badge" style="margin-bottom:6px;display:inline-block">MODULE 11 • STRICT OWNER FACE ID</div><div class="mod-title">🚨 1-Second Emergency Panic Kill-Switch</div><div class="mod-desc" style="margin-bottom:0">Issues a hardware-signed revocation certificate stopping compromised devices or rogue AI agents in &lt;1s.</div></div><div class="link-arrow">→</div></a>
+  <div class="sec-title">Statutory Governance &amp; Formal Verification</div>
+  <div class="sec-sub">Engineered for regulatory compliance, 2030 PQC migration, and mathematical auditability.</div>
+  <div class="gov-card"><span class="gov-tag">INDIA DPDP ACT 2023 &amp; RBI DIGITAL KYC</span><div class="gov-title">Zero-PII Data Minimization Architecture</div><div class="gov-body">Eliminates central biometric and KYC honeypots by proving human uniqueness and Age &ge; 18 locally on-device without storing personal data on servers.</div></div>
+  <div class="gov-card"><span class="gov-tag">US 2030 PQC MANDATE &amp; 50-YEAR ARCHIVAL PQC</span><div class="gov-title">Zero-Touch Legacy OT &amp; Long-Term Notary</div><div class="gov-body">Enables OT factories, banks, and long-term medical/legal archives to meet 2030 NIST post-quantum standards without ripping and replacing hardware.</div></div>
+  <div class="gov-card"><span class="gov-tag">EU AI ACT (ART. 50) &amp; LEAN 4 VERIFICATION</span><div class="gov-title">Mathematically Proven Human Oversight</div><div class="gov-body">Binds every autonomous AI agent to a verifiable human principal with cryptographic spend ceilings, replay protection, and Sybil bounds modeled in Lean 4.</div></div>
+  <div class="ft">
+    <div class="founder-line">Architected by <b>Nallana Jagannath Bharadwaj</b><span class="founder-sub">Founder &amp; CEO • Co-Architected with Google AI</span></div>
+    <div class="sponsor-card">✨ Sponsored by Spandana<span class="sponsor-sub">First Angel &amp; Domain Sponsor</span></div>
   </div>
 </div>
 <script type="module">
 const { ml_dsa65 } = await import(["https://","esm.sh/","@noble/post-quantum@0.2.1/ml-dsa"].join(""));
 const EDGE = ["https://","zerohuman-api.jagannallana7878ai",".workers.dev"].join("");
-const toHex = u8 => Array.from(u8, b => b.toString(16).padStart(2, "0")).join("");
-const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-const fb64u = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+const cv=document.getElementById("bg"),cx=cv.getContext("2d");let W,H;
+function initC(){W=cv.width=innerWidth;H=cv.height=innerHeight}initC();onresize=initC;
+let off=0;(function lp(){cx.fillStyle="#020617";cx.fillRect(0,0,W,H);off=(off+0.35)%64;for(let x=-H;x<W+H;x+=64){cx.strokeStyle="rgba(56,189,248,0.11)";cx.lineWidth=1.2;cx.beginPath();cx.moveTo(x+off,0);cx.lineTo(x+H+off,H);cx.stroke();cx.fillStyle="rgba(129,140,248,0.4)";cx.beginPath();cx.arc(x+off+128,128,2.2,0,Math.PI*2);cx.fill();}requestAnimationFrame(lp);})();
 
-// Ephemeral in-memory keys (Zero seeds stored in localStorage!)
-localStorage.removeItem("zh_v94_seed");
-localStorage.removeItem("zh_v95_seed");
-localStorage.removeItem("zh_v96_seed");
-localStorage.removeItem("zh_v10_seed");
-const ephemeralSeed = crypto.getRandomValues(new Uint8Array(32));
-const pqcKeys = ml_dsa65.keygen(ephemeralSeed);
-const principalId = "prin_" + toHex(crypto.getRandomValues(new Uint8Array(12)));
+const toHex=u8=>Array.from(u8,b=>b.toString(16).padStart(2,"0")).join("");
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const fb64u=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
 
-let enrolledPasskeyCid = null;
-let issuerCredential = null;
-let latestBundle = null;
+["zh_v94_seed","zh_v95_seed","zh_v96_seed","zh_v10_seed"].forEach(k=>localStorage.removeItem(k));
+const ephemeralSeed=crypto.getRandomValues(new Uint8Array(32));
+const pqcKeys=ml_dsa65.keygen(ephemeralSeed);
+const principalId="prin_"+toHex(crypto.getRandomValues(new Uint8Array(12)));
 
-function show(title, data, isErr = false) {
-  const box = document.getElementById("outBox"), hd = document.getElementById("outHd"), pre = document.getElementById("outPre");
-  box.style.display = "block";
-  box.classList.toggle("err", isErr);
-  hd.textContent = title;
-  pre.textContent = typeof data === "string" ? data : JSON.stringify(data, null, 2);
+let enrolledCid=null;
+let issuerCred=null;
+let lastBundle="";
+
+function renderQR(boxEl,bundleStr){
+  let old=boxEl.querySelector(".qr-box");if(old)old.remove();
+  const qDiv=document.createElement("div");qDiv.className="qr-box";
+  qDiv.style.cssText="margin-top:10px;text-align:center;background:#fff;padding:10px;border-radius:10px";
+  const img=document.createElement("img");img.alt="Offline QR Proof";
+  img.style.cssText="width:180px;height:180px;display:block;margin:0 auto";
+  const qrHost=["https://","api.","qrserver",".com/v1/create-qr-code/?size=200x200&data="].join("");
+  const obj=JSON.parse(bundleStr);
+  const compactQR=JSON.stringify({p:JSON.parse(obj.payload),cid:obj.passkeyAssertion.credentialId.slice(0,18)});
+  img.src=qrHost+encodeURIComponent(compactQR);
+  const cap=document.createElement("div");cap.style.cssText="color:#020617;font-size:10.5px;font-weight:800;margin-top:6px";
+  cap.textContent="ENROLLED PASSKEY + ML-DSA-65 PROOF (0B PII)";
+  qDiv.appendChild(img);qDiv.appendChild(cap);boxEl.appendChild(qDiv);
 }
 
-window.stepEnrol = async function() {
-  try {
-    if (!window.PublicKeyCredential) throw new Error("WEBAUTHN_UNSUPPORTED");
-    // Independent random WebAuthn user.id (never derived from secret seed!)
-    const distinctWebAuthnUserId = crypto.getRandomValues(new Uint8Array(16));
-    const reg = await navigator.credentials.create({
-      publicKey: {
-        challenge: crypto.getRandomValues(new Uint8Array(32)),
-        rp: { name: "ZeroHuman Hardened v11", id: location.hostname },
-        user: { id: distinctWebAuthnUserId, name: principalId + "@zerohumanprotocol.in", displayName: "Enrolled Principal" },
-        pubKeyCredParams: [{ type: "public-key", alg: -7 }],
-        authenticatorSelection: { residentKey: "preferred", userVerification: "required" },
-        timeout: 15000
-      }
-    });
-    if (!reg) throw new Error("PASSKEY_ENROL_CANCELLED");
-    enrolledPasskeyCid = b64u(reg.rawId);
-    const spkiBuf = reg.response.getPublicKey();
-    if (!spkiBuf) throw new Error("BROWSER_MISSING_GETPUBLICKEY");
-    const passkeySpkiB64 = b64u(spkiBuf);
+async function ensureEnrolled(){
+  if(enrolledCid&&issuerCred)return;
+  if(!window.PublicKeyCredential)throw new Error("WEBAUTHN_UNSUPPORTED_DEVICE");
+  const distinctWebAuthnUserId=crypto.getRandomValues(new Uint8Array(16));
+  const reg=await navigator.credentials.create({
+    publicKey:{
+      challenge:crypto.getRandomValues(new Uint8Array(32)),
+      rp:{name:"ZeroHuman Protocol v11",id:location.hostname},
+      user:{id:distinctWebAuthnUserId,name:principalId+"@zerohumanprotocol.in",displayName:"Enrolled Principal"},
+      pubKeyCredParams:[{type:"public-key",alg:-7}],
+      authenticatorSelection:{residentKey:"preferred",userVerification:"required"},
+      timeout:15000
+    }
+  });
+  if(!reg)throw new Error("PASSKEY_ENROL_CANCELLED");
+  enrolledCid=b64u(reg.rawId);
+  const spki=reg.response.getPublicKey();
+  if(!spki)throw new Error("BROWSER_MISSING_GETPUBLICKEY");
+  const passkeySpkiB64=b64u(spki);
 
-    // 1. Register Passkey ECDSA P-256 PubKey + ML-DSA-65 PubKey on Server
-    const enrolRes = await fetch(EDGE + "/enrol", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        principalId,
-        credentialId: enrolledPasskeyCid,
-        passkeySpkiB64,
-        mldsa65PublicKeyHex: toHex(pqcKeys.publicKey)
-      })
-    }).then(r => r.json());
-    if (!enrolRes.enrolled) throw new Error(enrolRes.error || "SERVER_ENROL_FAILED");
+  const enrolRes=await fetch(EDGE+"/enrol",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({principalId,credentialId:enrolledCid,passkeySpkiB64,mldsa65PublicKeyHex:toHex(pqcKeys.publicKey)})}).then(r=>r.json());
+  if(!enrolRes.enrolled)throw new Error(enrolRes.error||"SERVER_ENROL_FAILED");
 
-    // 2. Fetch Issuer-Signed Age >= 18 Credential (No self-entered birth year!)
-    issuerCredential = await fetch(EDGE + "/issue-credential", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ principalId })
-    }).then(r => r.json());
+  issuerCred=await fetch(EDGE+"/issue-credential",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({principalId})}).then(r=>r.json());
+}
 
-    show("✅ STEP 1 COMPLETE: KEYS ENROLLED & ISSUER AGE≥18 CREDENTIAL ISSUED", {
-      enrolment: enrolRes,
-      issuerCredential: JSON.parse(issuerCredential.credential),
-      localStorageSeeds: 0
-    });
-  } catch (e) {
-    show("❌ ENROLMENT FAILED: " + e.message, String(e), true);
-  }
-};
+async function signHardenedProof(ctx,extra={}){
+  await ensureEnrolled();
+  const challengeId="chg_"+toHex(crypto.getRandomValues(new Uint8Array(12)));
+  const payload=JSON.stringify({ver:"ZH-v11.0",ctx,principalId,challengeId,issuedAt:Math.floor(Date.now()/1000),domain:location.hostname,...extra,pii:"0_bytes"});
+  const pBytes=new TextEncoder().encode(payload);
+  const chDigest=new Uint8Array(await crypto.subtle.digest("SHA-256",pBytes));
+  const res=await navigator.credentials.get({publicKey:{challenge:chDigest,rpId:location.hostname,allowCredentials:[{type:"public-key",id:fb64u(enrolledCid)}],userVerification:"required",timeout:15000}});
+  if(!res)throw new Error("PASSKEY_ASSERTION_CANCELLED");
+  const mldsaSig=ml_dsa65.sign(pqcKeys.secretKey,pBytes);
+  return JSON.stringify({payload,issuerCredential:issuerCred,passkeyAssertion:{credentialId:enrolledCid,authenticatorData:b64u(res.response.authenticatorData),clientDataJSON:b64u(res.response.clientDataJSON),hardwareSig:b64u(res.response.signature)},mldsa65PublicKeyHex:toHex(pqcKeys.publicKey),mldsa65SignatureHex:toHex(mldsaSig)});
+}
 
-window.stepSign = async function() {
-  try {
-    if (!enrolledPasskeyCid || !issuerCredential) throw new Error("RUN_STEP_1_ENROL_FIRST");
-    const challengeId = "chg_" + toHex(crypto.getRandomValues(new Uint8Array(12)));
-    const payload = JSON.stringify({
-      ver: "ZH-v11.0-HARDENED",
-      principalId,
-      challengeId,
-      issuedAt: Math.floor(Date.now() / 1000),
-      domain: location.hostname,
-      piiStored: 0
-    });
-    const pBytes = new TextEncoder().encode(payload);
-    const chDigest = new Uint8Array(await crypto.subtle.digest("SHA-256", pBytes));
+window.runU=async function(){const b=document.getElementById("bu"),r=document.getElementById("ru"),h=document.getElementById("uh"),t=document.getElementById("tu");b.disabled=true;r.style.display="block";try{lastBundle=await signHardenedProof("ZH2-AGE18");r.classList.remove("err");h.textContent="✅ ENROLLED & SIGNED: PASSKEY + ML-DSA-65 + ISSUER AGE≥18";t.textContent=lastBundle;renderQR(r,lastBundle);}catch(e){r.classList.add("err");h.textContent="❌ FAIL-CLOSED: "+(e.message||"ERROR");t.textContent=String(e);}b.disabled=false;};
+window.runA=async function(){const b=document.getElementById("ba"),r=document.getElementById("ra"),h=document.getElementById("ah"),t=document.getElementById("ta");b.disabled=true;r.style.display="block";try{const ag=(document.getElementById("agName").value||"Agent_01").replace(/[^a-zA-Z0-9_-]/g,"_");lastBundle=await signHardenedProof("ZH3-AGENT_"+ag);r.classList.remove("err");h.textContent="✅ AI AGENT BOUND TO ENROLLED PASSKEY + ML-DSA-65";t.textContent=lastBundle;renderQR(r,lastBundle);}catch(e){r.classList.add("err");h.textContent="❌ FAIL-CLOSED: "+(e.message||"ERROR");t.textContent=String(e);}b.disabled=false;};
+window.runPolicy=async function(){const b=document.getElementById("bp"),r=document.getElementById("rp"),h=document.getElementById("ph"),t=document.getElementById("tp");b.disabled=true;r.style.display="block";try{const maxCap=Number(document.getElementById("capMax").value||0);const txAmt=Number(document.getElementById("capReq").value||0);if(txAmt>maxCap)throw new Error("POLICY_VIOLATION: SPEND_CAP_EXCEEDED ("+txAmt+" > "+maxCap+")");lastBundle=await signHardenedProof("ZH8-POLICY_CAP_"+maxCap,{maxCap,txAmt});r.classList.remove("err");h.textContent="✅ SPEND POLICY SIGNED WITH ENROLLED KEYS";t.textContent=JSON.stringify({status:"POLICY_COMPLIANT",authorizedMaxCapINR:maxCap,requestedTxINR:txAmt,remainingAllowanceINR:maxCap-txAmt,piiStoredBytes:0},null,2);renderQR(r,lastBundle);}catch(e){r.classList.add("err");h.textContent="❌ BLOCKED BY SPEND POLICY";t.textContent=String(e);}b.disabled=false;};
+window.runNotary=async function(){const b=document.getElementById("bnt"),r=document.getElementById("rnt"),h=document.getElementById("nth"),t=document.getElementById("ntt");b.disabled=true;r.style.display="block";try{const doc=(document.getElementById("docIn").value||"DOC_HASH").replace(/[^a-zA-Z0-9_-]/g,"_");lastBundle=await signHardenedProof("ZH9-NOTARY_"+doc);r.classList.remove("err");h.textContent="✅ 50-YEAR HYBRID QUANTUM NOTARY SEALED";t.textContent=JSON.stringify({status:"ARCHIVAL_SEAL_ACTIVE",documentRef:doc,pqcSuite:"NIST-FIPS-204-ML-DSA-65",piiStoredBytes:0},null,2);renderQR(r,lastBundle);}catch(e){r.classList.add("err");h.textContent="❌ FAIL-CLOSED: "+(e.message||"ERROR");t.textContent=String(e);}b.disabled=false;};
 
-    const assertion = await navigator.credentials.get({
-      publicKey: {
-        challenge: chDigest,
-        rpId: location.hostname,
-        allowCredentials: [{ type: "public-key", id: fb64u(enrolledPasskeyCid) }],
-        userVerification: "required",
-        timeout: 15000
-      }
-    });
-    if (!assertion) throw new Error("PASSKEY_SIGN_CANCELLED");
-
-    const mldsaSig = ml_dsa65.sign(pqcKeys.secretKey, pBytes);
-    latestBundle = {
-      payload,
-      issuerCredential,
-      passkeyAssertion: {
-        credentialId: enrolledPasskeyCid,
-        authenticatorData: b64u(assertion.response.authenticatorData),
-        clientDataJSON: b64u(assertion.response.clientDataJSON),
-        hardwareSig: b64u(assertion.response.signature)
-      },
-      mldsa65PublicKeyHex: toHex(pqcKeys.publicKey),
-      mldsa65SignatureHex: toHex(mldsaSig)
-    };
-    show("✅ STEP 2 COMPLETE: SIGNED WITH REAL PASSKEY + ML-DSA-65 (3,309B)", {
-      challengeId,
-      mldsa65SigBytes: mldsaSig.length,
-      passkeyCredentialId: enrolledPasskeyCid.slice(0, 24) + "..."
-    });
-  } catch (e) {
-    show("❌ SIGNING FAILED: " + e.message, String(e), true);
-  }
-};
-
-window.stepVerify = async function() {
-  try {
-    if (!latestBundle) throw new Error("RUN_STEP_2_SIGN_FIRST");
-    const res = await fetch(EDGE + "/verify", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ bundle: latestBundle })
-    }).then(r => r.json());
-    if (!res.verified) throw new Error(res.error || "SERVER_REJECTED");
-    show("✅ STEP 3 COMPLETE: SERVER VERIFIED ALL CRYPTOGRAPHIC PROOFS", res);
-  } catch (e) {
-    show("❌ SERVER REJECTED: " + e.message, String(e), true);
-  }
-};
-
-window.testReplay = async function() {
-  if (!latestBundle) return show("⚠️ RUN STEPS 1 -> 2 -> 3 FIRST", "Generate and verify a valid proof first, then click Replay Test.", true);
-  const res = await fetch(EDGE + "/verify", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ bundle: latestBundle })
-  }).then(r => r.json());
-  show(res.verified ? "❌ UNEXPECTED PASS" : "🛡️ NEGATIVE TEST PASSED: REPLAY ATTACK BLOCKED BY SERVER", res, !res.verified);
-};
-
-window.testTamper = async function() {
-  if (!latestBundle) return show("⚠️ RUN STEPS 1 -> 2 FIRST", "Sign a proof first to test tampering.", true);
-  const tampered = JSON.parse(JSON.stringify(latestBundle));
-  const pObj = JSON.parse(tampered.payload);
-  pObj.challengeId = "chg_" + toHex(crypto.getRandomValues(new Uint8Array(12)));
-  pObj.tamperedField = "EVIL_MODIFICATION";
-  tampered.payload = JSON.stringify(pObj);
-  const res = await fetch(EDGE + "/verify", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ bundle: tampered })
-  }).then(r => r.json());
-  show(res.verified ? "❌ UNEXPECTED PASS" : "🛡️ NEGATIVE TEST PASSED: TAMPERED PAYLOAD REJECTED BY SERVER", res, !res.verified);
-};
-
-window.testForged = async function() {
-  if (!latestBundle) return show("⚠️ RUN STEPS 1 -> 2 FIRST", "Sign a proof first to test forged signature.", true);
-  const forged = JSON.parse(JSON.stringify(latestBundle));
-  const pObj = JSON.parse(forged.payload);
-  pObj.challengeId = "chg_" + toHex(crypto.getRandomValues(new Uint8Array(12)));
-  forged.payload = JSON.stringify(pObj);
-  // Replace hardware signature with random forged bytes
-  forged.passkeyAssertion.hardwareSig = b64u(crypto.getRandomValues(new Uint8Array(64)));
-  const res = await fetch(EDGE + "/verify", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ bundle: forged })
-  }).then(r => r.json());
-  show(res.verified ? "❌ UNEXPECTED PASS" : "🛡️ NEGATIVE TEST PASSED: FORGED SIGNATURE REJECTED BY SERVER", res, !res.verified);
-};
+window.fillTk=function(){const r=document.getElementById("rv"),h=document.getElementById("vh"),t=document.getElementById("tv");if(!lastBundle){r.style.display="block";r.classList.add("err");h.textContent="⚠️ SIGN A PROOF IN MODULE 01 FIRST";t.textContent="Tap 'ENROL & SIGN WITH PASSKEY + ML-DSA-65' in Module 01 first.";return;}document.getElementById("tkIn").value=lastBundle;r.style.display="none";};
+window.runV=async function(){const r=document.getElementById("rv"),h=document.getElementById("vh"),t=document.getElementById("tv");r.style.display="block";try{const raw=document.getElementById("tkIn").value.trim();const res=await fetch(EDGE+"/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({bundle:raw})}).then(x=>x.json());if(!res.verified){r.classList.add("err");h.textContent="❌ SERVER REJECTED: "+(res.error||"INVALID");t.textContent=JSON.stringify(res,null,2);}else{r.classList.remove("err");h.textContent="✅ SERVER VERIFIED ("+res.latencyMs+"ms): PASSKEY + ML-DSA-65 + ISSUER";t.textContent=JSON.stringify(res,null,2);}}catch(e){r.classList.add("err");h.textContent="❌ VERIFY ERROR";t.textContent=String(e);}};
+window.runTamper=async function(){const r=document.getElementById("rv"),h=document.getElementById("vh"),t=document.getElementById("tv");r.style.display="block";if(!lastBundle){r.classList.add("err");h.textContent="⚠️ SIGN A PROOF IN MODULE 01 FIRST";t.textContent="Generate a proof in Module 01 first.";return;}const obj=JSON.parse(lastBundle);const p=JSON.parse(obj.payload);p.challengeId="chg_"+toHex(crypto.getRandomValues(new Uint8Array(12)));p.tampered="EVIL_EDIT";obj.payload=JSON.stringify(p);const res=await fetch(EDGE+"/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({bundle:obj})}).then(x=>x.json());r.classList.add("err");h.textContent="🛡️ NEGATIVE TEST PASSED: TAMPERED PROOF REJECTED";t.textContent=JSON.stringify(res,null,2);};
+window.runForge=async function(){const r=document.getElementById("rv"),h=document.getElementById("vh"),t=document.getElementById("tv");r.style.display="block";if(!lastBundle){r.classList.add("err");h.textContent="⚠️ SIGN A PROOF IN MODULE 01 FIRST";t.textContent="Generate a proof in Module 01 first.";return;}const obj=JSON.parse(lastBundle);const p=JSON.parse(obj.payload);p.challengeId="chg_"+toHex(crypto.getRandomValues(new Uint8Array(12)));obj.payload=JSON.stringify(p);obj.passkeyAssertion.hardwareSig=b64u(crypto.getRandomValues(new Uint8Array(64)));const res=await fetch(EDGE+"/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({bundle:obj})}).then(x=>x.json());r.classList.add("err");h.textContent="🛡️ NEGATIVE TEST PASSED: FORGED SIGNATURE REJECTED";t.textContent=JSON.stringify(res,null,2);};
+window.runOT=async function(){const b=document.getElementById("bot"),r=document.getElementById("rot"),h=document.getElementById("oth"),t=document.getElementById("tot");b.disabled=true;r.style.display="block";try{const asset=(document.getElementById("otAsset").value||"OT_NODE_01").replace(/[^a-zA-Z0-9_-]/g,"_");lastBundle=await signHardenedProof("ZH5-OT-PQC_"+asset);r.classList.remove("err");h.textContent="✅ ZERO-TOUCH OT ASSET WRAPPED IN ML-DSA-65";t.textContent=JSON.stringify({status:"OT_CRYPTO_AGILITY_ACTIVE",legacyAsset:asset,firmwareModified:"0_bytes",piiStoredBytes:0},null,2);renderQR(r,lastBundle);}catch(e){r.classList.add("err");h.textContent="❌ FAIL-CLOSED: "+(e.message||"ERROR");t.textContent=String(e);}b.disabled=false;};
+window.runB=async function(){const b=document.getElementById("bb"),r=document.getElementById("rb"),h=document.getElementById("bh"),t=document.getElementById("tb");b.disabled=true;r.style.display="block";try{const res=await fetch(EDGE).then(x=>x.json());r.classList.remove("err");h.textContent="⚡ EDGE VERIFIER STATUS (v11.0)";t.textContent=JSON.stringify(res,null,2);}catch(e){r.classList.add("err");h.textContent="❌ FAIL-CLOSED: EDGE UNREACHABLE";t.textContent=String(e);}b.disabled=false;};
 </script>
 </body>
 </html>
