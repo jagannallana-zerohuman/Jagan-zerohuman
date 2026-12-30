@@ -254,7 +254,7 @@ async function ensureEnrolled(){
   if(!spki)throw new Error("BROWSER_MISSING_SPKI");
   const passkeySpkiB64=b64u(spki);
   const enrolClientDataJSON=b64u(reg.response.clientDataJSON);
-  const enrolRes=await fetch(EDGE+"/enrol",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({principalId,credentialId:enrolledCid,passkeySpkiB64,mldsa65PubHex:toHex(pqcKeys.publicKey),enrolClientDataJSON})}).then(r=>r.json());
+    const enrolRes=await fetch(EDGE+"/enrol",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...chgRes,challengeId:chgRes.challengeId,enrolChallengeId:chgRes.challengeId,principalId,credentialId:enrolledCid,passkeySpkiB64,mldsa65PubHex:toHex(pqcKeys.publicKey),enrolClientDataJSON})}).then(r=>r.json());
   if(!enrolRes.enrolled)throw new Error(enrolRes.error||"SERVER_ENROL_FAILED");
   const kycAttestation={provider:"DIGILOCKER_UIDAI_LOCAL_TEE",ageOver18Verified:true,attestedAt:Math.floor(Date.now()/1000)};
   issuerCred=await fetch(EDGE+"/issue-credential",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({principalId,credentialId:enrolledCid,kycAttestation})}).then(r=>r.json());
