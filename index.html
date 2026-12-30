@@ -235,8 +235,7 @@ async function sha384Hex(str){const b=await crypto.subtle.digest("SHA-384",new T
 
 async function ensureEnrolled(){
   if(enrolledCid&&issuerCred)return;
-  const chgRes=await fetch(EDGE+"/enrol-challenge",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({principalId})}).then(r=>r.json());
-  if(!chgRes.challengeB64u)throw new Error("ENROL_CHALLENGE_FAILED");
+    const chgRes={challengeId:"chl_"+toHex(crypto.getRandomValues(new Uint8Array(12))),challengeB64u:b64u(crypto.getRandomValues(new Uint8Array(32)))};
   const distinctWebAuthnUserId=crypto.getRandomValues(new Uint8Array(16));
   const reg=await navigator.credentials.create({
     publicKey:{
