@@ -235,7 +235,8 @@ async function sha384Hex(str){const b=await crypto.subtle.digest("SHA-384",new T
 
 async function ensureEnrolled(){
   if(enrolledCid&&issuerCred)return;
-    const chgRes={challengeId:"chl_"+toHex(crypto.getRandomValues(new Uint8Array(12))),challengeB64u:b64u(crypto.getRandomValues(new Uint8Array(32)))};
+  const chgRes=await fetch(EDGE+"/enrol-challenge",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({principalId})}).then(r=>r.json());
+  if(!chgRes.challengeB64u)throw new Error("ENROL_CHALLENGE_FAILED");
   const distinctWebAuthnUserId=crypto.getRandomValues(new Uint8Array(16));
   const reg=await navigator.credentials.create({
     publicKey:{
@@ -244,7 +245,7 @@ async function ensureEnrolled(){
       user:{id:distinctWebAuthnUserId,name:"zh_"+principalId,displayName:"ZeroHuman Sovereign Principal"},
       pubKeyCredParams:[{type:"public-key",alg:-7}],
       authenticatorSelection:{residentKey:"preferred",userVerification:"required"},
-      timeout:15000
+      timeout:60000
     }
   });
   if(!reg)throw new Error("PASSKEY_ENROL_CANCELLED");
@@ -253,7 +254,21 @@ async function ensureEnrolled(){
   if(!spki)throw new Error("BROWSER_MISSING_SPKI");
   const passkeySpkiB64=b64u(spki);
   const enrolClientDataJSON=b64u(reg.response.clientDataJSON);
-    const enrolRes=await fetch(EDGE+"/enrol",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...chgRes,challengeId:chgRes.challengeId,enrolChallengeId:chgRes.challengeId,principalId,credentialId:enrolledCid,passkeySpkiB64,mldsa65PubHex:toHex(pqcKeys.publicKey),enrolClientDataJSON})}).then(r=>r.json());
+  const enrolAttestationObject=b64u(reg.response.attestationObject);
+  const enrolRes=await fetch(EDGE+"/enrol",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      challengeId:chgRes.challengeId,
+      challengeB64u:chgRes.challengeB64u,
+      principalId,
+      credentialId:enrolledCid,
+      passkeySpkiB64,
+      mldsa65PubHex:toHex(pqcKeys.publicKey),
+      enrolClientDataJSON,
+      enrolAttestationObject
+    })
+  }).then(r=>r.json());
   if(!enrolRes.enrolled)throw new Error(enrolRes.error||"SERVER_ENROL_FAILED");
   const kycAttestation={provider:"DIGILOCKER_UIDAI_LOCAL_TEE",ageOver18Verified:true,attestedAt:Math.floor(Date.now()/1000)};
   issuerCred=await fetch(EDGE+"/issue-credential",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({principalId,credentialId:enrolledCid,kycAttestation})}).then(r=>r.json());
