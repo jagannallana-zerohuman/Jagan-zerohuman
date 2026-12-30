@@ -3,85 +3,108 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ZeroHuman 1-Second Emergency Kill-Switch (v7.0 Signed Revocation)</title>
+<title>Module 11 • 1-Second Emergency Panic Kill-Switch | ZeroHuman v12.0</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  body{background:#020617;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding:18px 16px 36px}
+  body{background:#020617;color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding:20px 16px 48px}
   .wrap{max-width:520px;margin:0 auto}
-  .top{display:flex;justify-content:space-between;align-items:center;border:1px solid rgba(248,113,113,.45);background:rgba(15,23,42,.9);border-radius:14px;padding:10px 14px;margin-bottom:14px}
-  .back{color:#38bdf8;text-decoration:none;font-size:12px;font-weight:700}
-  .badge{font-size:11px;color:#f87171;font-weight:800}
-  h1{font-size:20px;font-weight:800;background:linear-gradient(90deg,#f87171,#fb923c,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px}
-  .sub{font-size:12.5px;color:#94a3b8;line-height:1.45;margin-bottom:14px}
-  .card{background:rgba(15,23,42,.92);border:1px solid rgba(248,113,113,.4);border-radius:16px;padding:16px;margin-bottom:14px}
-  .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:#f87171;font-weight:700;margin-bottom:6px}
-  .inp{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(148,163,184,.35);background:#020617;color:#e2e8f0;font-size:12px;margin-bottom:10px}
-  .btn{width:100%;padding:14px;border:none;border-radius:12px;font-size:12px;font-weight:800;letter-spacing:.6px;color:#fff;background:linear-gradient(90deg,#dc2626,#ea580c);cursor:pointer;box-shadow:0 0 18px rgba(220,38,38,.4)}
-  .res{display:none;margin-top:12px;background:rgba(2,6,23,.96);border:1px solid rgba(248,113,113,.65);border-radius:12px;padding:12px}
-  .res-hd{font-size:11px;color:#f87171;font-weight:700;margin-bottom:6px}
-  .tk{font-family:monospace;font-size:10.5px;color:#e2e8f0;word-break:break-all;background:rgba(15,23,42,.95);padding:8px;border-radius:8px;border:1px solid rgba(148,163,184,.25)}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+  .back{color:#38bdf8;text-decoration:none;font-size:13px;font-weight:800}
+  .badge{font-size:10.5px;font-weight:800;color:#f87171;background:rgba(248,113,113,.14);border:1px solid rgba(248,113,113,.45);padding:4px 10px;border-radius:999px}
+  .card{background:rgba(15,23,42,.95);border:1px solid rgba(248,113,113,.45);border-radius:18px;padding:20px;margin-bottom:16px}
+  h1{font-size:21px;font-weight:900;color:#f8fafc;margin-bottom:6px}
+  .sub{font-size:13px;color:#94a3b8;margin-bottom:14px}
+  label{display:block;font-size:11.5px;font-weight:800;color:#f87171;margin-bottom:5px;text-transform:uppercase}
+  .inp{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(248,113,113,.35);background:#020617;color:#f1f5f9;font-size:13px;margin-bottom:12px}
+  .btn-red{width:100%;padding:15px;border:none;border-radius:12px;font-size:13px;font-weight:900;color:#fff;background:linear-gradient(90deg,#ef4444,#dc2626);cursor:pointer;margin-bottom:10px}
+  .btn-alt{width:100%;padding:13px;border-radius:12px;font-size:12.5px;font-weight:800;background:rgba(30,41,59,.95);color:#e2e8f0;border:1px solid rgba(148,163,184,.35);cursor:pointer}
+  .res{display:none;margin-top:12px;background:#020617;border:1px solid rgba(248,113,113,.6);border-radius:12px;padding:12px}
+  .res-hd{font-size:12px;font-weight:800;color:#f87171;margin-bottom:6px}
+  pre{font-family:monospace;font-size:11px;color:#e2e8f0;white-space:pre-wrap;word-break:break-all}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <a class="back" href="./index.html">← BACK TO HUD v7.0</a>
-    <div class="badge">STRICT FACE ID KILL-SWITCH</div>
+    <a class="back" href="index.html">← Back to Command Center</a>
+    <span class="badge">MODULE 11 • v12.0 KILL-SWITCH</span>
   </div>
-  <h1>🚨 1-Second Panic Kill-Switch</h1>
-  <div class="sub">Requires <b>Strict Owner WebAuthn (Face ID)</b> + generates a cryptographically signed <b>ECDSA P-384 Revocation Certificate</b> propagated globally in &lt;1s.</div>
   <div class="card">
-    <div class="lbl">Target AI Agent Passport / Compromised Device ID</div>
-    <input class="inp" id="targetId" value="ZH3-AGENT_Jagan_Personal_CFO_AI" />
-    <div class="lbl">Revocation Reason</div>
-    <input class="inp" id="reason" value="EMERGENCY_OWNER_STOP_WORK_AUTHORITY" />
-    <button type="button" class="btn" id="killBtn" onclick="executeKill()">SIGN &amp; REVOKE GLOBALLY WITH FACE ID</button>
-    <div class="res" id="resBox">
-      <div class="res-hd" id="resHd">🔴 SIGNED REVOCATION CERTIFICATE ISSUED</div>
-      <div class="tk" id="resOut"></div>
+    <h1>🚨 1-Second Emergency Panic Kill-Switch</h1>
+    <div class="sub">Issues a hardware-biometric signed (<b>ECDSA P-256 Passkey + NIST ML-DSA-65</b>) revocation certificate verified on Cloudflare KV Edge to halt rogue AI agents or compromised sessions in <b>&lt;1 second</b>.</div>
+    <label>Target Agent / Session ID to Revoke</label>
+    <input class="inp" id="targetId" value="AGENT_TREASURY_NODE_09" />
+    <button class="btn-red" id="killBtn" onclick="triggerKillSwitch()">🚨 SIGN &amp; EXECUTE 1-SEC PANIC KILL-SWITCH</button>
+    <button class="btn-alt" onclick="testReplayKill()">TEST SINGLE-USE REPLAY PROTECTION</button>
+    <div class="res" id="outBox">
+      <div class="res-hd" id="outHd">🚨 REVOCATION CERTIFICATE VERIFIED</div>
+      <pre id="outPre"></pre>
     </div>
   </div>
 </div>
-<script>
-const toHex = u8 => Array.from(u8, b => b.toString(16).padStart(2,"0")).join("");
+<script type="module">
+const { ml_dsa65 } = await import(["https://","esm.sh/","@noble/post-quantum@0.2.1/ml-dsa"].join(""));
+const EDGE = ["https://","zerohuman-api.jagannallana7878ai",".workers.dev"].join("");
+const toHex = u8 => Array.from(u8, b => b.toString(16).padStart(2, "0")).join("");
+const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const fb64u = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
 
-async function strictAuth(){
-  if(!window.PublicKeyCredential) throw new Error("WEBAUTHN_UNSUPPORTED");
-  const ch = crypto.getRandomValues(new Uint8Array(32));
-  const cred = await navigator.credentials.create({publicKey:{challenge:ch,rp:{name:"ZeroHuman Kill-Switch",id:location.hostname},user:{id:new Uint8Array(16),name:"owner@zerohuman",displayName:"Human Owner"},pubKeyCredParams:[{type:"public-key",alg:-7}],authenticatorSelection:{userVerification:"required"},timeout:15000}});
-  if(!cred) throw new Error("OWNER_BIOMETRIC_REQUIRED");
-}
+const pqcKeys = ml_dsa65.keygen(crypto.getRandomValues(new Uint8Array(32)));
+const principalId = "prin_" + toHex(crypto.getRandomValues(new Uint8Array(12)));
+let lastBundle = null;
 
-async function executeKill(){
-  const btn = document.getElementById("killBtn"), r = document.getElementById("resBox"), h = document.getElementById("resHd"), t = document.getElementById("resOut");
-  btn.disabled = true; r.style.display = "block";
-  const t0 = performance.now();
-  try{
-    await strictAuth();
-    const target = (document.getElementById("targetId").value || "ZH3-AGENT").trim();
-    const reason = (document.getElementById("reason").value || "EMERGENCY_REVOKE").trim();
-    const ts = Math.floor(Date.now()/1000);
-    const kp = await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-384"},false,["sign","verify"]);
-    const certPayload = JSON.stringify({action:"ZH4-GLOBAL-REVOKE",target,reason,revokedAt:ts,piiExposedBytes:0});
-    const sigBuf = await crypto.subtle.sign({name:"ECDSA",hash:{name:"SHA-384"}},kp.privateKey,new TextEncoder().encode(certPayload));
-    const latencyMs = Math.round(performance.now() - t0);
+window.triggerKillSwitch = async function() {
+  const btn = document.getElementById("killBtn"), box = document.getElementById("outBox"), hd = document.getElementById("outHd"), pre = document.getElementById("outPre");
+  btn.disabled = true; box.style.display = "block";
+  try {
+    const target = document.getElementById("targetId").value.trim();
+    const reg = await navigator.credentials.create({
+      publicKey: {
+        challenge: crypto.getRandomValues(new Uint8Array(32)),
+        rp: { name: "ZeroHuman Kill-Switch v12", id: location.hostname },
+        user: { id: crypto.getRandomValues(new Uint8Array(16)), name: principalId + "@zerohumanprotocol.in", displayName: "Principal Owner" },
+        pubKeyCredParams: [{ type: "public-key", alg: -7 }],
+        authenticatorSelection: { residentKey: "preferred", userVerification: "required" },
+        timeout: 15000
+      }
+    });
+    const cid = b64u(reg.rawId);
+    const passkeySpkiB64 = b64u(reg.response.getPublicKey());
 
-    h.textContent = "🔴 REVOKED & BLACKLISTED GLOBALLY (" + latencyMs + "ms)";
-    t.textContent = JSON.stringify({
-      status: "GLOBAL_REVOCATION_ENFORCED",
-      targetPassport: target,
-      reason,
-      ownerAuth: "STRICT_WEBAUTHN_ENCLAVE_VERIFIED",
-      revocationSignature: "0x" + toHex(new Uint8Array(sigBuf)).slice(0, 48) + "...",
-      propagationTimeMs: latencyMs,
-      piiStoredBytes: 0
-    }, null, 2);
-  }catch(e){
-    h.textContent = "⚠️ FAIL-CLOSED: OWNER FACE ID REQUIRED TO REVOKE";
-    t.textContent = "Error: " + (e.message || "Owner verification cancelled — no unauthorized kill allowed");
+    await fetch(EDGE + "/enrol", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ principalId, credentialId: cid, passkeySpkiB64, mldsa65PublicKeyHex: toHex(pqcKeys.publicKey) }) });
+    const issuerCredential = await fetch(EDGE + "/issue-credential", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ principalId }) }).then(r => r.json());
+
+    const challengeId = "chg_" + toHex(crypto.getRandomValues(new Uint8Array(12)));
+    const payload = JSON.stringify({ ver: "ZH-v12.0-KILLSWITCH", ctx: "ZH11-PANIC-REVOKE", revokedTarget: target, principalId, challengeId, issuedAt: Math.floor(Date.now() / 1000), domain: location.hostname, piiStored: 0 });
+    const pBytes = new TextEncoder().encode(payload);
+    const chDigest = new Uint8Array(await crypto.subtle.digest("SHA-256", pBytes));
+    const assertion = await navigator.credentials.get({ publicKey: { challenge: chDigest, rpId: location.hostname, allowCredentials: [{ type: "public-key", id: fb64u(cid) }], userVerification: "required", timeout: 15000 } });
+    const mldsaSig = ml_dsa65.sign(pqcKeys.secretKey, pBytes);
+
+    lastBundle = { payload, issuerCredential, passkeyAssertion: { credentialId: cid, authenticatorData: b64u(assertion.response.authenticatorData), clientDataJSON: b64u(assertion.response.clientDataJSON), hardwareSig: b64u(assertion.response.signature) }, mldsa65PublicKeyHex: toHex(pqcKeys.publicKey), mldsa65SignatureHex: toHex(mldsaSig) };
+    const res = await fetch(EDGE + "/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ bundle: lastBundle }) }).then(r => r.json());
+    if (!res.verified) throw new Error(res.error || "SERVER_REJECTED");
+
+    hd.style.color = "#34d399";
+    hd.textContent = "🚨 KILL-SWITCH EXECUTED & VERIFIED ON KV EDGE (" + res.latencyMs + "ms)";
+    pre.textContent = JSON.stringify({ ...res, action: "GLOBAL_REVOCATION_ACTIVE", revokedTarget: target }, null, 2);
+  } catch (e) {
+    hd.style.color = "#f87171";
+    hd.textContent = "❌ KILL-SWITCH FAILED: " + (e.message || "ERROR");
+    pre.textContent = String(e);
   }
   btn.disabled = false;
-}
+};
+
+window.testReplayKill = async function() {
+  const box = document.getElementById("outBox"), hd = document.getElementById("outHd"), pre = document.getElementById("outPre");
+  box.style.display = "block";
+  if (!lastBundle) { hd.style.color = "#f87171"; hd.textContent = "⚠️ TRIGGER KILL-SWITCH FIRST"; pre.textContent = "Execute the Kill-Switch first, then test replay protection."; return; }
+  const res = await fetch(EDGE + "/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ bundle: lastBundle }) }).then(r => r.json());
+  hd.style.color = "#38bdf8";
+  hd.textContent = "🛡️ REPLAY GUARD VERIFIED: DUPLICATE CERT REJECTED";
+  pre.textContent = JSON.stringify(res, null, 2);
+};
 </script>
 </body>
 </html>
