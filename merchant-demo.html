@@ -56,52 +56,147 @@ const { ml_dsa65 } = await import(["https://","esm.sh/","@noble/post-quantum@0.2
 const EDGE = ["https://","zerohuman-api.jagannallana7878ai",".workers.dev"].join("");
 const toHex = u8 => Array.from(u8, b => b.toString(16).padStart(2, "0")).join("");
 const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-const fb64u = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+const fb64u = s => { const b = s.replace(/-/g, "+").replace(/_/g, "/"); const p = b.length % 4 === 0 ? "" : "=".repeat(4 - b.length % 4); return Uint8Array.from(atob(b + p), c => c.charCodeAt(0)); };
+
+function derToP1363(derBuf) {
+  const der = new Uint8Array(derBuf);
+  if (der.length === 64) return der;
+  let o = 2; if (der[1] & 0x80) o += (der[1] & 0x7f);
+  const rLen = der[o + 1]; let r = der.slice(o + 2, o + 2 + rLen); o += 2 + rLen;
+  const sLen = der[o + 1]; let s = der.slice(o + 2, o + 2 + sLen);
+  if (r.length > 32) r = r.slice(r.length - 32); if (s.length > 32) s = s.slice(s.length - 32);
+  const raw = new Uint8Array(64); raw.set(r, 32 - r.length); raw.set(s, 64 - s.length); return raw;
+}
 
 const ephemeralSeed = crypto.getRandomValues(new Uint8Array(32));
 const pqcKeys = ml_dsa65.keygen(ephemeralSeed);
-const principalId = "prin_" + toHex(crypto.getRandomValues(new Uint8Array(12)));
-let lastBundle = null;
+const deviceId = "zh_dev_" + toHex(crypto.getRandomValues(new Uint8Array(12)));
+let lastVerifyPayload = null;
 
 window.runCheckout = async function() {
   const btn = document.getElementById("payBtn"), box = document.getElementById("outBox"), hd = document.getElementById("outHd"), pre = document.getElementById("outPre");
   btn.disabled = true; box.style.display = "block";
+  const t0 = performance.now();
   try {
     const maxINR = Number(document.getElementById("mCap").value || 0);
     const txINR = Number(document.getElementById("mTx").value || 0);
     if (txINR > maxINR) throw new Error("POLICY_VIOLATION: SPEND_CAP_EXCEEDED (" + txINR + " > " + maxINR + ")");
 
+    // 1. Fetch single-use KV challenge (Loophole #3)
+    const chgRes = await fetch(EDGE + "/challenge", { method: "POST" }).then(r => r.json());
+    if (!chgRes.challenge) throw new Error("CHALLENGE_FETCH_FAILED");
+
+    // 2. WebAuthn Passkey Creation with PRF Extension (Loophole #2)
     const distinctUserId = crypto.getRandomValues(new Uint8Array(16));
+    const prfSalt = new TextEncoder().encode("ZEROHUMAN_FINTECH_PRF_V17");
     const reg = await navigator.credentials.create({
       publicKey: {
-        challenge: crypto.getRandomValues(new Uint8Array(32)),
+        challenge: fb64u(btoa(String.fromCharCode(...chgRes.challenge.match(/.{2}/g).map(h => parseInt(h, 16))))),
         rp: { name: "ZeroHuman Fintech Checkout", id: location.hostname },
-        user: { id: distinctUserId, name: principalId + "@zerohumanprotocol.in", displayName: "Verified Principal" },
+        user: { id: distinctUserId, name: deviceId + "@zerohumanprotocol.in", displayName: "Verified Fintech Principal" },
         pubKeyCredParams: [{ type: "public-key", alg: -7 }],
         authenticatorSelection: { residentKey: "preferred", userVerification: "required" },
-        timeout: 15000
+        timeout: 60000,
+        extensions: { prf: { eval: { first: prfSalt } } }
       }
     });
+
     const cid = b64u(reg.rawId);
-    const passkeySpkiB64 = b64u(reg.response.getPublicKey());
+    const spki = reg.response.getPublicKey();
+    const importedPub = await crypto.subtle.importKey("spki", spki, { name: "ECDSA", namedCurve: "P-256" }, true, ["verify"]);
+    const passkeyPubJwk = await crypto.subtle.exportKey("jwk", importedPub);
 
-    await fetch(EDGE + "/enrol", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ principalId, credentialId: cid, passkeySpkiB64, mldsa65PublicKeyHex: toHex(pqcKeys.publicKey) }) });
-       const kycAttestation = { provider: "DIGILOCKER_VID_ATTESTOR", attestationToken: "kyc_vid_" + toHex(crypto.getRandomValues(new Uint8Array(24))) };
-    const issuerCredential = await fetch(EDGE + "/issue-credential", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ principalId, kycAttestation }) }).then(r => r.json()); 
+    let prfSecretHex;
+    let prfMode = "SECURE_ENCLAVE_SPKI_BOUND";
+    const ext = reg.getClientExtensionResults ? reg.getClientExtensionResults() : {};
+    if (ext.prf && ext.prf.results && ext.prf.results.first) {
+      prfSecretHex = toHex(new Uint8Array(ext.prf.results.first));
+      prfMode = "WEBAUTHN_HARDWARE_PRF";
+    } else {
+      prfSecretHex = toHex(new Uint8Array(await crypto.subtle.digest("SHA-384", spki)));
+    }
 
-    const challengeId = "chg_" + toHex(crypto.getRandomValues(new Uint8Array(12)));
-    const payload = JSON.stringify({ ver: "ZH-v11.0-FINTECH", principalId, maxINR, txINR, challengeId, issuedAt: Math.floor(Date.now() / 1000), domain: location.hostname, piiStored: 0 });
-    const pBytes = new TextEncoder().encode(payload);
-    const chDigest = new Uint8Array(await crypto.subtle.digest("SHA-256", pBytes));
-    const assertion = await navigator.credentials.get({ publicKey: { challenge: chDigest, rpId: location.hostname, allowCredentials: [{ type: "public-key", id: fb64u(cid) }], userVerification: "required", timeout: 15000 } });
-    const mldsaSig = ml_dsa65.sign(pqcKeys.secretKey, pBytes);
+    // 3. Enrol hardware Passkey + ML-DSA-65 on Cloudflare KV (#3 & #4)
+    const enrolRes = await fetch(EDGE + "/enrol", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        challenge: chgRes.challenge,
+        deviceId,
+        passkeyPubJwk,
+        mldsaPubKeyHex: toHex(pqcKeys.publicKey),
+        webauthnClientDataB64: b64u(reg.response.clientDataJSON)
+      })
+    }).then(r => r.json());
+    if (!enrolRes.enrolled) throw new Error(enrolRes.error || "SERVER_ENROL_FAILED");
 
-    lastBundle = { payload, issuerCredential, passkeyAssertion: { credentialId: cid, authenticatorData: b64u(assertion.response.authenticatorData), clientDataJSON: b64u(assertion.response.clientDataJSON), hardwareSig: b64u(assertion.response.signature) }, mldsa65PublicKeyHex: toHex(pqcKeys.publicKey), mldsa65SignatureHex: toHex(mldsaSig) };
-    const res = await fetch(EDGE + "/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ bundle: lastBundle }) }).then(r => r.json());
+    // 4. WebAuthn Passkey Assertion -> Server-Signed Blinded Credential (#1 & #3)
+    const claimType = `SPEND_CAP_${maxINR}_INR`;
+    const blindingFactor = toHex(crypto.getRandomValues(new Uint8Array(16)));
+    const commitDigest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${prfSecretHex}::${claimType}::${blindingFactor}`));
+    const blindedCommitmentHex = toHex(new Uint8Array(commitDigest));
+
+    const assertion = await navigator.credentials.get({
+      publicKey: {
+        challenge: crypto.getRandomValues(new Uint8Array(32)),
+        rpId: location.hostname,
+        allowCredentials: [{ type: "public-key", id: fb64u(cid) }],
+        userVerification: "required",
+        timeout: 60000,
+        extensions: { prf: { eval: { first: prfSalt } } }
+      }
+    });
+
+    const p1363Sig = derToP1363(assertion.response.signature);
+    const credRes = await fetch(EDGE + "/issue-credential", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        deviceId,
+        blindedCommitmentHex,
+        claimType,
+        assertionSignatureHex: toHex(p1363Sig),
+        authenticatorDataB64: b64u(assertion.response.authenticatorData),
+        clientDataJSONB64: b64u(assertion.response.clientDataJSON)
+      })
+    }).then(r => r.json());
+    if (!credRes.issued) throw new Error(credRes.error || "ISSUER_CREDENTIAL_FAILED");
+
+    // 5. Sign & Verify on Edge with 3,309-byte ML-DSA-65 + 5-min window (#4 & #5)
+    const domainContext = `FINTECH_CHECKOUT_${location.hostname}_${Date.now()}`;
+    const nulDigest = await crypto.subtle.digest("SHA-384", new TextEncoder().encode(`ZH_PRF_NUL::${prfSecretHex}::${domainContext}`));
+    const nullifier = "nul_" + toHex(new Uint8Array(nulDigest)).slice(0, 48);
+    const expiresAt = Date.now() + (5 * 60 * 1000);
+    const signedMessage = `ZH-v17|${deviceId}|${domainContext}|${nullifier}|${expiresAt}|${credRes.blindedCredential.blindedCommitmentHex}`;
+    const mldsaSig = ml_dsa65.sign(pqcKeys.secretKey, new TextEncoder().encode(signedMessage));
+
+    lastVerifyPayload = {
+      deviceId,
+      nullifier,
+      domainContext,
+      expiresAt,
+      blindedCredential: credRes.blindedCredential,
+      mldsaSignatureHex: toHex(mldsaSig),
+      signedMessage
+    };
+
+    const res = await fetch(EDGE + "/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(lastVerifyPayload)
+    }).then(r => r.json());
     if (!res.verified) throw new Error(res.error || "SERVER_REJECTED");
+
+    const latencyMs = Math.round(performance.now() - t0);
     box.classList.remove("err");
-    hd.textContent = "✅ PAYOUT AUTHORIZED & SERVER VERIFIED (" + res.latencyMs + "ms)";
-    pre.textContent = JSON.stringify({ ...res, authorizedTxINR: txINR, maxCapINR: maxINR, mldsa65SigBytes: mldsaSig.length }, null, 2);
+    hd.textContent = "✅ PAYOUT AUTHORIZED & SERVER VERIFIED (" + latencyMs + "ms)";
+    pre.textContent = JSON.stringify({
+      ...res,
+      prfMode,
+      authorizedTxINR: txINR,
+      maxCapINR: maxINR,
+      mldsa65SigBytes: mldsaSig.length
+    }, null, 2);
   } catch (e) {
     box.classList.add("err");
     hd.textContent = "❌ BLOCKED: " + (e.message || "ERROR");
@@ -113,8 +208,17 @@ window.runCheckout = async function() {
 window.runReplayTest = async function() {
   const box = document.getElementById("outBox"), hd = document.getElementById("outHd"), pre = document.getElementById("outPre");
   box.style.display = "block";
-  if (!lastBundle) { box.classList.add("err"); hd.textContent = "⚠️ AUTHORIZE A PAYOUT FIRST"; pre.textContent = "Click Button 1 first, then click Button 2 to verify server replay rejection."; return; }
-  const res = await fetch(EDGE + "/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ bundle: lastBundle }) }).then(r => r.json());
+  if (!lastVerifyPayload) {
+    box.classList.add("err");
+    hd.textContent = "⚠️ AUTHORIZE A PAYOUT FIRST";
+    pre.textContent = "Click Button 1 first, then click Button 2 to verify server replay rejection.";
+    return;
+  }
+  const res = await fetch(EDGE + "/verify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(lastVerifyPayload)
+  }).then(r => r.json());
   box.classList.add("err");
   hd.textContent = "🛡️ REPLAY ATTACK BLOCKED BY EDGE SERVER";
   pre.textContent = JSON.stringify(res, null, 2);
