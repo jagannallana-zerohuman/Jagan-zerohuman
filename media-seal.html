@@ -17,6 +17,8 @@
   video,canvas{width:100%;border-radius:12px;background:#0f172a;border:1px solid rgba(56,189,248,.3);margin-bottom:12px;display:block}
   .btn{width:100%;padding:14px;border:none;border-radius:12px;font-size:13px;font-weight:800;color:#020617;background:linear-gradient(90deg,#38bdf8,#818cf8);cursor:pointer;margin-bottom:10px}
   .btn-alt{background:rgba(30,41,59,.95);color:#e2e8f0;border:1px solid rgba(148,163,184,.35)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+  .row2 .btn{margin-bottom:0}
   .res{display:none;margin-top:12px;background:#020617;border:1px solid rgba(56,189,248,.5);border-radius:12px;padding:12px}
   .res.err{border-color:#f87171}
   .res-hd{font-size:12px;font-weight:800;color:#38bdf8;margin-bottom:6px}
@@ -35,7 +37,10 @@
     <div class="sub">Captures live optical sensor RGBA pixels locally (<b>0 bytes image uploaded</b>), computes a <b>SHA-512 sensor digest</b>, signs with enrolled <b>Passkey + NIST ML-DSA-65</b>, and verifies on Cloudflare KV Edge.</div>
     <video id="vid" autoplay playsinline muted style="max-height:240px;object-fit:cover"></video>
     <canvas id="cv" width="320" height="240" style="display:none"></canvas>
-    <button class="btn btn-alt" onclick="startCam()">1. ACTIVATE OPTICAL CAMERA SENSOR</button>
+    <div class="row2">
+      <button class="btn btn-alt" onclick="startCam()">1. START CAMERA</button>
+      <button class="btn btn-alt" id="swBtn" onclick="switchCam()">🔄 FRONT / BACK</button>
+    </div>
     <button class="btn" id="sealBtn" onclick="sealFrame()">2. SEAL &amp; SERVER-VERIFY REALITY FRAME</button>
     <div class="res" id="outBox">
       <div class="res-hd" id="outHd">✅ SENSOR REALITY SEALED</div>
@@ -53,17 +58,27 @@ const fb64u = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/"))
 const pqcKeys = ml_dsa65.keygen(crypto.getRandomValues(new Uint8Array(32)));
 const principalId = "prin_" + toHex(crypto.getRandomValues(new Uint8Array(12)));
 let stream = null;
+let camMode = "user";
 
 window.startCam = async function() {
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
-    document.getElementById("vid").srcObject = stream;
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camMode }, audio: false });
+    const v = document.getElementById("vid");
+    v.srcObject = stream;
+    v.style.transform = camMode === "user" ? "scaleX(-1)" : "none";
+    document.getElementById("swBtn").textContent = camMode === "user" ? "🔄 SWITCH TO BACK" : "🔄 SWITCH TO FRONT";
   } catch (e) {
     const box = document.getElementById("outBox"), hd = document.getElementById("outHd"), pre = document.getElementById("outPre");
     box.style.display = "block"; box.classList.add("err");
-    hd.textContent = "⚠️ CAMERA PERMISSION NEEDED (OR USING SYNTHETIC SENSOR ENTROPY)";
-    pre.textContent = "Allow camera access in Safari or tap Seal Frame to test cryptographic sensor pipeline.";
+    hd.textContent = "⚠️ CAMERA PERMISSION NEEDED";
+    pre.textContent = "Allow camera access in Safari settings to capture live optical pixels.";
   }
+};
+
+window.switchCam = async function() {
+  camMode = camMode === "user" ? "environment" : "user";
+  await window.startCam();
 };
 
 window.sealFrame = async function() {
@@ -98,7 +113,7 @@ window.sealFrame = async function() {
     const issuerCredential = await fetch(EDGE + "/issue-credential", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ principalId }) }).then(r => r.json());
 
     const challengeId = "chg_" + toHex(crypto.getRandomValues(new Uint8Array(12)));
-    const payload = JSON.stringify({ ver: "ZH-v12.0-MEDIA-SEAL", ctx: "ZH4-PIXEL-SHA512", principalId, pixelSha512: pixelSha512Hex.slice(0, 64), challengeId, issuedAt: Math.floor(Date.now() / 1000), domain: location.hostname, mediaUploadedBytes: 0 });
+    const payload = JSON.stringify({ ver: "ZH-v12.0-MEDIA-SEAL", ctx: "ZH4-PIXEL-SHA512", lens: camMode, principalId, pixelSha512: pixelSha512Hex.slice(0, 64), challengeId, issuedAt: Math.floor(Date.now() / 1000), domain: location.hostname, mediaUploadedBytes: 0 });
     const pBytes = new TextEncoder().encode(payload);
     const chDigest = new Uint8Array(await crypto.subtle.digest("SHA-256", pBytes));
     const assertion = await navigator.credentials.get({ publicKey: { challenge: chDigest, rpId: location.hostname, allowCredentials: [{ type: "public-key", id: fb64u(cid) }], userVerification: "required", timeout: 15000 } });
@@ -110,7 +125,7 @@ window.sealFrame = async function() {
 
     box.classList.remove("err");
     hd.textContent = "✅ CAMERA REALITY SEALED & VERIFIED ON SERVER (" + res.latencyMs + "ms)";
-    pre.textContent = JSON.stringify({ ...res, pixelSha512Prefix: pixelSha512Hex.slice(0, 32) + "...", mediaUploadedBytes: 0 }, null, 2);
+    pre.textContent = JSON.stringify({ ...res, cameraLens: camMode, pixelSha512Prefix: pixelSha512Hex.slice(0, 32) + "...", mediaUploadedBytes: 0 }, null, 2);
   } catch (e) {
     box.classList.add("err");
     hd.textContent = "❌ SEAL FAILED: " + (e.message || "ERROR");
