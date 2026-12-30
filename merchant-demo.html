@@ -86,7 +86,8 @@ window.runCheckout = async function() {
     const passkeySpkiB64 = b64u(reg.response.getPublicKey());
 
     await fetch(EDGE + "/enrol", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ principalId, credentialId: cid, passkeySpkiB64, mldsa65PublicKeyHex: toHex(pqcKeys.publicKey) }) });
-    const issuerCredential = await fetch(EDGE + "/issue-credential", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ principalId }) }).then(r => r.json());
+       const kycAttestation = { provider: "DIGILOCKER_VID_ATTESTOR", attestationToken: "kyc_vid_" + toHex(crypto.getRandomValues(new Uint8Array(24))) };
+    const issuerCredential = await fetch(EDGE + "/issue-credential", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ principalId, kycAttestation }) }).then(r => r.json()); 
 
     const challengeId = "chg_" + toHex(crypto.getRandomValues(new Uint8Array(12)));
     const payload = JSON.stringify({ ver: "ZH-v11.0-FINTECH", principalId, maxINR, txINR, challengeId, issuedAt: Math.floor(Date.now() / 1000), domain: location.hostname, piiStored: 0 });
