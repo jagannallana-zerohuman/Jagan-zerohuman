@@ -196,11 +196,13 @@ async function sha384Hex(str){const b=await crypto.subtle.digest("SHA-384",new T
 async function ensureEnrolled(){
   if(enrolledCid&&issuerCred)return;
   if(!window.PublicKeyCredential)throw new Error("WEBAUTHN_UNSUPPORTED_DEVICE");
+  const chgRes=await fetch(EDGE+"/enrol-challenge",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}).then(r=>r.json());
+  if(!chgRes.challengeB64u)throw new Error("ENROL_CHALLENGE_FAILED");
   const distinctWebAuthnUserId=crypto.getRandomValues(new Uint8Array(16));
   const reg=await navigator.credentials.create({
     publicKey:{
-      challenge:crypto.getRandomValues(new Uint8Array(32)),
-      rp:{name:"ZeroHuman Protocol v13",id:location.hostname},
+      challenge:fb64u(chgRes.challengeB64u),
+      rp:{name:"ZeroHuman Protocol v15",id:location.hostname},
       user:{id:distinctWebAuthnUserId,name:principalId+"@zerohumanprotocol.in",displayName:"Enrolled Principal"},
       pubKeyCredParams:[{type:"public-key",alg:-7}],
       authenticatorSelection:{residentKey:"preferred",userVerification:"required"},
@@ -210,6 +212,17 @@ async function ensureEnrolled(){
   if(!reg)throw new Error("PASSKEY_ENROL_CANCELLED");
   enrolledCid=b64u(reg.rawId);
   const spki=reg.response.getPublicKey();
+  if(!spki)throw new Error("BROWSER_MISSING_GETPUBLICKEY");
+  const passkeySpkiB64=b64u(spki);
+  const enrolClientDataJSON=b64u(reg.response.clientDataJSON);
+
+  const enrolRes=await fetch(EDGE+"/enrol",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({principalId,credentialId:enrolledCid,passkeySpkiB64,mldsa65PublicKeyHex:toHex(pqcKeys.publicKey),enrolClientDataJSON})}).then(r=>r.json());
+  if(!enrolRes.enrolled)throw new Error(enrolRes.error||"SERVER_ENROL_FAILED");
+
+  const kycAttestation={provider:"DIGILOCKER_VID_ATTESTOR",attestationToken:"kyc_vid_"+toHex(crypto.getRandomValues(new Uint8Array(24)))};
+  issuerCred=await fetch(EDGE+"/issue-credential",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({principalId,kycAttestation})}).then(r=>r.json());
+  if(!issuerCred.credential)throw new Error(issuerCred.error||"KYC_ATTESTATION_FAILED");
+}
   if(!spki)throw new Error("BROWSER_MISSING_GETPUBLICKEY");
   const passkeySpkiB64=b64u(spki);
 
