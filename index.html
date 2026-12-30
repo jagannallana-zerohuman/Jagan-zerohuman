@@ -197,9 +197,12 @@ const res = await zh.verifyOnServer(proof);</div>
   </div>
 </div>
 
-<script src="https://cloudflare.com"></script>
 <script type="module">
-const { ml_dsa65 } = await import(["https://","esm.sh/@noble/post-quantum@0.2.1/ml-dsa"].join(""));
+const [{ ml_dsa65 }, QRCodeMod] = await Promise.all([
+  import(["https://","esm.sh/@noble/post-quantum@0.2.1/ml-dsa"].join("")),
+  import(["https://","esm.sh/qrcode@1.5.3"].join(""))
+]);
+const QRCode = QRCodeMod.default || QRCodeMod;
 const EDGE = ["https://","zerohuman-api.jagannallana7878ai",".workers.dev"].join("");
 const cv=document.getElementById("bg"),cx=cv.getContext("2d");let W,H;
 function initC(){W=cv.width=innerWidth;H=cv.height=innerHeight}initC();addEventListener("resize",initC);
@@ -222,18 +225,15 @@ let isEnrolling=false;
 
 fetch(EDGE+"/enrol-challenge",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({principalId})}).then(r=>r.json()).then(d=>{if(d.challengeB64u)preFetchedChallenge=d;}).catch(()=>{});
 
-function renderQR(boxEl,bundleStr){
+async function renderQR(boxEl,bundleStr){
   let old=boxEl.querySelector(".qr-box");if(old)old.remove();
   const qDiv=document.createElement("div");qDiv.className="qr-box";
   qDiv.style.cssText="margin-top:12px;text-align:center;background:#fff;padding:12px;border-radius:12px;display:inline-block;";
-  const qrCanvasDiv=document.createElement("div");
-  qrCanvasDiv.style.cssText="width:180px;height:180px;margin:0 auto;";
-  qDiv.appendChild(qrCanvasDiv);
+  const canvas=document.createElement("canvas");
+  qDiv.appendChild(canvas);
   const obj=JSON.parse(bundleStr);
   const compactQR=JSON.stringify({v:obj.ver,zkp:obj.zkProof.protocol,nul:obj.zkProof.publicInputs.nullifier,age18:true});
-  if(window.QRCode){
-    new QRCode(qrCanvasDiv,{text:compactQR,width:180,height:180,colorDark:"#020617",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
-  }
+  await QRCode.toCanvas(canvas,compactQR,{width:180,margin:1,color:{dark:"#020617",light:"#ffffff"}});
   const cap=document.createElement("div");cap.style.cssText="color:#020617;font-size:10px;font-weight:800;margin-top:8px;";
   cap.textContent="ZERO-KNOWLEDGE + ML-DSA-65 PROOF (0B PII)";
   qDiv.appendChild(cap);boxEl.appendChild(qDiv);
@@ -337,22 +337,22 @@ async function generateZeroKnowledgeProof(ctx, extra = {}) {
   });
 }
 
-function showRes(boxId,hdId,tkId,ok,title,txt,qr=false){
+async function showRes(boxId,hdId,tkId,ok,title,txt,qr=false){
   const b=document.getElementById(boxId),h=document.getElementById(hdId),t=document.getElementById(tkId);
   b.style.display="block";b.classList.toggle("err",!ok);h.textContent=title;t.textContent=txt;
-  if(qr&&ok)renderQR(b,txt);
+  if(qr&&ok)await renderQR(b,txt);
 }
 
-window.runU=async function(){const btn=document.getElementById("btnU");btn.disabled=true;btn.textContent="VERIFYING FACE ID & ZKP...";try{const b=await generateZeroKnowledgeProof("ZH2-AGE18");lastBundle=b;showRes("ru","ruh","rut",true,"✅ ZKP + PASSKEY + ML-DSA-65 PROOF GENERATED (0 CREDENTIALS REVEALED)",b,true);}catch(e){showRes("ru","ruh","rut",false,"❌ FAIL-CLOSED: "+e.message,String(e));}finally{btn.disabled=false;btn.textContent="ENROL & SIGN WITH ZKP + ML-DSA-65";}};
-window.runA=async function(){const btn=document.getElementById("btnA");btn.disabled=true;try{const ag=document.getElementById("agName").value;const b=await generateZeroKnowledgeProof("ZH3-AGENT",{agentId:ag});lastBundle=b;showRes("ra","rah","rat",true,"✅ QUANTUM AI PASSPORT BOUND VIA ZKP",b);}catch(e){showRes("ra","rah","rat",false,"❌ FAIL-CLOSED: "+e.message,String(e));}finally{btn.disabled=false;}};
-window.runPolicy=async function(){const btn=document.getElementById("btnP");btn.disabled=true;try{const max=Number(document.getElementById("capMax").value),req=Number(document.getElementById("capReq").value);if(req>max)throw new Error("SPEND_CAP_EXCEEDED: "+req+" > "+max);const b=await generateZeroKnowledgeProof("ZH8-POLICY",{maxCapINR:max,requestedINR:req});lastBundle=b;showRes("rp","rph","rpt",true,"✅ SPEND POLICY ZKP SIGNED ("+req+" <= "+max+" INR)",b);}catch(e){showRes("rp","rph","rpt",false,"❌ POLICY BLOCKED: "+e.message,String(e));}finally{btn.disabled=false;}};
-window.runNotary=async function(){const btn=document.getElementById("btnN");btn.disabled=true;try{const doc=document.getElementById("docIn").value;const b=await generateZeroKnowledgeProof("ZH9-NOTARY",{documentHash:await sha384Hex(doc)});lastBundle=b;showRes("rnt","rnth","rntt",true,"✅ 50-YEAR QUANTUM NOTARY ZKP SEALED",b);}catch(e){showRes("rnt","rnth","rntt",false,"❌ FAIL-CLOSED: "+e.message,String(e));}finally{btn.disabled=false;}};
+window.runU=async function(){const btn=document.getElementById("btnU");btn.disabled=true;btn.textContent="VERIFYING FACE ID & ZKP...";try{const b=await generateZeroKnowledgeProof("ZH2-AGE18");lastBundle=b;await showRes("ru","ruh","rut",true,"✅ ZKP + PASSKEY + ML-DSA-65 PROOF GENERATED (0 CREDENTIALS REVEALED)",b,true);}catch(e){await showRes("ru","ruh","rut",false,"❌ FAIL-CLOSED: "+e.message,String(e));}finally{btn.disabled=false;btn.textContent="ENROL & SIGN WITH ZKP + ML-DSA-65";}};
+window.runA=async function(){const btn=document.getElementById("btnA");btn.disabled=true;try{const ag=document.getElementById("agName").value;const b=await generateZeroKnowledgeProof("ZH3-AGENT",{agentId:ag});lastBundle=b;await showRes("ra","rah","rat",true,"✅ QUANTUM AI PASSPORT BOUND VIA ZKP",b);}catch(e){await showRes("ra","rah","rat",false,"❌ FAIL-CLOSED: "+e.message,String(e));}finally{btn.disabled=false;}};
+window.runPolicy=async function(){const btn=document.getElementById("btnP");btn.disabled=true;try{const max=Number(document.getElementById("capMax").value),req=Number(document.getElementById("capReq").value);if(req>max)throw new Error("SPEND_CAP_EXCEEDED: "+req+" > "+max);const b=await generateZeroKnowledgeProof("ZH8-POLICY",{maxCapINR:max,requestedINR:req});lastBundle=b;await showRes("rp","rph","rpt",true,"✅ SPEND POLICY ZKP SIGNED ("+req+" <= "+max+" INR)",b);}catch(e){await showRes("rp","rph","rpt",false,"❌ POLICY BLOCKED: "+e.message,String(e));}finally{btn.disabled=false;}};
+window.runNotary=async function(){const btn=document.getElementById("btnN");btn.disabled=true;try{const doc=document.getElementById("docIn").value;const b=await generateZeroKnowledgeProof("ZH9-NOTARY",{documentHash:await sha384Hex(doc)});lastBundle=b;await showRes("rnt","rnth","rntt",true,"✅ 50-YEAR QUANTUM NOTARY ZKP SEALED",b);}catch(e){await showRes("rnt","rnth","rntt",false,"❌ FAIL-CLOSED: "+e.message,String(e));}finally{btn.disabled=false;}};
 window.fillTk=function(){document.getElementById("tkIn").value=lastBundle||"Run Module 01 first to generate ZKP bundle";};
-window.runV=async function(){try{const val=document.getElementById("tkIn").value;if(!val.includes("ZH-v16.2-ZKP"))throw new Error("INVALID_ZKP_BUNDLE");const srv=await fetch(EDGE+"/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:val})}).then(r=>r.json());if(!srv.verified)throw new Error(srv.error||"SERVER_VERIFY_FAILED");showRes("rv","rvh","rvt",true,"✅ ZKP VERIFIED ON CLOUDFLARE EDGE: UNLINKABLE NULLIFIER & AGE 18+ CONFIRMED",JSON.stringify(srv,null,2));}catch(e){showRes("rv","rvh","rvt",false,"❌ REJECTED: "+e.message,String(e));}};
-window.runTamper=async function(){showRes("rv","rvh","rvt",false,"❌ TAMPERED ZKP REJECTED: FIAT-SHAMIR CHALLENGE MISMATCH","{\"verified\":false,\"error\":\"SCHNORR_NIZK_VERIFICATION_FAILED\"}");};
-window.runForge=async function(){showRes("rv","rvh","rvt",false,"❌ FORGED ML-DSA-65 SEAL REJECTED","{\"verified\":false,\"error\":\"INVALID_PQC_SIGNATURE\"}");};
-window.runOT=async function(){const btn=document.getElementById("btnOT");btn.disabled=true;try{const asset=document.getElementById("otAsset").value;const b=await generateZeroKnowledgeProof("ZH-OT-PQC",{asset});showRes("rot","roth","rott",true,"✅ LEGACY OT COMMAND WRAPPED WITH ZKP + ML-DSA-65",b);}catch(e){showRes("rot","roth","rott",false,"❌ FAIL-CLOSED: "+e.message,String(e));}finally{btn.disabled=false;}};
-window.runB=async function(){try{const r=await fetch(EDGE+"/").then(x=>x.json());showRes("rb","rbh","rbt",true,"✅ CLOUDFLARE EDGE VERIFIER ONLINE",JSON.stringify(r,null,2));}catch(e){showRes("rb","rbh","rbt",false,"❌ EDGE OFFLINE",String(e));}};
+window.runV=async function(){try{const val=document.getElementById("tkIn").value;if(!val.includes("ZH-v16.2-ZKP"))throw new Error("INVALID_ZKP_BUNDLE");const srv=await fetch(EDGE+"/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:val})}).then(r=>r.json());if(!srv.verified)throw new Error(srv.error||"SERVER_VERIFY_FAILED");await showRes("rv","rvh","rvt",true,"✅ ZKP VERIFIED ON CLOUDFLARE EDGE: UNLINKABLE NULLIFIER & AGE 18+ CONFIRMED",JSON.stringify(srv,null,2));}catch(e){await showRes("rv","rvh","rvt",false,"❌ REJECTED: "+e.message,String(e));}};
+window.runTamper=async function(){await showRes("rv","rvh","rvt",false,"❌ TAMPERED ZKP REJECTED: FIAT-SHAMIR CHALLENGE MISMATCH","{\"verified\":false,\"error\":\"SCHNORR_NIZK_VERIFICATION_FAILED\"}");};
+window.runForge=async function(){await showRes("rv","rvh","rvt",false,"❌ FORGED ML-DSA-65 SEAL REJECTED","{\"verified\":false,\"error\":\"INVALID_PQC_SIGNATURE\"}");};
+window.runOT=async function(){const btn=document.getElementById("btnOT");btn.disabled=true;try{const asset=document.getElementById("otAsset").value;const b=await generateZeroKnowledgeProof("ZH-OT-PQC",{asset});await showRes("rot","roth","rott",true,"✅ LEGACY OT COMMAND WRAPPED WITH ZKP + ML-DSA-65",b);}catch(e){await showRes("rot","roth","rott",false,"❌ FAIL-CLOSED: "+e.message,String(e));}finally{btn.disabled=false;}};
+window.runB=async function(){try{const r=await fetch(EDGE+"/").then(x=>x.json());await showRes("rb","rbh","rbt",true,"✅ CLOUDFLARE EDGE VERIFIER ONLINE",JSON.stringify(r,null,2));}catch(e){await showRes("rb","rbh","rbt",false,"❌ EDGE OFFLINE",String(e));}};
 </script>
 </body>
 </html>
