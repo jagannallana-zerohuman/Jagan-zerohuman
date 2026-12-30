@@ -51,6 +51,7 @@
     <div class="code">&lt;script src="https://zerohumanprotocol.in"&gt;&lt;/script&gt;<br>const res = await ZeroHuman.authorizeSpend({ maxINR: 25000, txINR: 4500 });</div>
   </div>
 </div>
+
 <script type="module">
 const { ml_dsa65 } = await import(["https://","esm.sh/","@noble/post-quantum@0.2.1/ml-dsa"].join(""));
 const EDGE = ["https://","zerohuman-api.jagannallana7878ai",".workers.dev"].join("");
@@ -82,11 +83,11 @@ window.runCheckout = async function() {
     const txINR = Number(document.getElementById("mTx").value || 0);
     if (txINR > maxINR) throw new Error("POLICY_VIOLATION: SPEND_CAP_EXCEEDED (" + txINR + " > " + maxINR + ")");
 
-    // 1. Fetch single-use KV challenge (Loophole #3)
+    // 1. Single-Use KV Challenge (Loophole #3)
     const chgRes = await fetch(EDGE + "/challenge", { method: "POST" }).then(r => r.json());
     if (!chgRes.challenge) throw new Error("CHALLENGE_FETCH_FAILED");
 
-    // 2. WebAuthn Passkey Creation with PRF Extension (Loophole #2)
+    // 2. WebAuthn Passkey Creation with Hardware PRF Extension (Loophole #2)
     const distinctUserId = crypto.getRandomValues(new Uint8Array(16));
     const prfSalt = new TextEncoder().encode("ZEROHUMAN_FINTECH_PRF_V17");
     const reg = await navigator.credentials.create({
@@ -116,7 +117,7 @@ window.runCheckout = async function() {
       prfSecretHex = toHex(new Uint8Array(await crypto.subtle.digest("SHA-384", spki)));
     }
 
-    // 3. Enrol hardware Passkey + ML-DSA-65 on Cloudflare KV (#3 & #4)
+    // 3. Enrol Hardware Passkey + ML-DSA-65 on Cloudflare KV (#3 & #4)
     const enrolRes = await fetch(EDGE + "/enrol", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -129,7 +130,6 @@ window.runCheckout = async function() {
       })
     }).then(r => r.json());
     if (!enrolRes.enrolled) throw new Error(enrolRes.error || "SERVER_ENROL_FAILED");
-
     // 4. WebAuthn Passkey Assertion -> Server-Signed Blinded Credential (#1 & #3)
     const claimType = `SPEND_CAP_${maxINR}_INR`;
     const blindingFactor = toHex(crypto.getRandomValues(new Uint8Array(16)));
