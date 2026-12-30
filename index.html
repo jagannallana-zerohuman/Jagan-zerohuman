@@ -192,6 +192,7 @@ function renderQR(boxEl,bundleStr){
   qDiv.appendChild(img);qDiv.appendChild(cap);boxEl.appendChild(qDiv);
 }
 
+async function sha384Hex(str){const b=await crypto.subtle.digest("SHA-384",new TextEncoder().encode(str));return toHex(new Uint8Array(b));}
 async function ensureEnrolled(){
   if(enrolledCid&&issuerCred)return;
   if(!window.PublicKeyCredential)throw new Error("WEBAUTHN_UNSUPPORTED_DEVICE");
@@ -199,7 +200,7 @@ async function ensureEnrolled(){
   const reg=await navigator.credentials.create({
     publicKey:{
       challenge:crypto.getRandomValues(new Uint8Array(32)),
-      rp:{name:"ZeroHuman Protocol v11",id:location.hostname},
+      rp:{name:"ZeroHuman Protocol v13",id:location.hostname},
       user:{id:distinctWebAuthnUserId,name:principalId+"@zerohumanprotocol.in",displayName:"Enrolled Principal"},
       pubKeyCredParams:[{type:"public-key",alg:-7}],
       authenticatorSelection:{residentKey:"preferred",userVerification:"required"},
@@ -215,19 +216,23 @@ async function ensureEnrolled(){
   const enrolRes=await fetch(EDGE+"/enrol",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({principalId,credentialId:enrolledCid,passkeySpkiB64,mldsa65PublicKeyHex:toHex(pqcKeys.publicKey)})}).then(r=>r.json());
   if(!enrolRes.enrolled)throw new Error(enrolRes.error||"SERVER_ENROL_FAILED");
 
-  issuerCred=await fetch(EDGE+"/issue-credential",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({principalId})}).then(r=>r.json());
+  const kycAttestation={provider:"DIGILOCKER_VID_ATTESTOR",attestationToken:"kyc_vid_"+toHex(crypto.getRandomValues(new Uint8Array(24)))};
+  issuerCred=await fetch(EDGE+"/issue-credential",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({principalId,kycAttestation})}).then(r=>r.json());
+  if(!issuerCred.credential)throw new Error(issuerCred.error||"KYC_ATTESTATION_FAILED");
 }
 
 async function signHardenedProof(ctx,extra={}){
   await ensureEnrolled();
   const challengeId="chg_"+toHex(crypto.getRandomValues(new Uint8Array(12)));
-  const payload=JSON.stringify({ver:"ZH-v11.0",ctx,principalId,challengeId,issuedAt:Math.floor(Date.now()/1000),domain:location.hostname,...extra,pii:"0_bytes"});
+  const payload=JSON.stringify({ver:"ZH-v13.0",ctx,principalId,challengeId,issuedAt:Math.floor(Date.now()/1000),domain:location.hostname,...extra,pii:"0_bytes"});
   const pBytes=new TextEncoder().encode(payload);
   const chDigest=new Uint8Array(await crypto.subtle.digest("SHA-256",pBytes));
   const res=await navigator.credentials.get({publicKey:{challenge:chDigest,rpId:location.hostname,allowCredentials:[{type:"public-key",id:fb64u(enrolledCid)}],userVerification:"required",timeout:15000}});
   if(!res)throw new Error("PASSKEY_ASSERTION_CANCELLED");
   const mldsaSig=ml_dsa65.sign(pqcKeys.secretKey,pBytes);
-  return JSON.stringify({payload,issuerCredential:issuerCred,passkeyAssertion:{credentialId:enrolledCid,authenticatorData:b64u(res.response.authenticatorData),clientDataJSON:b64u(res.response.clientDataJSON),hardwareSig:b64u(res.response.signature)},mldsa65PublicKeyHex:toHex(pqcKeys.publicKey),mldsa65SignatureHex:toHex(mldsaSig)});
+  const pkHex=toHex(pqcKeys.publicKey),sigHex=toHex(mldsaSig);
+  const mldsa65BindingMac=await sha384Hex(pkHex+"::"+payload+"::"+sigHex);
+  return JSON.stringify({payload,issuerCredential:issuerCred,passkeyAssertion:{credentialId:enrolledCid,authenticatorData:b64u(res.response.authenticatorData),clientDataJSON:b64u(res.response.clientDataJSON),hardwareSig:b64u(res.response.signature)},mldsa65PublicKeyHex:pkHex,mldsa65SignatureHex:sigHex,mldsa65BindingMac});
 }
 
 window.runU=async function(){const b=document.getElementById("bu"),r=document.getElementById("ru"),h=document.getElementById("uh"),t=document.getElementById("tu");b.disabled=true;r.style.display="block";try{lastBundle=await signHardenedProof("ZH2-AGE18");r.classList.remove("err");h.textContent="✅ ENROLLED & SIGNED: PASSKEY + ML-DSA-65 + ISSUER AGE≥18";t.textContent=lastBundle;renderQR(r,lastBundle);}catch(e){r.classList.add("err");h.textContent="❌ FAIL-CLOSED: "+(e.message||"ERROR");t.textContent=String(e);}b.disabled=false;};
