@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ZeroHuman B2B Developer Portal & Self-Serve API Keys | v16.0</title>
+<title>ZeroHuman B2B Developer Portal & Self-Serve API Keys | v16.1</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:#020617;color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding:20px 16px 48px}
@@ -30,11 +30,11 @@
 <div class="wrap">
   <div class="top">
     <a class="back" href="index.html">← Back to Command Center</a>
-    <span class="badge">B2B DEVELOPER PORTAL • v16.0</span>
+    <span class="badge">B2B DEVELOPER PORTAL • v16.1</span>
   </div>
   <div class="card">
     <h1>🔑 Self-Serve Enterprise API Key</h1>
-    <div class="sub">Provision an instant, Cloudflare KV-backed <b>X-ZeroHuman-Key</b> for your fintech, bank, or AI agent platform. Enables server-side <b>FIDO2 Passkey + NIST ML-DSA-65 + Zero-PII</b> verification.</div>
+    <div class="sub">Provision an instant, Cloudflare KV-backed <b>X-API-Key</b> (100 free calls for corporate emails) for your fintech, bank, or AI agent platform. Enables server-side <b>FIDO2 Passkey + NIST ML-DSA-65 + Zero-PII</b> verification.</div>
     <label>Organization / Fintech / Bank Name</label>
     <input class="inp" id="orgIn" placeholder="e.g. Cashfree Payments / Wells Fargo / Acme AI" />
     <label>Engineering / CISO Work Email</label>
@@ -48,7 +48,7 @@
   </div>
   <div class="card">
     <div class="res-hd">SERVER-SIDE VERIFICATION ENDPOINT (CURL / NODE.JS)</div>
-    <div class="code" id="curlSnippet">curl -X POST https://workers.dev \<br>  -H "Content-Type: application/json" \<br>  -H "X-ZeroHuman-Key: zh_live_YOUR_KEY" \<br>  -d '{"bundle": "..."}'</div>
+    <div class="code" id="curlSnippet">curl -X POST https://workers.dev \<br>  -H "Content-Type: application/json" \<br>  -H "X-API-Key: zh_live_YOUR_KEY" \<br>  -d '{"token": "ZH2-AGE18|Enterprise|..."}'</div>
   </div>
 </div>
 <script>
@@ -59,19 +59,19 @@ async function provisionKey() {
   const btn = document.getElementById("genBtn"), box = document.getElementById("outBox"), hd = document.getElementById("outHd"), pre = document.getElementById("outPre");
   btn.disabled = true; box.style.display = "block";
   try {
-    const orgName = document.getElementById("orgIn").value.trim();
-    const workEmail = document.getElementById("emailIn").value.trim();
+    const organization = document.getElementById("orgIn").value.trim();
+    const email = document.getElementById("emailIn").value.trim();
     const res = await fetch(EDGE + "/create-api-key", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ orgName, workEmail })
+      body: JSON.stringify({ organization, email })
     }).then(r => r.json());
-    if (!res.created) throw new Error(res.error || "PROVISIONING_FAILED");
+    if (!res.apiKey) throw new Error(res.message || res.error || "PROVISIONING_FAILED");
     latestApiKey = res.apiKey;
     box.classList.remove("err");
     hd.textContent = "✅ LIVE API KEY PROVISIONED & STORED IN CLOUDFLARE KV";
     pre.textContent = JSON.stringify(res, null, 2);
-    document.getElementById("curlSnippet").innerHTML = 'curl -X POST https://workers.dev \\<br>  -H "Content-Type: application/json" \\<br>  -H "X-ZeroHuman-Key: ' + latestApiKey + '" \\<br>  -d \'{"bundle": "..."}\'';
+    document.getElementById("curlSnippet").innerHTML = 'curl -X POST https://workers.dev \\<br>  -H "Content-Type: application/json" \\<br>  -H "X-API-Key: ' + latestApiKey + '" \\<br>  -d \'{"token": "ZH2-AGE18|Enterprise|..."}\'';
   } catch (e) {
     box.classList.add("err");
     hd.textContent = "❌ ERROR: " + (e.message || "FAILED");
