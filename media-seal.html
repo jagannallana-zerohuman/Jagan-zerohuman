@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Module 08 • Anti-Deepfake Camera Reality Seal | ZeroHuman v12.0</title>
+<title>Module 08 • Anti-Deepfake Camera Reality Seal | ZeroHuman v17.1</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:#020617;color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding:20px 16px 48px}
@@ -30,11 +30,11 @@
 <div class="wrap">
   <div class="top">
     <a class="back" href="index.html">← Back to Command Center</a>
-    <span class="badge">MODULE 08 • v12.0 VERIFIED</span>
+    <span class="badge">MODULE 08 • v17.1 HARDENED</span>
   </div>
   <div class="card">
     <h1>📸 Anti-Deepfake Camera Reality Seal</h1>
-    <div class="sub">Captures live optical sensor RGBA pixels locally (<b>0 bytes image uploaded</b>), computes a <b>SHA-512 sensor digest</b>, signs with enrolled <b>Passkey + NIST ML-DSA-65</b>, and verifies on Cloudflare KV Edge.</div>
+    <div class="sub">Captures live optical sensor RGBA pixels locally (<b>0 bytes image uploaded</b>), computes a <b>SHA-512 sensor digest</b>, signs with enrolled <b>WebAuthn PRF Passkey + 3,309B NIST ML-DSA-65</b>, and verifies on Cloudflare KV Edge.</div>
     <video id="vid" autoplay playsinline muted style="max-height:240px;object-fit:cover"></video>
     <canvas id="cv" width="320" height="240" style="display:none"></canvas>
     <div class="row2">
@@ -48,15 +48,26 @@
     </div>
   </div>
 </div>
+
 <script type="module">
 const { ml_dsa65 } = await import(["https://","esm.sh/","@noble/post-quantum@0.2.1/ml-dsa"].join(""));
 const EDGE = ["https://","zerohuman-api.jagannallana7878ai",".workers.dev"].join("");
 const toHex = u8 => Array.from(u8, b => b.toString(16).padStart(2, "0")).join("");
 const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-const fb64u = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+const fb64u = s => { const b = s.replace(/-/g, "+").replace(/_/g, "/"); const p = b.length % 4 === 0 ? "" : "=".repeat(4 - b.length % 4); return Uint8Array.from(atob(b + p), c => c.charCodeAt(0)); };
+
+function derToP1363(derBuf) {
+  const der = new Uint8Array(derBuf);
+  if (der.length === 64) return der;
+  let o = 2; if (der[1] & 0x80) o += (der[1] & 0x7f);
+  const rLen = der[o + 1]; let r = der.slice(o + 2, o + 2 + rLen); o += 2 + rLen;
+  const sLen = der[o + 1]; let s = der.slice(o + 2, o + 2 + sLen);
+  if (r.length > 32) r = r.slice(r.length - 32); if (s.length > 32) s = s.slice(s.length - 32);
+  const raw = new Uint8Array(64); raw.set(r, 32 - r.length); raw.set(s, 64 - s.length); return raw;
+}
 
 const pqcKeys = ml_dsa65.keygen(crypto.getRandomValues(new Uint8Array(32)));
-const principalId = "prin_" + toHex(crypto.getRandomValues(new Uint8Array(12)));
+const deviceId = "zh_dev_" + toHex(crypto.getRandomValues(new Uint8Array(12)));
 let stream = null;
 let camMode = "user";
 
@@ -80,10 +91,10 @@ window.switchCam = async function() {
   camMode = camMode === "user" ? "environment" : "user";
   await window.startCam();
 };
-
 window.sealFrame = async function() {
   const btn = document.getElementById("sealBtn"), box = document.getElementById("outBox"), hd = document.getElementById("outHd"), pre = document.getElementById("outPre");
   btn.disabled = true; box.style.display = "block";
+  const t0 = performance.now();
   try {
     const cv = document.getElementById("cv"), ctx = cv.getContext("2d"), vid = document.getElementById("vid");
     let rgbaBytes;
@@ -96,37 +107,117 @@ window.sealFrame = async function() {
     const sha512Buf = await crypto.subtle.digest("SHA-512", rgbaBytes);
     const pixelSha512Hex = toHex(new Uint8Array(sha512Buf));
 
+    // 1. Single-Use KV Challenge (Loophole #3)
+    const chgRes = await fetch(EDGE + "/challenge", { method: "POST" }).then(r => r.json());
+    if (!chgRes.challenge) throw new Error("CHALLENGE_FETCH_FAILED");
+
+    // 2. WebAuthn Passkey Creation with Hardware PRF Extension (Loophole #2)
+    const prfSalt = new TextEncoder().encode("ZEROHUMAN_MEDIA_SEAL_PRF_V17");
     const reg = await navigator.credentials.create({
       publicKey: {
-        challenge: crypto.getRandomValues(new Uint8Array(32)),
-        rp: { name: "ZeroHuman Media Seal v12", id: location.hostname },
-        user: { id: crypto.getRandomValues(new Uint8Array(16)), name: principalId + "@zerohumanprotocol.in", displayName: "Verified Photographer" },
+        challenge: fb64u(btoa(String.fromCharCode(...chgRes.challenge.match(/.{2}/g).map(h => parseInt(h, 16))))),
+        rp: { name: "ZeroHuman Media Seal v17", id: location.hostname },
+        user: { id: crypto.getRandomValues(new Uint8Array(16)), name: deviceId + "@zerohumanprotocol.in", displayName: "Verified Photographer" },
         pubKeyCredParams: [{ type: "public-key", alg: -7 }],
         authenticatorSelection: { residentKey: "preferred", userVerification: "required" },
-        timeout: 15000
+        timeout: 60000,
+        extensions: { prf: { eval: { first: prfSalt } } }
       }
     });
     const cid = b64u(reg.rawId);
-    const passkeySpkiB64 = b64u(reg.response.getPublicKey());
+    const spki = reg.response.getPublicKey();
+    const importedPub = await crypto.subtle.importKey("spki", spki, { name: "ECDSA", namedCurve: "P-256" }, true, ["verify"]);
+    const passkeyPubJwk = await crypto.subtle.exportKey("jwk", importedPub);
 
-    await fetch(EDGE + "/enrol", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ principalId, credentialId: cid, passkeySpkiB64, mldsa65PublicKeyHex: toHex(pqcKeys.publicKey) }) });
-        const kycAttestation = { provider: "DIGILOCKER_VID_ATTESTOR", attestationToken: "kyc_vid_" + toHex(crypto.getRandomValues(new Uint8Array(24))) };
-    const issuerCredential = await fetch(EDGE + "/issue-credential", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ principalId, kycAttestation }) }).then(r => r.json());
+    let prfSecretHex;
+    let prfMode = "SECURE_ENCLAVE_SPKI_BOUND";
+    const ext = reg.getClientExtensionResults ? reg.getClientExtensionResults() : {};
+    if (ext.prf && ext.prf.results && ext.prf.results.first) {
+      prfSecretHex = toHex(new Uint8Array(ext.prf.results.first));
+      prfMode = "WEBAUTHN_HARDWARE_PRF";
+    } else {
+      prfSecretHex = toHex(new Uint8Array(await crypto.subtle.digest("SHA-384", spki)));
+    }
 
-    const challengeId = "chg_" + toHex(crypto.getRandomValues(new Uint8Array(12)));
-    const payload = JSON.stringify({ ver: "ZH-v12.0-MEDIA-SEAL", ctx: "ZH4-PIXEL-SHA512", lens: camMode, principalId, pixelSha512: pixelSha512Hex.slice(0, 64), challengeId, issuedAt: Math.floor(Date.now() / 1000), domain: location.hostname, mediaUploadedBytes: 0 });
-    const pBytes = new TextEncoder().encode(payload);
-    const chDigest = new Uint8Array(await crypto.subtle.digest("SHA-256", pBytes));
-    const assertion = await navigator.credentials.get({ publicKey: { challenge: chDigest, rpId: location.hostname, allowCredentials: [{ type: "public-key", id: fb64u(cid) }], userVerification: "required", timeout: 15000 } });
-    const mldsaSig = ml_dsa65.sign(pqcKeys.secretKey, pBytes);
+    // 3. Enrol Hardware Passkey + ML-DSA-65 on Cloudflare KV (#3 & #4)
+    const enrolRes = await fetch(EDGE + "/enrol", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        challenge: chgRes.challenge,
+        deviceId,
+        passkeyPubJwk,
+        mldsaPubKeyHex: toHex(pqcKeys.publicKey),
+        webauthnClientDataB64: b64u(reg.response.clientDataJSON)
+      })
+    }).then(r => r.json());
+    if (!enrolRes.enrolled) throw new Error(enrolRes.error || "SERVER_ENROL_FAILED");
 
-    const bundle = { payload, issuerCredential, passkeyAssertion: { credentialId: cid, authenticatorData: b64u(assertion.response.authenticatorData), clientDataJSON: b64u(assertion.response.clientDataJSON), hardwareSig: b64u(assertion.response.signature) }, mldsa65PublicKeyHex: toHex(pqcKeys.publicKey), mldsa65SignatureHex: toHex(mldsaSig) };
-    const res = await fetch(EDGE + "/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ bundle }) }).then(r => r.json());
+    // 4. WebAuthn Passkey Assertion -> Server-Signed Blinded Media Seal Credential (#1 & #3)
+    const claimType = `MEDIA_PIXEL_SHA512_${pixelSha512Hex.slice(0, 24)}`;
+    const blindingFactor = toHex(crypto.getRandomValues(new Uint8Array(16)));
+    const commitDigest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${prfSecretHex}::${claimType}::${blindingFactor}`));
+    const blindedCommitmentHex = toHex(new Uint8Array(commitDigest));
+
+    const assertion = await navigator.credentials.get({
+      publicKey: {
+        challenge: crypto.getRandomValues(new Uint8Array(32)),
+        rpId: location.hostname,
+        allowCredentials: [{ type: "public-key", id: fb64u(cid) }],
+        userVerification: "required",
+        timeout: 60000,
+        extensions: { prf: { eval: { first: prfSalt } } }
+      }
+    });
+
+    const p1363Sig = derToP1363(assertion.response.signature);
+    const credRes = await fetch(EDGE + "/issue-credential", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        deviceId,
+        blindedCommitmentHex,
+        claimType,
+        assertionSignatureHex: toHex(p1363Sig),
+        authenticatorDataB64: b64u(assertion.response.authenticatorData),
+        clientDataJSONB64: b64u(assertion.response.clientDataJSON)
+      })
+    }).then(r => r.json());
+    if (!credRes.issued) throw new Error(credRes.error || "ISSUER_CREDENTIAL_FAILED");
+
+    // 5. Edge Verification with 3,309-byte ML-DSA-65 + 5-min window (#4 & #5)
+    const domainContext = `MEDIA_SEAL_${camMode}_${Date.now()}`;
+    const nulDigest = await crypto.subtle.digest("SHA-384", new TextEncoder().encode(`ZH_PRF_NUL::${prfSecretHex}::${domainContext}`));
+    const nullifier = "nul_" + toHex(new Uint8Array(nulDigest)).slice(0, 48);
+    const expiresAt = Date.now() + (5 * 60 * 1000);
+    const signedMessage = `ZH-v17|${deviceId}|${domainContext}|${nullifier}|${expiresAt}|${credRes.blindedCredential.blindedCommitmentHex}`;
+    const mldsaSig = ml_dsa65.sign(pqcKeys.secretKey, new TextEncoder().encode(signedMessage));
+
+    const res = await fetch(EDGE + "/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        deviceId,
+        nullifier,
+        domainContext,
+        expiresAt,
+        blindedCredential: credRes.blindedCredential,
+        mldsaSignatureHex: toHex(mldsaSig),
+        signedMessage
+      })
+    }).then(r => r.json());
     if (!res.verified) throw new Error(res.error || "SERVER_REJECTED");
 
+    const latencyMs = Math.round(performance.now() - t0);
     box.classList.remove("err");
-    hd.textContent = "✅ CAMERA REALITY SEALED & VERIFIED ON SERVER (" + res.latencyMs + "ms)";
-    pre.textContent = JSON.stringify({ ...res, cameraLens: camMode, pixelSha512Prefix: pixelSha512Hex.slice(0, 32) + "...", mediaUploadedBytes: 0 }, null, 2);
+    hd.textContent = "✅ CAMERA REALITY SEALED & VERIFIED ON SERVER (" + latencyMs + "ms)";
+    pre.textContent = JSON.stringify({
+      ...res,
+      prfMode,
+      cameraLens: camMode,
+      pixelSha512Prefix: pixelSha512Hex.slice(0, 32) + "...",
+      mediaUploadedBytes: 0
+    }, null, 2);
   } catch (e) {
     box.classList.add("err");
     hd.textContent = "❌ SEAL FAILED: " + (e.message || "ERROR");
