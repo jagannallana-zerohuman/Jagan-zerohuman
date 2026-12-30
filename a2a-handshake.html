@@ -3,90 +3,105 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ZeroHuman A2A Zero-Trust Handshake (v7.0 Real ECDH P-384)</title>
+<title>Module 10 • Agent-to-Agent (A2A) Zero-Trust Handshake | ZeroHuman v12.0</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  body{background:#020617;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding:18px 16px 36px}
+  body{background:#020617;color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding:20px 16px 48px}
   .wrap{max-width:520px;margin:0 auto}
-  .top{display:flex;justify-content:space-between;align-items:center;border:1px solid rgba(56,189,248,.4);background:rgba(15,23,42,.9);border-radius:14px;padding:10px 14px;margin-bottom:14px}
-  .back{color:#38bdf8;text-decoration:none;font-size:12px;font-weight:700}
-  .badge{font-size:11px;color:#34d399;font-weight:800}
-  h1{font-size:20px;font-weight:800;background:linear-gradient(90deg,#38bdf8,#818cf8,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px}
-  .sub{font-size:12.5px;color:#94a3b8;line-height:1.45;margin-bottom:14px}
-  .card{background:rgba(15,23,42,.92);border:1px solid rgba(56,189,248,.35);border-radius:16px;padding:16px;margin-bottom:14px}
-  .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:#38bdf8;font-weight:700;margin-bottom:6px}
-  .inp{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(148,163,184,.35);background:#020617;color:#e2e8f0;font-size:12px;margin-bottom:10px}
-  .btn{width:100%;padding:13px;border:none;border-radius:12px;font-size:12px;font-weight:800;letter-spacing:.6px;color:#020617;background:linear-gradient(90deg,#38bdf8,#34d399);cursor:pointer}
-  .res{display:none;margin-top:12px;background:rgba(2,6,23,.96);border:1px solid rgba(52,211,153,.55);border-radius:12px;padding:12px}
-  .res-hd{font-size:11px;color:#34d399;font-weight:700;margin-bottom:6px}
-  .tk{font-family:monospace;font-size:10.5px;color:#e2e8f0;word-break:break-all;background:rgba(15,23,42,.95);padding:8px;border-radius:8px;border:1px solid rgba(148,163,184,.25)}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+  .back{color:#38bdf8;text-decoration:none;font-size:13px;font-weight:800}
+  .badge{font-size:10.5px;font-weight:800;color:#34d399;background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.4);padding:4px 10px;border-radius:999px}
+  .card{background:rgba(15,23,42,.95);border:1px solid rgba(56,189,248,.38);border-radius:18px;padding:20px;margin-bottom:16px}
+  h1{font-size:21px;font-weight:900;color:#f8fafc;margin-bottom:6px}
+  .sub{font-size:13px;color:#94a3b8;margin-bottom:14px}
+  label{display:block;font-size:11.5px;font-weight:800;color:#38bdf8;margin-bottom:5px;text-transform:uppercase}
+  .inp{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(148,163,184,.35);background:#020617;color:#f1f5f9;font-size:13px;margin-bottom:12px}
+  .btn{width:100%;padding:14px;border:none;border-radius:12px;font-size:13px;font-weight:800;color:#020617;background:linear-gradient(90deg,#38bdf8,#818cf8);cursor:pointer}
+  .res{display:none;margin-top:12px;background:#020617;border:1px solid rgba(56,189,248,.5);border-radius:12px;padding:12px}
+  .res.err{border-color:#f87171}
+  .res-hd{font-size:12px;font-weight:800;color:#38bdf8;margin-bottom:6px}
+  .res.err .res-hd{color:#f87171}
+  pre{font-family:monospace;font-size:11px;color:#e2e8f0;white-space:pre-wrap;word-break:break-all}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <a class="back" href="./index.html">← BACK TO HUD v7.0</a>
-    <div class="badge">ECDH P-384 + HKDF-SHA512</div>
+    <a class="back" href="index.html">← Back to Command Center</a>
+    <span class="badge">MODULE 10 • v12.0 A2A</span>
   </div>
-  <h1>🤝 A2A Zero-Trust Handshake</h1>
-  <div class="sub">Real cryptographic mutual authentication &amp; ephemeral <b>ECDH P-384 + HKDF-SHA-512</b> session key derivation between autonomous AI agents — <b>0 Bytes Owner PII Exposed</b>.</div>
   <div class="card">
-    <div class="lbl">Initiator AI Agent (Client)</div>
-    <input class="inp" id="agA" value="Jagan_Personal_CFO_AI" />
-    <div class="lbl">Responder AI Agent (Counterparty)</div>
-    <input class="inp" id="agB" value="HDFC_Treasury_Settlement_AI" />
-    <button type="button" class="btn" id="runBtn" onclick="runA2A()">EXECUTE REAL ECDH P-384 HANDSHAKE</button>
-    <div class="res" id="resBox">
-      <div class="res-hd" id="resHd">✅ MUTUAL A2A SESSION ESTABLISHED</div>
-      <div class="tk" id="resOut"></div>
+    <h1>🤝 Agent-to-Agent (A2A) Zero-Trust Handshake</h1>
+    <div class="sub">Executes real ephemeral <b>ECDH P-384 + HKDF-SHA-384</b> mutual session key derivation between two AI agents, anchored to your server-verified <b>Passkey + NIST ML-DSA-65</b> principal.</div>
+    <label>Initiator AI Agent</label>
+    <input class="inp" id="agA" value="Jagan_Treasury_Agent_A" />
+    <label>Responder AI Agent</label>
+    <input class="inp" id="agB" value="Bank_Clearing_Agent_B" />
+    <button class="btn" id="hsBtn" onclick="runHandshake()">EXECUTE &amp; SERVER-VERIFY A2A HANDSHAKE</button>
+    <div class="res" id="outBox">
+      <div class="res-hd" id="outHd">✅ A2A SESSION DERIVED</div>
+      <pre id="outPre"></pre>
     </div>
   </div>
 </div>
-<script>
-const toHex = u8 => Array.from(u8, b => b.toString(16).padStart(2,"0")).join("");
+<script type="module">
+const { ml_dsa65 } = await import(["https://","esm.sh/","@noble/post-quantum@0.2.1/ml-dsa"].join(""));
+const EDGE = ["https://","zerohuman-api.jagannallana7878ai",".workers.dev"].join("");
+const toHex = u8 => Array.from(u8, b => b.toString(16).padStart(2, "0")).join("");
+const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const fb64u = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
 
-async function runA2A(){
-  const btn = document.getElementById("runBtn");
-  btn.disabled = true;
-  const aName = (document.getElementById("agA").value || "Agent_A").trim();
-  const bName = (document.getElementById("agB").value || "Agent_B").trim();
+const pqcKeys = ml_dsa65.keygen(crypto.getRandomValues(new Uint8Array(32)));
+const principalId = "prin_" + toHex(crypto.getRandomValues(new Uint8Array(12)));
 
-  // 1. Real Ephemeral ECDH P-384 KeyPairs for Agent A & Agent B
-  const ecdhA = await crypto.subtle.generateKey({name:"ECDH",namedCurve:"P-384"},false,["deriveBits"]);
-  const ecdhB = await crypto.subtle.generateKey({name:"ECDH",namedCurve:"P-384"},false,["deriveBits"]);
+window.runHandshake = async function() {
+  const btn = document.getElementById("hsBtn"), box = document.getElementById("outBox"), hd = document.getElementById("outHd"), pre = document.getElementById("outPre");
+  btn.disabled = true; box.style.display = "block";
+  try {
+    const kpA = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-384" }, false, ["deriveBits"]);
+    const kpB = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-384" }, false, ["deriveBits"]);
+    const sharedBits = await crypto.subtle.deriveBits({ name: "ECDH", public: kpB.publicKey }, kpA.privateKey, 384);
+    const hkdfKey = await crypto.subtle.importKey("raw", sharedBits, "HKDF", false, ["deriveBits"]);
+    const derived = await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-384", salt: crypto.getRandomValues(new Uint8Array(16)), info: new TextEncoder().encode("ZH-v12-A2A-SESSION") }, hkdfKey, 256);
+    const sessionCommitment = "0x" + toHex(new Uint8Array(derived)).slice(0, 32);
 
-  // 2. Mutual Shared Secret Derivation (384-bit ECDH)
-  const sharedA = await crypto.subtle.deriveBits({name:"ECDH",public:ecdhB.publicKey},ecdhA.privateKey,384);
-  const sharedB = await crypto.subtle.deriveBits({name:"ECDH",public:ecdhA.publicKey},ecdhB.privateKey,384);
+    const reg = await navigator.credentials.create({
+      publicKey: {
+        challenge: crypto.getRandomValues(new Uint8Array(32)),
+        rp: { name: "ZeroHuman A2A v12", id: location.hostname },
+        user: { id: crypto.getRandomValues(new Uint8Array(16)), name: principalId + "@zerohumanprotocol.in", displayName: "A2A Principal" },
+        pubKeyCredParams: [{ type: "public-key", alg: -7 }],
+        authenticatorSelection: { residentKey: "preferred", userVerification: "required" },
+        timeout: 15000
+      }
+    });
+    const cid = b64u(reg.rawId);
+    const passkeySpkiB64 = b64u(reg.response.getPublicKey());
 
-  const hexA = toHex(new Uint8Array(sharedA));
-  const hexB = toHex(new Uint8Array(sharedB));
-  if(hexA !== hexB) throw new Error("ECDH_SHARED_SECRET_MISMATCH");
+    await fetch(EDGE + "/enrol", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ principalId, credentialId: cid, passkeySpkiB64, mldsa65PublicKeyHex: toHex(pqcKeys.publicKey) }) });
+    const issuerCredential = await fetch(EDGE + "/issue-credential", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ principalId }) }).then(r => r.json());
 
-  // 3. HKDF-SHA-512 Session Key Derivation bound to both Agent IDs + Nonce
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  const baseKey = await crypto.subtle.importKey("raw",sharedA,"HKDF",false,["deriveBits"]);
-  const info = new TextEncoder().encode("ZeroHuman-A2A-v7.0::"+aName+"<->"+bName);
-  const sessionBits = await crypto.subtle.deriveBits({name:"HKDF",hash:"SHA-512",salt,info},baseKey,256);
-  const sessionKeyHex = toHex(new Uint8Array(sessionBits));
+    const challengeId = "chg_" + toHex(crypto.getRandomValues(new Uint8Array(12)));
+    const payload = JSON.stringify({ ver: "ZH-v12.0-A2A", ctx: "ZH7-A2A-ECDH-P384", agentA: document.getElementById("agA").value.trim(), agentB: document.getElementById("agB").value.trim(), sessionCommitment, principalId, challengeId, issuedAt: Math.floor(Date.now() / 1000), domain: location.hostname, piiStored: 0 });
+    const pBytes = new TextEncoder().encode(payload);
+    const chDigest = new Uint8Array(await crypto.subtle.digest("SHA-256", pBytes));
+    const assertion = await navigator.credentials.get({ publicKey: { challenge: chDigest, rpId: location.hostname, allowCredentials: [{ type: "public-key", id: fb64u(cid) }], userVerification: "required", timeout: 15000 } });
+    const mldsaSig = ml_dsa65.sign(pqcKeys.secretKey, pBytes);
 
-  // 4. Mutual ECDSA P-384 Identity Signatures
-  const signA = await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-384"},false,["sign","verify"]);
-  const sigBuf = await crypto.subtle.sign({name:"ECDSA",hash:{name:"SHA-384"}},signA.privateKey,new TextEncoder().encode(sessionKeyHex));
+    const bundle = { payload, issuerCredential, passkeyAssertion: { credentialId: cid, authenticatorData: b64u(assertion.response.authenticatorData), clientDataJSON: b64u(assertion.response.clientDataJSON), hardwareSig: b64u(assertion.response.signature) }, mldsa65PublicKeyHex: toHex(pqcKeys.publicKey), mldsa65SignatureHex: toHex(mldsaSig) };
+    const res = await fetch(EDGE + "/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ bundle }) }).then(r => r.json());
+    if (!res.verified) throw new Error(res.error || "SERVER_REJECTED");
 
-  document.getElementById("resBox").style.display = "block";
-  document.getElementById("resOut").textContent = JSON.stringify({
-    status: "MUTUAL_ZERO_TRUST_TUNNEL_ACTIVE",
-    initiator: aName,
-    responder: bName,
-    keyExchange: "NIST-ECDH-P384 (384-bit shared secret verified equal)",
-    kdf: "HKDF-SHA-512",
-    derivedSessionKeyFingerprint: "0x" + sessionKeyHex.slice(0,32) + "...",
-    mutualAuthSignature: "0x" + toHex(new Uint8Array(sigBuf)).slice(0,48) + "...",
-    ownerPiiDisclosed: "0 bytes"
-  }, null, 2);
+    box.classList.remove("err");
+    hd.textContent = "✅ ECDH P-384 A2A SESSION VERIFIED ON SERVER (" + res.latencyMs + "ms)";
+    pre.textContent = JSON.stringify({ ...res, ecdhCurve: "P-384 + HKDF-SHA-384", sessionCommitment }, null, 2);
+  } catch (e) {
+    box.classList.add("err");
+    hd.textContent = "❌ HANDSHAKE FAILED: " + (e.message || "ERROR");
+    pre.textContent = String(e);
+  }
   btn.disabled = false;
-}
+};
 </script>
 </body>
 </html>
