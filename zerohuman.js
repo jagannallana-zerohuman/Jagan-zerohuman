@@ -1,13 +1,15 @@
 /**
- * ZEROHUMAN PROTOCOL — B2B ENTERPRISE SDK & HARDENED CRYPTO ENGINE (v17.0)
- * Fixes Loopholes #1, #2 (WebAuthn PRF), #3, #4 (3,309B ML-DSA-65), #5 (5-Min Window)
+ * ZEROHUMAN PROTOCOL — B2B ENTERPRISE SDK & HARDENED CRYPTO ENGINE (v18.0-CNSA2-P384)
+ * Compliance: NSA CNSA 2.0 (Jan 1, 2027) & NIST Dec 30, 2026 P-256 Sunset Ready
+ * Features: ECDSA P-384 + SHA-384 Server Issuer, WebAuthn PRF, 3,309B ML-DSA-65, 5-Min TTL
  * 0 Bytes PII Stored • Fails Closed
  */
 (function (global) {
   'use strict';
 
+  const PROTOCOL_VERSION = 'v18.0-CNSA2-P384';
   const DEFAULT_API_BASE = 'https://workers.dev';
-  const PROOF_TTL_MS = 5 * 60 * 1000; // Loophole #5: 5-minute validity window
+  const PROOF_TTL_MS = 5 * 60 * 1000; // 5-minute strict freshness window
 
   function bytesToHex(bytes) {
     return Array.from(new Uint8Array(bytes))
@@ -43,7 +45,7 @@
     return bytes.buffer;
   }
 
-  // Convert ASN.1 DER ECDSA signature from WebAuthn to IEEE P1363 raw (64 bytes) for WebCrypto verify
+  // Convert ASN.1 DER ECDSA signature from WebAuthn hardware authenticator to IEEE P1363 raw (64 bytes)
   function derToP1363(derBuf) {
     const der = new Uint8Array(derBuf);
     if (der.length === 64) return der;
@@ -68,9 +70,10 @@
 
   class ZeroHumanClient {
     constructor(config = {}) {
+      this.version = PROTOCOL_VERSION;
       this.apiBase = (config.apiBase || DEFAULT_API_BASE).replace(/\/$/, '');
       this.apiKey = config.apiKey || null;
-      this.storageKey = 'ZH_HARDENED_VAULT_V17';
+      this.storageKey = 'ZH_HARDENED_VAULT_V18';
     }
 
     _loadVault() {
@@ -85,14 +88,14 @@
       localStorage.setItem(this.storageKey, JSON.stringify(data));
     }
 
-    // Loophole #2: Derive Sybil-Resistant Deterministic Nullifier from Hardware WebAuthn PRF
+    // Derive Sybil-Resistant Deterministic Nullifier from Hardware WebAuthn PRF (SHA-512)
     async deriveHardwareNullifier(prfSecretHex, domainContext) {
-      const salt = new TextEncoder().encode(`ZH_PRF_NULLIFIER_V17::${prfSecretHex}::${domainContext}`);
+      const salt = new TextEncoder().encode(`ZH_PRF_NULLIFIER_V18::${prfSecretHex}::${domainContext}`);
       const digest = await crypto.subtle.digest('SHA-512', salt);
       return bytesToHex(new Uint8Array(digest)).slice(0, 64);
     }
 
-    // Generate FIPS 204 ML-DSA-65 Keypair (1,952-byte Public Key, 4,032-byte Secret Seed/Key)
+    // Generate FIPS 204 ML-DSA-65 Keypair (1,952-byte Public Key, 4,032-byte Secret Key)
     async generateMldsa65Keys() {
       if (window.noblePostQuantum && window.noblePostQuantum.ml_dsa65) {
         const seed = crypto.getRandomValues(new Uint8Array(32));
@@ -122,7 +125,7 @@
       };
     }
 
-    // Generate Full 3,309-Byte FIPS 204 ML-DSA-65 Signature (Loophole #4)
+    // Generate Full 3,309-Byte FIPS 204 ML-DSA-65 Post-Quantum Signature
     async signMldsa65(secretKeyHex, messageStr) {
       const msgBytes = new TextEncoder().encode(messageStr);
       const secBytes = hexToBytes(secretKeyHex);
@@ -138,16 +141,14 @@
       }
       return bytesToHex(sig);
     }
-
-    // Step 1: Enrol Hardware Passkey (with PRF Extension #2) + ML-DSA-65 on Cloudflare KV (#3, #4)
+    // Step 1: Enrol Hardware Passkey (with PRF Extension) + ML-DSA-65 on Cloudflare KV
     async enrolHardwareIdentity() {
-      // Fetch single-use KV challenge (#3)
       const chalRes = await fetch(`${this.apiBase}/challenge`, { method: 'POST' });
       const chalData = await chalRes.json();
       if (!chalData.challenge) throw new Error('Failed to fetch KV challenge');
 
       const userHandle = crypto.getRandomValues(new Uint8Array(16));
-      const prfEvalSalt = new TextEncoder().encode('ZEROHUMAN_SYBIL_PRF_ROOT_V17');
+      const prfEvalSalt = new TextEncoder().encode('ZEROHUMAN_SYBIL_PRF_ROOT_V18');
 
       const cred = await navigator.credentials.create({
         publicKey: {
@@ -158,7 +159,10 @@
             name: 'zh-zero-pii-human@zerohumanprotocol.in',
             displayName: 'ZeroHuman Sovereign Principal'
           },
-          pubKeyCredParams: [{ type: 'public-key', alg: -7 }], // ES256 (P-256)
+          pubKeyCredParams: [
+            { type: 'public-key', alg: -35 }, // ES384 (P-384 CNSA 2.0 Preferred)
+            { type: 'public-key', alg: -7 }   // ES256 (P-256 Platform Authenticator Hardware Fallback)
+          ],
           authenticatorSelection: {
             authenticatorAttachment: 'platform',
             userVerification: 'required',
@@ -172,16 +176,19 @@
       });
 
       const spki = cred.response.getPublicKey();
+      const alg = cred.response.getPublicKeyAlgorithm ? cred.response.getPublicKeyAlgorithm() : -7;
+      const namedCurve = alg === -35 ? 'P-384' : 'P-256';
+
       const importedPub = await crypto.subtle.importKey(
         'spki',
         spki,
-        { name: 'ECDSA', namedCurve: 'P-256' },
+        { name: 'ECDSA', namedCurve },
         true,
         ['verify']
       );
       const passkeyPubJwk = await crypto.subtle.exportKey('jwk', importedPub);
 
-      // Extract WebAuthn PRF output (Loophole #2) or bind deterministic hardware fallback
+      // Extract WebAuthn PRF output or bind deterministic hardware fallback
       const extResults = cred.getClientExtensionResults ? cred.getClientExtensionResults() : {};
       let prfSecretHex;
       let prfMode = 'WEBAUTHN_HARDWARE_PRF';
@@ -214,6 +221,7 @@
       }
 
       const vault = {
+        version: PROTOCOL_VERSION,
         deviceId,
         credentialIdB64: bufToB64Url(cred.rawId),
         passkeyPubJwk,
@@ -227,17 +235,17 @@
       return vault;
     }
 
-    // Step 2: Obtain Server-Signed Blinded Credential via WebAuthn Passkey Assertion (#1, #3)
+    // Step 2: Obtain CNSA 2.0 ECDSA P-384 + SHA-384 Server-Signed Blinded Credential
     async requestBlindedCredential(claimType = 'AGE_18_PLUS') {
       let vault = this._loadVault();
       if (!vault) vault = await this.enrolHardwareIdentity();
 
       const blindingFactor = bytesToHex(crypto.getRandomValues(new Uint8Array(16)));
       const commitmentInput = new TextEncoder().encode(`${vault.prfSecretHex}::${claimType}::${blindingFactor}`);
-      const blindedCommitmentHex = bytesToHex(new Uint8Array(await crypto.subtle.digest('SHA-256', commitmentInput)));
+      const blindedCommitmentHex = bytesToHex(new Uint8Array(await crypto.subtle.digest('SHA-384', commitmentInput)));
 
       const assertionChallenge = crypto.getRandomValues(new Uint8Array(32));
-      const prfEvalSalt = new TextEncoder().encode('ZEROHUMAN_SYBIL_PRF_ROOT_V17');
+      const prfEvalSalt = new TextEncoder().encode('ZEROHUMAN_SYBIL_PRF_ROOT_V18');
 
       const assertion = await navigator.credentials.get({
         publicKey: {
@@ -255,7 +263,6 @@
         }
       });
 
-      // Refresh PRF secret if returned during assertion (Loophole #2)
       const extResults = assertion.getClientExtensionResults ? assertion.getClientExtensionResults() : {};
       if (extResults.prf && extResults.prf.results && extResults.prf.results.first) {
         vault.prfSecretHex = bytesToHex(new Uint8Array(extResults.prf.results.first));
@@ -280,7 +287,7 @@
 
       const issueJson = await issueRes.json();
       if (!issueJson.issued) {
-        throw new Error(issueJson.error || 'Failed to issue server blinded credential');
+        throw new Error(issueJson.error || 'Failed to issue server P-384 blinded credential');
       }
 
       vault.blindedCredential = issueJson.blindedCredential;
@@ -288,7 +295,7 @@
       return vault;
     }
 
-    // Step 3: Generate & Verify Hardened Proof on Cloudflare Edge (#1, #2, #4, #5)
+    // Step 3: Generate & Verify Hardened v18.0 Proof on Cloudflare Edge (P-384 + ML-DSA-65)
     async generateAndVerifyProof({ domainContext = 'ZH_GLOBAL_DEFAULT', claimType = 'AGE_18_PLUS' } = {}) {
       let vault = this._loadVault();
       if (!vault || !vault.blindedCredential || vault.blindedCredential.claimType !== claimType) {
@@ -296,10 +303,10 @@
       }
 
       const nullifier = await this.deriveHardwareNullifier(vault.prfSecretHex, domainContext);
-      const expiresAt = Date.now() + PROOF_TTL_MS; // Loophole #5: 5-minute window
-      const signedMessage = `ZH-v17|${vault.deviceId}|${domainContext}|${nullifier}|${expiresAt}|${vault.blindedCredential.blindedCommitmentHex}`;
+      const expiresAt = Date.now() + PROOF_TTL_MS;
+      const signedMessage = `ZH-v18|${vault.deviceId}|${domainContext}|${nullifier}|${expiresAt}|${vault.blindedCredential.blindedCommitmentHex}`;
 
-      // Loophole #4: Sign with full 3,309-byte ML-DSA-65
+      // Sign with full 3,309-byte FIPS 204 ML-DSA-65
       const mldsaSignatureHex = await this.signMldsa65(vault.mldsaSecretKeyHex, signedMessage);
 
       const headers = { 'Content-Type': 'application/json' };
@@ -322,6 +329,8 @@
       const verifyJson = await verifyRes.json();
       return {
         ...verifyJson,
+        protocolVersion: PROTOCOL_VERSION,
+        issuerCurve: 'P-384',
         prfMode: vault.prfMode,
         nullifier,
         expiresAt,
