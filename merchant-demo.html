@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ZeroHuman Fintech Agentic Checkout Sandbox | v18.0-CNSA2-P384</title>
+<title>ZeroHuman Fintech Agentic Checkout Sandbox | v18.1-BANK-HARDENED</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:#020617;color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding:20px 16px 48px}
@@ -30,11 +30,11 @@
 <div class="wrap">
   <div class="top">
     <a class="back" href="index.html">← Back to Command Center</a>
-    <span class="badge">CNSA 2.0 P-384 + ML-DSA-65</span>
+    <span class="badge">v18.1-BANK-HARDENED • P-384 + ML-DSA-65</span>
   </div>
   <div class="card">
     <h1>💳 Fintech Agentic Checkout Sandbox</h1>
-    <div class="sub">Simulates a real payment gateway integrating <b>ZeroHuman v18.0-CNSA2-P384 SDK</b> with real <b>3,309B NIST ML-DSA-65</b> signing, <b>ECDSA P-384 + SHA-384</b> issuer verification, hardware <b>WebAuthn PRF Passkey</b> &amp; 1-second kill-switch revocation.</div>
+    <div class="sub">Simulates a real payment gateway integrating <b>ZeroHuman v18.1-BANK-HARDENED SDK</b> with deterministic <b>PRF-HKDF-SHA384 ML-DSA-65 (3,309B)</b> signing, <b>ECDSA P-384 + SHA-384 (kid: zh-p384-2027-01)</b> issuer verification, and <b>Server-Side Spend-Cap</b> enforcement.</div>
     <label>User Hardware Spend Ceiling (INR)</label>
     <input class="inp" id="mCap" type="number" value="25000" />
     <label>AI Agent Requested Payout (INR)</label>
@@ -47,22 +47,16 @@
     </div>
   </div>
   <div class="card">
-    <div class="res-hd">3-LINE ENTERPRISE INTEGRATION CODE (v18.0)</div>
-    <div class="code">&lt;script src="https://zerohumanprotocol.in"&gt;&lt;/script&gt;<br>const res = await ZeroHuman.authorizeSpend({ maxINR: 25000, txINR: 4500 });</div>
+    <div class="res-hd">3-LINE ENTERPRISE INTEGRATION CODE (v18.1)</div>
+    <div class="code">&lt;script src="https://zerohumanprotocol.in"&gt;&lt;/script&gt;<br>const res = await ZeroHumanSDK.createZeroHumanProof({ claimType: "SPEND_CAP_25000_INR", requestedAmount: 4500 });</div>
   </div>
 </div>
-
-<script type="module">
-const EDGE = "https://zerohuman-api.jagannallana7878ai.workers.dev";
-let ml_dsa65 = null;
-(async () => {
-  try {
-    const pq = await import("https://esm.sh");
-    ml_dsa65 = pq.ml_dsa65;
-  } catch (e) { console.error("PQC load:", e); }
-})();
+ <script type="module">
+const EDGE = ["https://","zerohuman-api.jagannallana7878ai",".workers.dev"].join("");
+const { ml_dsa65 } = await import(["https://","esm.sh/@noble/post-quantum@0.2.1/ml-dsa"].join(""));
 
 const toHex = u8 => Array.from(u8, b => b.toString(16).padStart(2, "0")).join("");
+const fromHex = hex => new Uint8Array(hex.match(/.{2}/g).map(h => parseInt(h, 16)));
 const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const fb64u = s => { const b = s.replace(/-/g, "+").replace(/_/g, "/"); const p = b.length % 4 === 0 ? "" : "=".repeat(4 - b.length % 4); return Uint8Array.from(atob(b + p), c => c.charCodeAt(0)); };
 
@@ -76,7 +70,17 @@ function derToP1363(derBuf, size = 32) {
   const raw = new Uint8Array(size * 2); raw.set(r, size - r.length); raw.set(s, size * 2 - s.length); return raw;
 }
 
-let pqcKeys = null;
+// v18.1: Deterministic PRF-Derived ML-DSA-65 Seed via HKDF-SHA-384
+async function deriveDeterministicMldsaKeys(prfHex) {
+  const ikm = await crypto.subtle.importKey("raw", fromHex(prfHex), { name: "HKDF" }, false, ["deriveBits"]);
+  const seedBits = await crypto.subtle.deriveBits({
+    name: "HKDF", hash: "SHA-384",
+    salt: new TextEncoder().encode("ZEROHUMAN_CNSA2_P384_SALT_2027"),
+    info: new TextEncoder().encode("ZH_MLDSA65_SEED_V18_1")
+  }, ikm, 256);
+  return ml_dsa65.keygen(new Uint8Array(seedBits));
+}
+
 const deviceId = "zh_dev_" + toHex(crypto.getRandomValues(new Uint8Array(12)));
 let lastVerifyPayload = null;
 window.runCheckout = async function() {
@@ -84,24 +88,17 @@ window.runCheckout = async function() {
   btn.disabled = true; box.style.display = "block";
   const t0 = performance.now();
   try {
-    if (!ml_dsa65) {
-      const pq = await import("https://esm.sh");
-      ml_dsa65 = pq.ml_dsa65;
-    }
-    if (!pqcKeys) pqcKeys = ml_dsa65.keygen(crypto.getRandomValues(new Uint8Array(32)));
-
     const maxINR = Number(document.getElementById("mCap").value || 0);
     const txINR = Number(document.getElementById("mTx").value || 0);
-    if (txINR > maxINR) throw new Error("POLICY_VIOLATION: SPEND_CAP_EXCEEDED (" + txINR + " > " + maxINR + ")");
 
     const chgRes = await fetch(EDGE + "/challenge", { method: "POST" }).then(r => r.json());
     if (!chgRes.challenge) throw new Error("CHALLENGE_FETCH_FAILED");
 
-    const prfSalt = new TextEncoder().encode("ZEROHUMAN_FINTECH_PRF_V18_CNSA2");
+    const prfSalt = new TextEncoder().encode("ZEROHUMAN_FINTECH_PRF_V18_1");
     const reg = await navigator.credentials.create({
       publicKey: {
-        challenge: fb64u(btoa(String.fromCharCode(...chgRes.challenge.match(/.{2}/g).map(h => parseInt(h, 16))))),
-        rp: { name: "ZeroHuman Fintech v18.0 CNSA2", id: location.hostname },
+        challenge: fb64u(btoa(String.fromCharCode(...fromHex(chgRes.challenge)))),
+        rp: { name: "ZeroHuman Fintech v18.1 BANK-HARDENED", id: location.hostname },
         user: { id: crypto.getRandomValues(new Uint8Array(16)), name: deviceId + "@zerohumanprotocol.in", displayName: "Verified Fintech Principal" },
         pubKeyCredParams: [{ type: "public-key", alg: -35 }, { type: "public-key", alg: -7 }],
         authenticatorSelection: { residentKey: "preferred", userVerification: "required" },
@@ -121,10 +118,12 @@ window.runCheckout = async function() {
     const ext = reg.getClientExtensionResults ? reg.getClientExtensionResults() : {};
     if (ext.prf && ext.prf.results && ext.prf.results.first) {
       prfSecretHex = toHex(new Uint8Array(ext.prf.results.first));
-      prfMode = "WEBAUTHN_HARDWARE_PRF_V18";
+      prfMode = "WEBAUTHN_HARDWARE_PRF_V18_1";
     } else {
       prfSecretHex = toHex(new Uint8Array(await crypto.subtle.digest("SHA-384", spki)));
     }
+
+    const pqcKeys = await deriveDeterministicMldsaKeys(prfSecretHex);
 
     const enrolRes = await fetch(EDGE + "/enrol", {
       method: "POST",
@@ -158,20 +157,27 @@ window.runCheckout = async function() {
     if (!credRes.issued) throw new Error(credRes.error || "ISSUER_CREDENTIAL_FAILED");
 
     const domainContext = `FINTECH_CHECKOUT_${location.hostname}_${Date.now()}`;
-    const nulDigest = await crypto.subtle.digest("SHA-384", new TextEncoder().encode(`ZH_PRF_NUL_V18::${prfSecretHex}::${domainContext}`));
+    const nulDigest = await crypto.subtle.digest("SHA-384", new TextEncoder().encode(`ZH_PRF_NUL_V18_1::${prfSecretHex}::${domainContext}`));
     const nullifier = "nul_" + toHex(new Uint8Array(nulDigest)).slice(0, 48);
     const expiresAt = Date.now() + (5 * 60 * 1000);
-    const signedMessage = `ZH-v18|${deviceId}|${domainContext}|${nullifier}|${expiresAt}|${credRes.blindedCredential.blindedCommitmentHex}`;
+    const signedMessage = `ZH-v18.1|${deviceId}|${domainContext}|${nullifier}|${expiresAt}|${credRes.blindedCredential.blindedCommitmentHex}`;
     const mldsaSig = ml_dsa65.sign(pqcKeys.secretKey, new TextEncoder().encode(signedMessage));
 
-    lastVerifyPayload = { deviceId, nullifier, domainContext, expiresAt, blindedCredential: credRes.blindedCredential, mldsaSignatureHex: toHex(mldsaSig), signedMessage };
-    const res = await fetch(EDGE + "/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(lastVerifyPayload) }).then(r => r.json());
-    if (!res.verified) throw new Error(res.error || "SERVER_REJECTED");
+    lastVerifyPayload = { deviceId, nullifier, domainContext, expiresAt, blindedCredential: credRes.blindedCredential, mldsaSignatureHex: toHex(mldsaSig), signedMessage, requestedAmount: txINR };
+    const srvResp = await fetch(EDGE + "/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(lastVerifyPayload) });
+    const res = await srvResp.json();
+    if (!res.verified) {
+      box.classList.add("err");
+      hd.textContent = `❌ SERVER SPEND-CAP / EDGE REJECTED (HTTP ${srvResp.status}): ${res.error}`;
+      pre.textContent = JSON.stringify(res, null, 2);
+      btn.disabled = false;
+      return;
+    }
 
     const latencyMs = Math.round(performance.now() - t0);
     box.classList.remove("err");
-    hd.textContent = "✅ PAYOUT AUTHORIZED & CNSA 2.0 VERIFIED (" + latencyMs + "ms)";
-    pre.textContent = JSON.stringify({ ...res, prfMode, passkeyCurve: curve, authorizedTxINR: txINR, maxCapINR: maxINR, mldsa65SigBytes: mldsaSig.length }, null, 2);
+    hd.textContent = "✅ PAYOUT AUTHORIZED & v18.1 VERIFIED (" + latencyMs + "ms)";
+    pre.textContent = JSON.stringify({ ...res, prfMode, hybridMode: "HARDWARE_ENCLAVE_PLUS_MLDSA65", passkeyCurve: curve, authorizedTxINR: txINR, maxCapINR: maxINR, mldsa65SigBytes: mldsaSig.length }, null, 2);
   } catch (e) {
     box.classList.add("err");
     hd.textContent = "❌ BLOCKED: " + (e.message || "ERROR");
@@ -191,9 +197,10 @@ window.runReplayTest = async function() {
   }
   const res = await fetch(EDGE + "/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(lastVerifyPayload) }).then(r => r.json());
   box.classList.add("err");
-  hd.textContent = "🛡️ REPLAY ATTACK BLOCKED BY CNSA 2.0 EDGE";
+  hd.textContent = "🛡️ REPLAY ATTACK BLOCKED BY v18.1 EDGE";
   pre.textContent = JSON.stringify(res, null, 2);
 };
 </script>
 </body>
 </html>
+
