@@ -222,9 +222,9 @@ async function ensureEnrolled(){
     const enrolRes=await fetch(EDGE+"/enrol",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({challenge:chgRes.challenge,deviceId,passkeyPubJwk,mldsaPubKeyHex:toHex(pqcKeys.publicKey),webauthnClientDataB64:b64u(reg.response.clientDataJSON)})}).then(r=>r.json());
     if(!enrolRes.enrolled)throw new Error(enrolRes.error||"SERVER_ENROL_FAILED");
 
-    const blindingFactor=toHex(crypto.getRandomValues(new Uint8Array(16)));
+     const blindingFactor=toHex(crypto.getRandomValues(new Uint8Array(16)));
     const blindedCommitmentHex=await sha256Hex(prfSecretHex+"::AGE_18_PLUS::"+blindingFactor);
-    const assertion=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:window.location.hostname,allowCredentials:[{type:"public-key",id:enrolledRawId}],userVerification:"required",timeout:60000,extensions:{prf:{eval:{first:prfSalt}}}});
+    const assertion=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:window.location.hostname,allowCredentials:[{type:"public-key",id:enrolledRawId}],userVerification:"required",timeout:60000,extensions:{prf:{eval:{first:prfSalt}}}}});
     const extGet=assertion.getClientExtensionResults?assertion.getClientExtensionResults():{};
     if(extGet.prf&&extGet.prf.results&&extGet.prf.results.first){prfSecretHex=toHex(new Uint8Array(extGet.prf.results.first));prfMode="WEBAUTHN_HARDWARE_PRF_V18";}
     const p1363Sig=derToP1363(assertion.response.signature,enrolledAlg===-35?48:32);
