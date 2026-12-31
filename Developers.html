@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ZeroHuman B2B Developer Portal & Self-Serve API Keys | v18.0-CNSA2-P384</title>
+<title>ZeroHuman B2B Developer Portal & Self-Serve API Keys | v18.1-BANK-HARDENED</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:#020617;color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding:20px 16px 48px}
@@ -31,11 +31,11 @@
 <div class="wrap">
   <div class="top">
     <a class="back" href="index.html">← Back to Command Center</a>
-    <span class="badge">B2B PORTAL • v18.0-CNSA2-P384</span>
+    <span class="badge">B2B PORTAL • v18.1-BANK-HARDENED</span>
   </div>
   <div class="card">
     <h1>🔑 Self-Serve Enterprise API Key</h1>
-    <div class="sub">Provision an instant, Cloudflare KV-backed <b>X-API-Key</b> (100 free calls per key; rate-limited to 3 keys/hr per IP) for your fintech, bank, or AI agent platform. Enables NSA CNSA 2.0 &amp; NIST P-256 Sunset compliant <b>ECDSA P-384 + SHA-384 Issuer, WebAuthn PRF Passkey + 3,309B NIST ML-DSA-65 + Zero-PII</b> verification.</div>
+    <div class="sub">Provision an instant, Cloudflare KV-backed <b>X-API-Key</b> (100 free calls per key; atomic rate-limited) for your fintech, bank, or AI agent platform. Enables NSA CNSA 2.0 &amp; NIST P-256 Sunset compliant <b>ECDSA P-384 + SHA-384 Issuer (kid: zh-p384-2027-01), Deterministic PRF-HKDF-SHA384 ML-DSA-65 (3,309B) + Server Spend-Cap</b> verification.</div>
     <label>Organization / Fintech / Bank Name</label>
     <input class="inp" id="orgIn" placeholder="e.g. Cashfree Payments / Wells Fargo / Acme AI" />
     <label>Engineering / CISO Work Email</label>
@@ -48,8 +48,8 @@
     </div>
   </div>
   <div class="card">
-    <div class="res-hd">SERVER-SIDE VERIFICATION ENDPOINT (v18.0-CNSA2-P384 CURL / NODE.JS)</div>
-    <div class="code" id="curlSnippet">curl -X POST https://workers.dev \<br>  -H "Content-Type: application/json" \<br>  -H "X-API-Key: zh_live_YOUR_KEY" \<br>  -d '{"deviceId":"zh_dev_...","nullifier":"nul_...","domainContext":"...","expiresAt":1798675200000,"blindedCredential":{...},"mldsaSignatureHex":"...3309_BYTES...","signedMessage":"..."}'</div>
+    <div class="res-hd">SERVER-SIDE VERIFICATION ENDPOINT (v18.1-BANK-HARDENED CURL / NODE.JS)</div>
+    <div class="code" id="curlSnippet">curl -X POST https://workers.dev \<br>  -H "Content-Type: application/json" \<br>  -H "X-API-Key: zh_live_v181_YOUR_KEY" \<br>  -d '{"deviceId":"zh_dev_...","nullifier":"nul_...","hybridMode":"HARDWARE_ENCLAVE_PLUS_MLDSA65","issuerKeyId":"zh-p384-2027-01","blindedCredential":{...},"mldsaSignatureHex":"...3309_BYTES...","requestedAmount":18000}'</div>
   </div>
 </div>
 <script>
@@ -70,11 +70,11 @@ async function provisionKey() {
 
     const res = await fetch(EDGE + "/create-api-key", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-ZeroHuman-Version": "18.1.0-BANK-HARDENED" },
       body: JSON.stringify({ orgName, workEmail })
     }).then(r => r.json());
 
-    if (!res.created || !res.apiKey) {
+    if (!res.apiKey) {
       throw new Error(res.error || res.message || "PROVISIONING_FAILED");
     }
 
@@ -86,15 +86,17 @@ async function provisionKey() {
       organization: orgName,
       workEmail,
       endpoint: EDGE + "/verify",
-      protocol: "ZH-v18.0-CNSA2-P384",
-      issuerCurve: "ECDSA-P384+SHA-384"
+      protocol: "ZH-v18.1-BANK-HARDENED",
+      hybridMode: "HARDWARE_ENCLAVE_PLUS_MLDSA65",
+      issuerCurve: "ECDSA-P384+SHA-384",
+      issuerKeyId: "zh-p384-2027-01"
     }, null, 2);
 
     document.getElementById("curlSnippet").innerHTML =
       'curl -X POST ' + EDGE + '/verify \\<br>' +
       '  -H "Content-Type: application/json" \\<br>' +
       '  -H "X-API-Key: ' + latestApiKey + '" \\<br>' +
-      '  -d \'{"deviceId":"zh_dev_...","nullifier":"nul_...","domainContext":"...","expiresAt":1798675200000,"blindedCredential":{...},"mldsaSignatureHex":"...3309_BYTES...","signedMessage":"..."}\'';
+      '  -d \'{"deviceId":"zh_dev_...","nullifier":"nul_...","hybridMode":"HARDWARE_ENCLAVE_PLUS_MLDSA65","issuerKeyId":"zh-p384-2027-01","blindedCredential":{...},"mldsaSignatureHex":"...3309_BYTES...","requestedAmount":18000}\'';
   } catch (e) {
     box.classList.add("err");
     hd.textContent = "❌ ERROR: " + (e.message || "FAILED");
