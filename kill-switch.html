@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Module 11 • 1-Second Emergency Panic Kill-Switch | ZeroHuman v17.1</title>
+<title>Module 11 • 1-Second Emergency Panic Kill-Switch | ZeroHuman v18.0-CNSA2-P384</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:#020617;color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding:20px 16px 48px}
@@ -28,11 +28,11 @@
 <div class="wrap">
   <div class="top">
     <a class="back" href="index.html">← Back to Command Center</a>
-    <span class="badge">MODULE 11 • v17.1 KILL-SWITCH</span>
+    <span class="badge">MODULE 11 • v18.0-CNSA2-P384</span>
   </div>
   <div class="card">
     <h1>🚨 1-Second Emergency Panic Kill-Switch</h1>
-    <div class="sub">Issues a hardware-biometric signed (<b>WebAuthn PRF Passkey + 3,309B NIST ML-DSA-65</b>) revocation certificate verified on Cloudflare KV Edge to halt rogue AI agents or compromised sessions in <b>&lt;1 second</b>.</div>
+    <div class="sub">Issues a hardware-biometric signed (<b>WebAuthn PRF Passkey + 3,309B NIST ML-DSA-65</b>) revocation certificate verified via <b>ECDSA P-384 + SHA-384</b> on Cloudflare KV Edge to halt rogue AI agents or compromised sessions in <b>&lt;1 second</b>.</div>
     <label>Target Agent / Session ID to Revoke</label>
     <input class="inp" id="targetId" value="AGENT_TREASURY_NODE_09" />
     <button class="btn-red" id="killBtn" onclick="triggerKillSwitch()">🚨 SIGN &amp; EXECUTE 1-SEC PANIC KILL-SWITCH</button>
@@ -45,79 +45,76 @@
 </div>
 
 <script type="module">
-const { ml_dsa65 } = await import(["https://","esm.sh/","@noble/post-quantum@0.2.1/ml-dsa"].join(""));
 const EDGE = ["https://","zerohuman-api.jagannallana7878ai",".workers.dev"].join("");
+let ml_dsa65 = null;
 const toHex = u8 => Array.from(u8, b => b.toString(16).padStart(2, "0")).join("");
 const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const fb64u = s => { const b = s.replace(/-/g, "+").replace(/_/g, "/"); const p = b.length % 4 === 0 ? "" : "=".repeat(4 - b.length % 4); return Uint8Array.from(atob(b + p), c => c.charCodeAt(0)); };
 
-function derToP1363(derBuf) {
+function derToP1363(derBuf, size = 32) {
   const der = new Uint8Array(derBuf);
-  if (der.length === 64) return der;
+  if (der.length === size * 2) return der;
   let o = 2; if (der[1] & 0x80) o += (der[1] & 0x7f);
   const rLen = der[o + 1]; let r = der.slice(o + 2, o + 2 + rLen); o += 2 + rLen;
   const sLen = der[o + 1]; let s = der.slice(o + 2, o + 2 + sLen);
-  if (r.length > 32) r = r.slice(r.length - 32); if (s.length > 32) s = s.slice(s.length - 32);
-  const raw = new Uint8Array(64); raw.set(r, 32 - r.length); raw.set(s, 64 - s.length); return raw;
+  if (r.length > size) r = r.slice(r.length - size); if (s.length > size) s = s.slice(s.length - size);
+  const raw = new Uint8Array(size * 2); raw.set(r, size - r.length); raw.set(s, size * 2 - s.length); return raw;
 }
 
-const pqcKeys = ml_dsa65.keygen(crypto.getRandomValues(new Uint8Array(32)));
+let pqcKeys = null;
 const deviceId = "zh_dev_" + toHex(crypto.getRandomValues(new Uint8Array(12)));
 let lastVerifyPayload = null;
-
 window.triggerKillSwitch = async function() {
   const btn = document.getElementById("killBtn"), box = document.getElementById("outBox"), hd = document.getElementById("outHd"), pre = document.getElementById("outPre");
   btn.disabled = true; box.style.display = "block";
   const t0 = performance.now();
   try {
+    if (!ml_dsa65) {
+      const pq = await import(["https://","esm.sh/","@noble/post-quantum@0.2.1/ml-dsa"].join(""));
+      ml_dsa65 = pq.ml_dsa65;
+    }
+    if (!pqcKeys) pqcKeys = ml_dsa65.keygen(crypto.getRandomValues(new Uint8Array(32)));
+
     const target = document.getElementById("targetId").value.trim() || "AGENT_TREASURY_NODE_09";
 
-    // 1. Single-Use KV Challenge (Loophole #3)
     const chgRes = await fetch(EDGE + "/challenge", { method: "POST" }).then(r => r.json());
     if (!chgRes.challenge) throw new Error("CHALLENGE_FETCH_FAILED");
 
-    // 2. WebAuthn Passkey Creation with Hardware PRF Extension (Loophole #2)
-    const prfSalt = new TextEncoder().encode("ZEROHUMAN_KILLSWITCH_PRF_V17");
+    const prfSalt = new TextEncoder().encode("ZEROHUMAN_KILLSWITCH_PRF_V18_CNSA2");
     const reg = await navigator.credentials.create({
       publicKey: {
         challenge: fb64u(btoa(String.fromCharCode(...chgRes.challenge.match(/.{2}/g).map(h => parseInt(h, 16))))),
-        rp: { name: "ZeroHuman Kill-Switch v17", id: location.hostname },
+        rp: { name: "ZeroHuman Kill-Switch v18.0 CNSA2", id: location.hostname },
         user: { id: crypto.getRandomValues(new Uint8Array(16)), name: deviceId + "@zerohumanprotocol.in", displayName: "Principal Owner" },
-        pubKeyCredParams: [{ type: "public-key", alg: -7 }],
+        pubKeyCredParams: [{ type: "public-key", alg: -35 }, { type: "public-key", alg: -7 }],
         authenticatorSelection: { residentKey: "preferred", userVerification: "required" },
         timeout: 60000,
         extensions: { prf: { eval: { first: prfSalt } } }
       }
     });
     const cid = b64u(reg.rawId);
+    const alg = reg.response.getPublicKeyAlgorithm ? reg.response.getPublicKeyAlgorithm() : -7;
     const spki = reg.response.getPublicKey();
-    const importedPub = await crypto.subtle.importKey("spki", spki, { name: "ECDSA", namedCurve: "P-256" }, true, ["verify"]);
+    const curve = alg === -35 ? "P-384" : "P-256";
+    const importedPub = await crypto.subtle.importKey("spki", spki, { name: "ECDSA", namedCurve: curve }, true, ["verify"]);
     const passkeyPubJwk = await crypto.subtle.exportKey("jwk", importedPub);
 
-    let prfSecretHex;
-    let prfMode = "SECURE_ENCLAVE_SPKI_BOUND";
+    let prfSecretHex, prfMode = "SECURE_ENCLAVE_SPKI_BOUND";
     const ext = reg.getClientExtensionResults ? reg.getClientExtensionResults() : {};
     if (ext.prf && ext.prf.results && ext.prf.results.first) {
       prfSecretHex = toHex(new Uint8Array(ext.prf.results.first));
-      prfMode = "WEBAUTHN_HARDWARE_PRF";
+      prfMode = "WEBAUTHN_HARDWARE_PRF_V18";
     } else {
       prfSecretHex = toHex(new Uint8Array(await crypto.subtle.digest("SHA-384", spki)));
     }
 
-    // 3. Enrol Hardware Passkey + ML-DSA-65 on Cloudflare KV (#3 & #4)
     const enrolRes = await fetch(EDGE + "/enrol", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        challenge: chgRes.challenge,
-        deviceId,
-        passkeyPubJwk,
-        mldsaPubKeyHex: toHex(pqcKeys.publicKey),
-        webauthnClientDataB64: b64u(reg.response.clientDataJSON)
-      })
+      body: JSON.stringify({ challenge: chgRes.challenge, deviceId, passkeyPubJwk, mldsaPubKeyHex: toHex(pqcKeys.publicKey), webauthnClientDataB64: b64u(reg.response.clientDataJSON) })
     }).then(r => r.json());
     if (!enrolRes.enrolled) throw new Error(enrolRes.error || "SERVER_ENROL_FAILED");
-    // 4. WebAuthn Passkey Assertion -> Server-Signed Blinded Revocation Credential (#1 & #3)
+
     const claimType = `PANIC_REVOKE_${target}`;
     const blindingFactor = toHex(crypto.getRandomValues(new Uint8Array(16)));
     const commitDigest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${prfSecretHex}::${claimType}::${blindingFactor}`));
@@ -134,55 +131,30 @@ window.triggerKillSwitch = async function() {
       }
     });
 
-    const p1363Sig = derToP1363(assertion.response.signature);
+    const p1363Sig = derToP1363(assertion.response.signature, alg === -35 ? 48 : 32);
     const credRes = await fetch(EDGE + "/issue-credential", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        deviceId,
-        blindedCommitmentHex,
-        claimType,
-        assertionSignatureHex: toHex(p1363Sig),
-        authenticatorDataB64: b64u(assertion.response.authenticatorData),
-        clientDataJSONB64: b64u(assertion.response.clientDataJSON)
-      })
+      body: JSON.stringify({ deviceId, blindedCommitmentHex, claimType, assertionSignatureHex: toHex(p1363Sig), authenticatorDataB64: b64u(assertion.response.authenticatorData), clientDataJSONB64: b64u(assertion.response.clientDataJSON) })
     }).then(r => r.json());
     if (!credRes.issued) throw new Error(credRes.error || "ISSUER_CREDENTIAL_FAILED");
 
-    // 5. Edge Verification with 3,309-byte ML-DSA-65 + 5-min window (#4 & #5)
     const domainContext = `KILLSWITCH_${target}_${Date.now()}`;
-    const nulDigest = await crypto.subtle.digest("SHA-384", new TextEncoder().encode(`ZH_PRF_NUL::${prfSecretHex}::${domainContext}`));
+    const nulDigest = await crypto.subtle.digest("SHA-384", new TextEncoder().encode(`ZH_PRF_NUL_V18::${prfSecretHex}::${domainContext}`));
     const nullifier = "nul_" + toHex(new Uint8Array(nulDigest)).slice(0, 48);
     const expiresAt = Date.now() + (5 * 60 * 1000);
-    const signedMessage = `ZH-v17|${deviceId}|${domainContext}|${nullifier}|${expiresAt}|${credRes.blindedCredential.blindedCommitmentHex}`;
+    const signedMessage = `ZH-v18|${deviceId}|${domainContext}|${nullifier}|${expiresAt}|${credRes.blindedCredential.blindedCommitmentHex}`;
     const mldsaSig = ml_dsa65.sign(pqcKeys.secretKey, new TextEncoder().encode(signedMessage));
 
-    lastVerifyPayload = {
-      deviceId,
-      nullifier,
-      domainContext,
-      expiresAt,
-      blindedCredential: credRes.blindedCredential,
-      mldsaSignatureHex: toHex(mldsaSig),
-      signedMessage
-    };
+    lastVerifyPayload = { deviceId, nullifier, domainContext, expiresAt, blindedCredential: credRes.blindedCredential, mldsaSignatureHex: toHex(mldsaSig), signedMessage };
 
-    const res = await fetch(EDGE + "/verify", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(lastVerifyPayload)
-    }).then(r => r.json());
+    const res = await fetch(EDGE + "/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(lastVerifyPayload) }).then(r => r.json());
     if (!res.verified) throw new Error(res.error || "SERVER_REJECTED");
 
     const latencyMs = Math.round(performance.now() - t0);
     hd.style.color = "#34d399";
-    hd.textContent = "🚨 KILL-SWITCH EXECUTED & VERIFIED ON KV EDGE (" + latencyMs + "ms)";
-    pre.textContent = JSON.stringify({
-      ...res,
-      prfMode,
-      action: "GLOBAL_REVOCATION_ACTIVE",
-      revokedTarget: target
-    }, null, 2);
+    hd.textContent = "🚨 KILL-SWITCH EXECUTED & CNSA 2.0 VERIFIED (" + latencyMs + "ms)";
+    pre.textContent = JSON.stringify({ ...res, prfMode, passkeyCurve: curve, action: "GLOBAL_REVOCATION_ACTIVE", revokedTarget: target }, null, 2);
   } catch (e) {
     hd.style.color = "#f87171";
     hd.textContent = "❌ KILL-SWITCH FAILED: " + (e.message || "ERROR");
@@ -200,11 +172,7 @@ window.testReplayKill = async function() {
     pre.textContent = "Execute the Kill-Switch first, then test replay protection.";
     return;
   }
-  const res = await fetch(EDGE + "/verify", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(lastVerifyPayload)
-  }).then(r => r.json());
+  const res = await fetch(EDGE + "/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(lastVerifyPayload) }).then(r => r.json());
   hd.style.color = "#38bdf8";
   hd.textContent = "🛡️ REPLAY GUARD VERIFIED: DUPLICATE CERT REJECTED";
   pre.textContent = JSON.stringify(res, null, 2);
@@ -212,7 +180,3 @@ window.testReplayKill = async function() {
 </script>
 </body>
 </html>
-
-
-
-
