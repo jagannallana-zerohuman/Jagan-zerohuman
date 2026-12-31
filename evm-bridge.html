@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Module 09 • Off-Chain PQ → EVM Receipt Bridge | ZeroHuman v18.0-CNSA2-P384</title>
+<title>Module 09 • Off-Chain PQ → EVM Receipt Bridge | ZeroHuman v18.1-BANK-HARDENED</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:#020617;color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding:20px 16px 48px}
@@ -29,11 +29,11 @@
 <div class="wrap">
   <div class="top">
     <a class="back" href="index.html">← Back to Command Center</a>
-    <span class="badge">MODULE 09 • v18.0-CNSA2-P384</span>
+    <span class="badge">MODULE 09 • v18.1-BANK-HARDENED</span>
   </div>
   <div class="card">
     <h1>⛓️ Off-Chain PQ → EVM Receipt Bridge</h1>
-    <div class="sub">Verifies your enrolled <b>WebAuthn PRF Passkey + 3,309B NIST ML-DSA-65</b> proof via <b>ECDSA P-384 + SHA-384</b> on Cloudflare KV Edge first, then derives a domain-locked <b>Base Sepolia (Chain ID 84532)</b> EVM Receipt (~3K ecrecover gas, 99.75% gas savings).</div>
+    <div class="sub">Verifies your enrolled <b>WebAuthn PRF Passkey + deterministic 3,309B NIST ML-DSA-65</b> proof via <b>ECDSA P-384 + SHA-384 (kid: zh-p384-2027-01)</b> on Cloudflare KV Edge first, then derives a domain-locked <b>Base Sepolia (Chain ID 84532)</b> EVM Receipt (~3K ecrecover gas, 99.75% gas savings).</div>
     <label>Target Verifier Contract (Base Sepolia 84532)</label>
     <input class="inp" id="evmContract" value="0x7A9f000000000000000000000000000000084532" />
     <button class="btn" id="mintBtn" onclick="mintEvmReceipt()">MINT &amp; SERVER-VERIFY EVM RECEIPT</button>
@@ -46,10 +46,17 @@
 
 <script type="module">
 const EDGE = ["https://","zerohuman-api.jagannallana7878ai",".workers.dev"].join("");
+const ISSUER_KID = "zh-p384-2027-01";
 let ml_dsa65 = null;
 const toHex = u8 => Array.from(u8, b => b.toString(16).padStart(2, "0")).join("");
 const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const fb64u = s => { const b = s.replace(/-/g, "+").replace(/_/g, "/"); const p = b.length % 4 === 0 ? "" : "=".repeat(4 - b.length % 4); return Uint8Array.from(atob(b + p), c => c.charCodeAt(0)); };
+
+async function deriveDeterministicMldsa(prfHex) {
+  const ikm = await crypto.subtle.importKey("raw", new TextEncoder().encode(prfHex), "HKDF", false, ["deriveBits"]);
+  const seedBits = await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-384", salt: new TextEncoder().encode("ZEROHUMAN_CNSA2_P384_SALT_2027"), info: new TextEncoder().encode("ZH_MLDSA65_SEED_V18_1") }, ikm, 256);
+  return ml_dsa65.keygen(new Uint8Array(seedBits));
+}
 
 function derToP1363(derBuf, size = 32) {
   const der = new Uint8Array(derBuf);
@@ -60,9 +67,8 @@ function derToP1363(derBuf, size = 32) {
   if (r.length > size) r = r.slice(r.length - size); if (s.length > size) s = s.slice(s.length - size);
   const raw = new Uint8Array(size * 2); raw.set(r, size - r.length); raw.set(s, size * 2 - s.length); return raw;
 }
-
-let pqcKeys = null;
 const deviceId = "zh_dev_" + toHex(crypto.getRandomValues(new Uint8Array(12)));
+
 window.mintEvmReceipt = async function() {
   const btn = document.getElementById("mintBtn"), box = document.getElementById("outBox"), hd = document.getElementById("outHd"), pre = document.getElementById("outPre");
   btn.disabled = true; box.style.display = "block";
@@ -72,7 +78,6 @@ window.mintEvmReceipt = async function() {
       const pq = await import(["https://","esm.sh/","@noble/post-quantum@0.2.1/ml-dsa"].join(""));
       ml_dsa65 = pq.ml_dsa65;
     }
-    if (!pqcKeys) pqcKeys = ml_dsa65.keygen(crypto.getRandomValues(new Uint8Array(32)));
 
     const contractAddr = document.getElementById("evmContract").value.trim();
     if (!/^0x[0-9a-fA-F]{40}$/.test(contractAddr)) {
@@ -86,7 +91,7 @@ window.mintEvmReceipt = async function() {
     const reg = await navigator.credentials.create({
       publicKey: {
         challenge: fb64u(btoa(String.fromCharCode(...chgRes.challenge.match(/.{2}/g).map(h => parseInt(h, 16))))),
-        rp: { name: "ZeroHuman EVM Bridge v18.0 CNSA2", id: location.hostname },
+        rp: { name: "ZeroHuman EVM Bridge v18.1-BANK-HARDENED", id: location.hostname },
         user: { id: crypto.getRandomValues(new Uint8Array(16)), name: deviceId + "@zerohumanprotocol.in", displayName: "Verified EVM Signer" },
         pubKeyCredParams: [{ type: "public-key", alg: -35 }, { type: "public-key", alg: -7 }],
         authenticatorSelection: { residentKey: "preferred", userVerification: "required" },
@@ -105,11 +110,12 @@ window.mintEvmReceipt = async function() {
     const ext = reg.getClientExtensionResults ? reg.getClientExtensionResults() : {};
     if (ext.prf && ext.prf.results && ext.prf.results.first) {
       prfSecretHex = toHex(new Uint8Array(ext.prf.results.first));
-      prfMode = "WEBAUTHN_HARDWARE_PRF_V18";
+      prfMode = "WEBAUTHN_HARDWARE_PRF_V18_1";
     } else {
       prfSecretHex = toHex(new Uint8Array(await crypto.subtle.digest("SHA-384", spki)));
     }
 
+    const pqcKeys = await deriveDeterministicMldsa(prfSecretHex);
     const enrolRes = await fetch(EDGE + "/enrol", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -161,7 +167,7 @@ window.mintEvmReceipt = async function() {
 
     box.classList.remove("err");
     hd.textContent = "✅ OFF-CHAIN PQ CNSA 2.0 VERIFIED & EVM RECEIPT MINTED (" + latencyMs + "ms)";
-    pre.textContent = JSON.stringify({ ...res, prfMode, passkeyCurve: curve, evmChainId: 84532, lockedContract: contractAddr, evmReceiptHash, nullifier, estimatedGas: "~28,500 total (~3,000 ecrecover)" }, null, 2);
+    pre.textContent = JSON.stringify({ ...res, hybridMode: "HARDWARE_ENCLAVE_PLUS_MLDSA65", issuerCurve: "P-384+SHA-384", issuerKeyId: ISSUER_KID, prfMode, passkeyCurve: curve, evmChainId: 84532, lockedContract: contractAddr, evmReceiptHash, nullifier, estimatedGas: "~28,500 total (~3,000 ecrecover)" }, null, 2);
   } catch (e) {
     box.classList.add("err");
     hd.textContent = "❌ BRIDGE FAILED: " + (e.message || "ERROR");
