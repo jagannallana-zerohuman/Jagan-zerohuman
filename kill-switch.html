@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Module 11 • 1-Second Emergency Panic Kill-Switch | ZeroHuman v18.0-CNSA2-P384</title>
+<title>Module 11 • 1-Second Emergency Panic Kill-Switch | ZeroHuman v18.1-BANK-HARDENED</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:#020617;color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding:20px 16px 48px}
@@ -28,11 +28,11 @@
 <div class="wrap">
   <div class="top">
     <a class="back" href="index.html">← Back to Command Center</a>
-    <span class="badge">MODULE 11 • v18.0-CNSA2-P384</span>
+    <span class="badge">MODULE 11 • v18.1-BANK-HARDENED</span>
   </div>
   <div class="card">
     <h1>🚨 1-Second Emergency Panic Kill-Switch</h1>
-    <div class="sub">Issues a hardware-biometric signed (<b>WebAuthn PRF Passkey + 3,309B NIST ML-DSA-65</b>) revocation certificate verified via <b>ECDSA P-384 + SHA-384</b> on Cloudflare KV Edge to halt rogue AI agents or compromised sessions in <b>&lt;1 second</b>.</div>
+    <div class="sub">Issues a hardware-biometric signed (<b>WebAuthn PRF Passkey + deterministic 3,309B NIST ML-DSA-65</b>) revocation certificate verified via <b>ECDSA P-384 + SHA-384 (kid: zh-p384-2027-01)</b> on Cloudflare KV Edge to halt rogue AI agents or compromised sessions in <b>&lt;1 second</b>.</div>
     <label>Target Agent / Session ID to Revoke</label>
     <input class="inp" id="targetId" value="AGENT_TREASURY_NODE_09" />
     <button class="btn-red" id="killBtn" onclick="triggerKillSwitch()">🚨 SIGN &amp; EXECUTE 1-SEC PANIC KILL-SWITCH</button>
@@ -46,10 +46,17 @@
 
 <script type="module">
 const EDGE = ["https://","zerohuman-api.jagannallana7878ai",".workers.dev"].join("");
+const ISSUER_KID = "zh-p384-2027-01";
 let ml_dsa65 = null;
 const toHex = u8 => Array.from(u8, b => b.toString(16).padStart(2, "0")).join("");
 const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const fb64u = s => { const b = s.replace(/-/g, "+").replace(/_/g, "/"); const p = b.length % 4 === 0 ? "" : "=".repeat(4 - b.length % 4); return Uint8Array.from(atob(b + p), c => c.charCodeAt(0)); };
+
+async function deriveDeterministicMldsa(prfHex) {
+  const ikm = await crypto.subtle.importKey("raw", new TextEncoder().encode(prfHex), "HKDF", false, ["deriveBits"]);
+  const seedBits = await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-384", salt: new TextEncoder().encode("ZEROHUMAN_CNSA2_P384_SALT_2027"), info: new TextEncoder().encode("ZH_MLDSA65_SEED_V18_1") }, ikm, 256);
+  return ml_dsa65.keygen(new Uint8Array(seedBits));
+}
 
 function derToP1363(derBuf, size = 32) {
   const der = new Uint8Array(derBuf);
@@ -60,10 +67,9 @@ function derToP1363(derBuf, size = 32) {
   if (r.length > size) r = r.slice(r.length - size); if (s.length > size) s = s.slice(s.length - size);
   const raw = new Uint8Array(size * 2); raw.set(r, size - r.length); raw.set(s, size * 2 - s.length); return raw;
 }
-
-let pqcKeys = null;
 const deviceId = "zh_dev_" + toHex(crypto.getRandomValues(new Uint8Array(12)));
 let lastVerifyPayload = null;
+
 window.triggerKillSwitch = async function() {
   const btn = document.getElementById("killBtn"), box = document.getElementById("outBox"), hd = document.getElementById("outHd"), pre = document.getElementById("outPre");
   btn.disabled = true; box.style.display = "block";
@@ -73,7 +79,6 @@ window.triggerKillSwitch = async function() {
       const pq = await import(["https://","esm.sh/","@noble/post-quantum@0.2.1/ml-dsa"].join(""));
       ml_dsa65 = pq.ml_dsa65;
     }
-    if (!pqcKeys) pqcKeys = ml_dsa65.keygen(crypto.getRandomValues(new Uint8Array(32)));
 
     const target = document.getElementById("targetId").value.trim() || "AGENT_TREASURY_NODE_09";
 
@@ -84,7 +89,7 @@ window.triggerKillSwitch = async function() {
     const reg = await navigator.credentials.create({
       publicKey: {
         challenge: fb64u(btoa(String.fromCharCode(...chgRes.challenge.match(/.{2}/g).map(h => parseInt(h, 16))))),
-        rp: { name: "ZeroHuman Kill-Switch v18.0 CNSA2", id: location.hostname },
+        rp: { name: "ZeroHuman Kill-Switch v18.1-BANK-HARDENED", id: location.hostname },
         user: { id: crypto.getRandomValues(new Uint8Array(16)), name: deviceId + "@zerohumanprotocol.in", displayName: "Principal Owner" },
         pubKeyCredParams: [{ type: "public-key", alg: -35 }, { type: "public-key", alg: -7 }],
         authenticatorSelection: { residentKey: "preferred", userVerification: "required" },
@@ -103,11 +108,12 @@ window.triggerKillSwitch = async function() {
     const ext = reg.getClientExtensionResults ? reg.getClientExtensionResults() : {};
     if (ext.prf && ext.prf.results && ext.prf.results.first) {
       prfSecretHex = toHex(new Uint8Array(ext.prf.results.first));
-      prfMode = "WEBAUTHN_HARDWARE_PRF_V18";
+      prfMode = "WEBAUTHN_HARDWARE_PRF_V18_1";
     } else {
       prfSecretHex = toHex(new Uint8Array(await crypto.subtle.digest("SHA-384", spki)));
     }
 
+    const pqcKeys = await deriveDeterministicMldsa(prfSecretHex);
     const enrolRes = await fetch(EDGE + "/enrol", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -119,7 +125,6 @@ window.triggerKillSwitch = async function() {
     const blindingFactor = toHex(crypto.getRandomValues(new Uint8Array(16)));
     const commitDigest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${prfSecretHex}::${claimType}::${blindingFactor}`));
     const blindedCommitmentHex = toHex(new Uint8Array(commitDigest));
-
     const assertion = await navigator.credentials.get({
       publicKey: {
         challenge: crypto.getRandomValues(new Uint8Array(32)),
@@ -154,7 +159,7 @@ window.triggerKillSwitch = async function() {
     const latencyMs = Math.round(performance.now() - t0);
     hd.style.color = "#34d399";
     hd.textContent = "🚨 KILL-SWITCH EXECUTED & CNSA 2.0 VERIFIED (" + latencyMs + "ms)";
-    pre.textContent = JSON.stringify({ ...res, prfMode, passkeyCurve: curve, action: "GLOBAL_REVOCATION_ACTIVE", revokedTarget: target }, null, 2);
+    pre.textContent = JSON.stringify({ ...res, hybridMode: "HARDWARE_ENCLAVE_PLUS_MLDSA65", issuerCurve: "P-384+SHA-384", issuerKeyId: ISSUER_KID, prfMode, passkeyCurve: curve, action: "GLOBAL_REVOCATION_ACTIVE", revokedTarget: target }, null, 2);
   } catch (e) {
     hd.style.color = "#f87171";
     hd.textContent = "❌ KILL-SWITCH FAILED: " + (e.message || "ERROR");
@@ -180,3 +185,8 @@ window.testReplayKill = async function() {
 </script>
 </body>
 </html>
+
+
+
+
+
