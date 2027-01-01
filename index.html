@@ -146,10 +146,11 @@
 </div>
 <script src="zerohuman.js"></script>
 <script type="module">
-const p = ["https:", "", "esm.sh", "qrcode@1.5.3"].join("/");
-const QRCodeMod = await import(p);
-const EDGE = "https://zerohuman-api.jagannallana7878ai.workers.dev";
- window.ZeroHumanSDK.config.API_BASE = EDGE;
+const qrUrl = ["https:", "", "esm.sh", "qrcode@1.5.3"].join("/");
+const QRCodeMod = await import(qrUrl);
+const QRCode = QRCodeMod.default || QRCodeMod;
+const EDGE = ["https:", "", "zerohuman-api.jagannallana7878ai.workers.dev"].join("/");
+window.ZeroHumanSDK.config.API_BASE = EDGE;
 const cv = document.getElementById("bg"), cx = cv.getContext("2d"); let W, H;
 function initC() { W = cv.width = innerWidth; H = cv.height = innerHeight; } initC(); addEventListener("resize", initC);
 let off = 0; (function lp() { cx.fillStyle = "#020617"; cx.fillRect(0, 0, W, H); cx.strokeStyle = "rgba(56,189,248,.07)"; off = (off + .35) % 44; for (let x = off; x < W; x += 44) { cx.beginPath(); cx.moveTo(x, 0); cx.lineTo(x, H); cx.stroke(); } for (let y = off; y < H; y += 44) { cx.beginPath(); cx.moveTo(0, y); cx.lineTo(W, y); cx.stroke(); } requestAnimationFrame(lp); })();
@@ -182,7 +183,6 @@ async function generateZeroKnowledgeProof(ctx, extra = {}, claimType = "ZH2_AGE1
   const dev = await ensureEnrolled();
   const proof = await window.ZeroHumanSDK.createZeroHumanProof({ ...dev, claimType, requestedAmount });
   const domain = window.location.hostname || "zerohumanprotocol.in";
-  const domainContext = domain + "::" + ctx + "::" + Date.now();
   const nonce = toHex(crypto.getRandomValues(new Uint8Array(32)));
   const privateWitness = await sha384Hex(dev.deviceId + "::" + proof.nullifier + "::" + dev.prfSecretHex);
   const commitment = await sha384Hex("PEDERSEN_COMMIT::" + privateWitness + "::" + nonce);
