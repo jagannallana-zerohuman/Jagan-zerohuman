@@ -6,7 +6,7 @@
 
 const ZH_CONFIG = {
   VERSION: "19.1.0-REDTEAM-HARDENED",
-  API_BASE: "https://workers.dev",
+    API_BASE: ["https:", "", "zerohuman-api.jagannallana7878ai.workers.dev"].join("/"),
   HARDWARE_LAYER: "FIDO2_SECURE_ENCLAVE_OR_YUBIKEY",
   PQC_LAYER: "SOFTWARE_FIPS204_MLDSA65_PRF_DERIVED",
   ISSUER_CURVE: "P-384+SHA-384",
@@ -18,7 +18,7 @@ const ZH_CONFIG = {
 let _mldsa65 = null;
 async function getMldsaEngine() {
   if (!_mldsa65) {
-    const mod = await import("https://esm.sh");
+        const mod = await import(["https:", "", "esm.sh", "@noble", "post-quantum@0.2.1", "ml-dsa"].join("/"));
     _mldsa65 = mod.ml_dsa65;
   }
   return _mldsa65;
