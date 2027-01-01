@@ -62,55 +62,39 @@ async function provisionKey() {
   try {
     const orgName = document.getElementById("orgIn").value.trim();
     const workEmail = document.getElementById("emailIn").value.trim();
-
     if (orgName.length < 2) throw new Error("VALID_ORGANIZATION_NAME_REQUIRED");
-    if (!workEmail || !workEmail.includes("@") || !workEmail.includes(".")) {
-      throw new Error("VALID_WORK_EMAIL_REQUIRED");
-    }
+    if (!workEmail || !workEmail.includes("@") || !workEmail.includes(".")) throw new Error("VALID_WORK_EMAIL_REQUIRED");
 
     const res = await fetch(EDGE + "/create-api-key", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-ZeroHuman-Version": "18.1.0-BANK-HARDENED" },
+      headers: { "Content-Type": "application/json", "X-ZeroHuman-Version": "19.0.0-HARDWARE-BOUND" },
       body: JSON.stringify({ orgName, workEmail })
     }).then(r => r.json());
-
-    if (!res.apiKey) {
-      throw new Error(res.error || res.message || "PROVISIONING_FAILED");
-    }
+    if (!res.apiKey) throw new Error(res.error || res.message || "PROVISIONING_FAILED");
 
     latestApiKey = res.apiKey;
     box.classList.remove("err");
-    hd.textContent = "✅ LIVE API KEY PROVISIONED & STORED IN CLOUDFLARE KV";
+    hd.textContent = "✅ LIVE API KEY PROVISIONED & STORED IN CLOUDFLARE KV (v19.0)";
     pre.textContent = JSON.stringify({
-      ...res,
-      organization: orgName,
-      workEmail,
-      endpoint: EDGE + "/verify",
-      protocol: "ZH-v18.1-BANK-HARDENED",
-      hybridMode: "HARDWARE_ENCLAVE_PLUS_MLDSA65",
-      issuerCurve: "ECDSA-P384+SHA-384",
-      issuerKeyId: "zh-p384-2027-01"
+      ...res, organization: orgName, workEmail, endpoint: EDGE + "/verify",
+      protocol: "ZH-v19.0-HARDWARE-BOUND",
+      hardwareLayer: "FIDO2_SECURE_ENCLAVE_OR_YUBIKEY",
+      pqcLayer: "SOFTWARE_FIPS204_MLDSA65",
+      issuerCurve: "ECDSA-P384+SHA-384", issuerKeyId: "zh-p384-2027-01"
     }, null, 2);
 
     document.getElementById("curlSnippet").innerHTML =
-      'curl -X POST ' + EDGE + '/verify \\<br>' +
-      '  -H "Content-Type: application/json" \\<br>' +
-      '  -H "X-API-Key: ' + latestApiKey + '" \\<br>' +
-      '  -d \'{"deviceId":"zh_dev_...","nullifier":"nul_...","hybridMode":"HARDWARE_ENCLAVE_PLUS_MLDSA65","issuerKeyId":"zh-p384-2027-01","blindedCredential":{...},"mldsaSignatureHex":"...3309_BYTES...","requestedAmount":18000}\'';
+      'curl -X POST ' + EDGE + '/verify \\<br>  -H "Content-Type: application/json" \\<br>  -H "X-API-Key: ' + latestApiKey + '" \\<br>  -d \'{"deviceId":"zh_dev_...","nullifier":"nul_...","hardwareLayer":"FIDO2_SECURE_ENCLAVE_OR_YUBIKEY","pqcLayer":"SOFTWARE_FIPS204_MLDSA65","issuerKeyId":"zh-p384-2027-01","blindedCredential":{...},"mldsaSignatureHex":"...3309_BYTES...","requestedAmount":18000}\'';
   } catch (e) {
-    box.classList.add("err");
-    hd.textContent = "❌ ERROR: " + (e.message || "FAILED");
-    pre.textContent = String(e);
+    box.classList.add("err"); hd.textContent = "❌ ERROR: " + (e.message || "FAILED"); pre.textContent = String(e);
   }
   btn.disabled = false;
 }
 
 function copyKey() {
   if (!latestApiKey) return;
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(latestApiKey);
-  }
-  alert("Copied Live Enterprise API Key: " + latestApiKey);
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(latestApiKey);
+  alert("Copied Live Enterprise API Key (v19.0): " + latestApiKey);
 }
 </script>
 </body>
