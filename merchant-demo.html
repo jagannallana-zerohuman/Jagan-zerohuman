@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ZeroHuman Fintech Agentic Checkout Sandbox | v18.1-BANK-HARDENED</title>
+<title>ZeroHuman Fintech Agentic Checkout Sandbox | v19.0-HARDWARE-BOUND</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:#020617;color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding:20px 16px 48px}
@@ -30,11 +30,11 @@
 <div class="wrap">
   <div class="top">
     <a class="back" href="index.html">← Back to Command Center</a>
-    <span class="badge">v18.1-BANK-HARDENED • P-384 + ML-DSA-65</span>
+    <span class="badge">v19.0-HARDWARE-BOUND • P-384 + ML-DSA-65</span>
   </div>
   <div class="card">
     <h1>💳 Fintech Agentic Checkout Sandbox</h1>
-    <div class="sub">Simulates a real payment gateway integrating <b>ZeroHuman v18.1-BANK-HARDENED SDK</b> with deterministic <b>PRF-HKDF-SHA384 ML-DSA-65 (3,309B)</b> signing, <b>ECDSA P-384 + SHA-384 (kid: zh-p384-2027-01)</b> issuer verification, and <b>Server-Side Spend-Cap</b> enforcement.</div>
+    <div class="sub">Simulates a real payment gateway integrating <b>ZeroHuman v19.0-HARDWARE-BOUND SDK</b> with deterministic <b>PRF-HKDF-SHA384 ML-DSA-65 (3,309B)</b> signing, <b>ECDSA P-384 + SHA-384 (kid: zh-p384-2027-01)</b> issuer verification, and <b>Server-Side Spend-Cap</b> enforcement.</div>
     <label>User Hardware Spend Ceiling (INR)</label>
     <input class="inp" id="mCap" type="number" value="25000" />
     <label>AI Agent Requested Payout (INR)</label>
@@ -47,11 +47,11 @@
     </div>
   </div>
   <div class="card">
-    <div class="res-hd">3-LINE ENTERPRISE INTEGRATION CODE (v18.1)</div>
+    <div class="res-hd">3-LINE ENTERPRISE INTEGRATION CODE (v19.0)</div>
     <div class="code">&lt;script src="https://zerohumanprotocol.in"&gt;&lt;/script&gt;<br>const res = await ZeroHumanSDK.createZeroHumanProof({ claimType: "SPEND_CAP_25000_INR", requestedAmount: 4500 });</div>
   </div>
 </div>
- <script type="module">
+<script type="module">
 const EDGE = ["https://","zerohuman-api.jagannallana7878ai",".workers.dev"].join("");
 const { ml_dsa65 } = await import(["https://","esm.sh/@noble/post-quantum@0.2.1/ml-dsa"].join(""));
 
@@ -79,16 +79,6 @@ async function deriveDeterministicMldsaKeys(prfHex) {
   }, ikm, 256);
   return ml_dsa65.keygen(new Uint8Array(seedBits));
 }
-async function deriveDeterministicMldsaKeys(prfHex) {
-  const ikm = await crypto.subtle.importKey("raw", fromHex(prfHex), { name: "HKDF" }, false, ["deriveBits"]);
-  const seedBits = await crypto.subtle.deriveBits({
-    name: "HKDF", hash: "SHA-384",
-    salt: new TextEncoder().encode("ZEROHUMAN_CNSA2_P384_SALT_2027"),
-    info: new TextEncoder().encode("ZH_MLDSA65_SEED_V19_0")
-  }, ikm, 256);
-  return ml_dsa65.keygen(new Uint8Array(seedBits));
-}
-
 const deviceId = "zh_dev_" + toHex(crypto.getRandomValues(new Uint8Array(12)));
 let lastVerifyPayload = null;
 
@@ -102,6 +92,7 @@ window.runCheckout = async function() {
     const chgRes = await fetch(EDGE + "/challenge", { method: "POST" }).then(r => r.json());
     if (!chgRes.challenge) throw new Error("CHALLENGE_FETCH_FAILED");
     const prfSalt = new TextEncoder().encode("ZEROHUMAN_FINTECH_PRF_V19_0");
+
     const reg = await navigator.credentials.create({
       publicKey: {
         challenge: fb64u(btoa(String.fromCharCode(...fromHex(chgRes.challenge)))),
@@ -109,30 +100,25 @@ window.runCheckout = async function() {
         user: { id: crypto.getRandomValues(new Uint8Array(16)), name: deviceId + "@zerohumanprotocol.in", displayName: "Verified Fintech Principal" },
         pubKeyCredParams: [{ type: "public-key", alg: -35 }, { type: "public-key", alg: -7 }],
         authenticatorSelection: { residentKey: "preferred", userVerification: "required" },
-        timeout: 60000,
-        extensions: { prf: { eval: { first: prfSalt } } }
+        timeout: 60000, extensions: { prf: { eval: { first: prfSalt } } }
       }
     });
     if (!reg) throw new Error("PASSKEY_ENROL_CANCELLED");
-    const cid = b64u(reg.rawId);
-    const alg = reg.response.getPublicKeyAlgorithm ? reg.response.getPublicKeyAlgorithm() : -7;
-    const spki = reg.response.getPublicKey();
+    const cid = b64u(reg.rawId), alg = reg.response.getPublicKeyAlgorithm ? reg.response.getPublicKeyAlgorithm() : -7, spki = reg.response.getPublicKey();
     if (!spki) throw new Error("BROWSER_MISSING_SPKI");
     const ext = reg.getClientExtensionResults ? reg.getClientExtensionResults() : {};
     if (!ext.prf || !ext.prf.results || !ext.prf.results.first) throw new Error("HARDWARE_PRF_DEVICE_REQUIRED");
-    const prfSecretHex = toHex(new Uint8Array(ext.prf.results.first));
-    const prfMode = "HARDWARE_PRF_V19_0";
-    const curve = alg === -35 ? "P-384" : "P-256";
+    const prfSecretHex = toHex(new Uint8Array(ext.prf.results.first)), prfMode = "HARDWARE_PRF_V19_0", curve = alg === -35 ? "P-384" : "P-256";
     const importedPub = await crypto.subtle.importKey("spki", spki, { name: "ECDSA", namedCurve: curve }, true, ["verify"]);
     const passkeyPubJwk = await crypto.subtle.exportKey("jwk", importedPub);
     const pqcKeys = await deriveDeterministicMldsaKeys(prfSecretHex);
 
     const enrolRes = await fetch(EDGE + "/enrol", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+      method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ challenge: chgRes.challenge, deviceId, passkeyPubJwk, mldsaPubKeyHex: toHex(pqcKeys.publicKey), attestationObjectB64: b64u(reg.response.attestationObject), webauthnClientDataB64: b64u(reg.response.clientDataJSON) })
     }).then(r => r.json());
     if (!enrolRes.enrolled) throw new Error(enrolRes.error || "SERVER_ENROL_FAILED");
+
     const claimType = `SPEND_CAP_${maxINR}_INR`;
     const blindingFactor = toHex(crypto.getRandomValues(new Uint8Array(16)));
     const commitDigest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${prfSecretHex}::${claimType}::${blindingFactor}`));
@@ -150,7 +136,6 @@ window.runCheckout = async function() {
       body: JSON.stringify({ deviceId, blindedCommitmentHex, claimType, assertionSignatureHex: toHex(p1363Sig), authenticatorDataB64: b64u(assertion.response.authenticatorData), clientDataJSONB64: b64u(assertion.response.clientDataJSON) })
     }).then(r => r.json());
     if (!credRes.issued) throw new Error(credRes.error || "ISSUER_CREDENTIAL_FAILED");
-
     const domainContext = `FINTECH_CHECKOUT_${location.hostname}_${Date.now()}`;
     const nulDigest = await crypto.subtle.digest("SHA-384", new TextEncoder().encode(`ZH_PRF_NUL_V19_0::${prfSecretHex}::${domainContext}`));
     const nullifier = "nul_" + toHex(new Uint8Array(nulDigest)).slice(0, 48);
