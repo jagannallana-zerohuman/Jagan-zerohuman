@@ -18,7 +18,7 @@ const ZH_CONFIG = {
 let _mldsa65 = null;
 async function getMldsaEngine() {
   if (!_mldsa65) {
-          const mod = await import(["https:", "", "cdn.jsdelivr.net", "npm", "@noble", "post-quantum@0.2.1", "ml-dsa", "+esm"].join("/"));
+            const mod = await import(["https:", "", "cdn.jsdelivr.net", "npm", "@noble", "post-quantum@0.2.1", "ml-dsa.js", "+esm"].join("/"));
     _mldsa65 = mod.ml_dsa65;
   }
   return _mldsa65;
