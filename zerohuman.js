@@ -198,7 +198,8 @@ async function createZeroHumanProof({ deviceId, credentialId, curve = "P-256", p
   if (!deviceId || !credentialId || !prfSecretHex) {
     throw new Error("ENROLLED_HARDWARE_DEVICE_REQUIRED");
   }
-  const chgRes = await fetch(`${ZH_CONFIG.API_BASE}/challenge`, { method: "POST" }).then(r => r.json());
+    const chgRes = _preChg || await fetch(`${ZH_CONFIG.API_BASE}/challenge`, { method: "POST" }).then(r => r.json());
+  _preChg = null; warmChg();
   if (!chgRes.challenge) throw new Error("EDGE_ASSERTION_CHALLENGE_FAILED");
 
   const prfSalt = new TextEncoder().encode("ZH_WEBAUTHN_PRF_ROOT_V19");
