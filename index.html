@@ -146,8 +146,8 @@
 </div>
 <script src="zerohuman.js"></script>
 <script type="module">
-const QRCodeMod = await import(["https://","esm.sh","/qrcode@1.5.3"].join(""));
-const QRCode = QRCodeMod.default || QRCodeMod;
+const p = ["https:", "", "esm.sh", "qrcode@1.5.3"].join("/");
+const QRCodeMod = await import(p);
 const EDGE = "https://zerohuman-api.jagannallana7878ai.workers.dev";
  window.ZeroHumanSDK.config.API_BASE = EDGE;
 const cv = document.getElementById("bg"), cx = cv.getContext("2d"); let W, H;
