@@ -1,11 +1,11 @@
 /**
- * ZeroHuman Protocol Core SDK — v19.0-HARDWARE-BOUND
+ * ZeroHuman Protocol Core SDK — v19.1-REDTEAM-HARDENED
  * Strict FIDO2 Hardware Enclave / YubiKey + Real FIPS 204 ML-DSA-65
- * Zero Software Fallback • Zero Simulation • 0 Bytes PII
+ * One-Time Server Challenge + Memory Zeroization • 0 Bytes PII
  */
 
 const ZH_CONFIG = {
-  VERSION: "19.0.0-HARDWARE-BOUND",
+  VERSION: "19.1.0-REDTEAM-HARDENED",
   API_BASE: "https://workers.dev",
   HARDWARE_LAYER: "FIDO2_SECURE_ENCLAVE_OR_YUBIKEY",
   PQC_LAYER: "SOFTWARE_FIPS204_MLDSA65_PRF_DERIVED",
@@ -47,6 +47,10 @@ function base64UrlToBytes(b64u) {
   return Uint8Array.from(atob(b64 + pad), c => c.charCodeAt(0));
 }
 
+function zeroizeBuffer(buf) {
+  if (buf && typeof buf.fill === "function") buf.fill(0);
+}
+
 function derToP1363(derBuf, size = 32) {
   const der = new Uint8Array(derBuf);
   if (der.length === size * 2) return der;
@@ -70,13 +74,15 @@ async function deriveDeterministicPqcSeed(prfSecretHex, domainLabel = "ZH_MLDSA6
   if (!prfSecretHex || prfSecretHex.length < 32) {
     throw new Error("HARDWARE_PRF_SECRET_REQUIRED: No software fallback permitted.");
   }
+  const rawBytes = new TextEncoder().encode(prfSecretHex);
   const baseKey = await crypto.subtle.importKey(
     "raw",
-    new TextEncoder().encode(prfSecretHex),
+    rawBytes,
     { name: "HKDF" },
     false,
     ["deriveBits"]
   );
+  zeroizeBuffer(rawBytes);
   const salt = new TextEncoder().encode("ZEROHUMAN_CNSA2_P384_SALT_2027");
   const info = new TextEncoder().encode(domainLabel);
   const derivedBits = await crypto.subtle.deriveBits(
@@ -86,11 +92,14 @@ async function deriveDeterministicPqcSeed(prfSecretHex, domainLabel = "ZH_MLDSA6
   );
   return new Uint8Array(derivedBits);
 }
+
 async function generateDeterministicMldsa65Signature(prfSecretHex, messageStr) {
   const ml_dsa65 = await getMldsaEngine();
   const seed32 = await deriveDeterministicPqcSeed(prfSecretHex);
   const keys = ml_dsa65.keygen(seed32);
+  zeroizeBuffer(seed32);
   const sig = ml_dsa65.sign(keys.secretKey, new TextEncoder().encode(messageStr));
+  zeroizeBuffer(keys.secretKey);
   return {
     algorithm: ZH_CONFIG.PQC_ALGORITHM,
     pqcLayer: ZH_CONFIG.PQC_LAYER,
@@ -108,13 +117,13 @@ async function enrolHardwarePasskeyWithPRF(userLabel = "ZeroHuman Sovereign Iden
   }
   const chgRes = await fetch(`${ZH_CONFIG.API_BASE}/challenge`, { method: "POST" }).then(r => r.json());
   if (!chgRes.challenge) throw new Error("EDGE_CHALLENGE_FAILED");
-
   const deviceId = "zh_dev_" + bytesToHex(crypto.getRandomValues(new Uint8Array(12)));
   const prfSalt = new TextEncoder().encode("ZH_WEBAUTHN_PRF_ROOT_V19");
   const authSel = { userVerification: "required", residentKey: "preferred" };
   if (attachment === "platform" || attachment === "cross-platform") {
     authSel.authenticatorAttachment = attachment;
   }
+
   const cred = await navigator.credentials.create({
     publicKey: {
       challenge: hexToBytes(chgRes.challenge),
@@ -133,9 +142,11 @@ async function enrolHardwarePasskeyWithPRF(userLabel = "ZeroHuman Sovereign Iden
 
   const extResults = cred.getClientExtensionResults ? cred.getClientExtensionResults() : {};
   if (!extResults.prf || !extResults.prf.results || !extResults.prf.results.first) {
-    throw new Error("HARDWARE_PRF_NOT_SUPPORTED_BY_DEVICE: Software fallback disabled in v19.0.");
+    throw new Error("HARDWARE_PRF_NOT_SUPPORTED_BY_DEVICE: Software fallback disabled in v19.1.");
   }
-  const prfSecretHex = bytesToHex(new Uint8Array(extResults.prf.results.first));
+  const prfRaw = new Uint8Array(extResults.prf.results.first);
+  const prfSecretHex = bytesToHex(prfRaw);
+  zeroizeBuffer(prfRaw);
   const alg = cred.response.getPublicKeyAlgorithm ? cred.response.getPublicKeyAlgorithm() : -7;
   const curve = alg === -35 ? "P-384" : "P-256";
   const spki = cred.response.getPublicKey();
@@ -146,6 +157,7 @@ async function enrolHardwarePasskeyWithPRF(userLabel = "ZeroHuman Sovereign Iden
   const ml_dsa65 = await getMldsaEngine();
   const pqcSeed = await deriveDeterministicPqcSeed(prfSecretHex);
   const pqcKeys = ml_dsa65.keygen(pqcSeed);
+  zeroizeBuffer(pqcKeys.secretKey);
 
   const enrolRes = await fetch(`${ZH_CONFIG.API_BASE}/enrol`, {
     method: "POST",
@@ -163,6 +175,7 @@ async function enrolHardwarePasskeyWithPRF(userLabel = "ZeroHuman Sovereign Iden
   if (!enrolRes.enrolled) throw new Error(enrolRes.error || "SERVER_HARDWARE_ENROL_REJECTED");
 
   const nullifierDigest = await crypto.subtle.digest("SHA-384", pqcSeed);
+  zeroizeBuffer(pqcSeed);
   const nullifier = "zh_null_" + bytesToHex(new Uint8Array(nullifierDigest).subarray(0, 24));
   return {
     version: ZH_CONFIG.VERSION,
@@ -176,15 +189,19 @@ async function enrolHardwarePasskeyWithPRF(userLabel = "ZeroHuman Sovereign Iden
     piiStoredBytes: 0
   };
 }
-// Hardware-Verified Credential Issuance + Real FIPS 204 ML-DSA-65 Proof
+
+// Hardware-Verified Credential Issuance + Real FIPS 204 ML-DSA-65 Proof (One-Time Server Challenge)
 async function createZeroHumanProof({ deviceId, credentialId, curve = "P-256", prfSecretHex, nullifier, claimType = "ZH2_AGE18_HUMAN_VERIFIED", requestedAmount = null }) {
   if (!deviceId || !credentialId || !prfSecretHex) {
     throw new Error("ENROLLED_HARDWARE_DEVICE_REQUIRED");
   }
+  const chgRes = await fetch(`${ZH_CONFIG.API_BASE}/challenge`, { method: "POST" }).then(r => r.json());
+  if (!chgRes.challenge) throw new Error("EDGE_ASSERTION_CHALLENGE_FAILED");
+
   const prfSalt = new TextEncoder().encode("ZH_WEBAUTHN_PRF_ROOT_V19");
   const assertion = await navigator.credentials.get({
     publicKey: {
-      challenge: crypto.getRandomValues(new Uint8Array(32)),
+      challenge: hexToBytes(chgRes.challenge),
       rpId: window.location.hostname || "zerohumanprotocol.in",
       allowCredentials: [{ type: "public-key", id: base64UrlToBytes(credentialId) }],
       userVerification: "required",
@@ -192,11 +209,13 @@ async function createZeroHumanProof({ deviceId, credentialId, curve = "P-256", p
       timeout: 60000
     }
   });
-
   const assertExt = assertion.getClientExtensionResults ? assertion.getClientExtensionResults() : {};
-  const livePrfHex = assertExt.prf && assertExt.prf.results && assertExt.prf.results.first
-    ? bytesToHex(new Uint8Array(assertExt.prf.results.first))
-    : prfSecretHex;
+  let livePrfHex = prfSecretHex;
+  if (assertExt.prf && assertExt.prf.results && assertExt.prf.results.first) {
+    const assertRaw = new Uint8Array(assertExt.prf.results.first);
+    livePrfHex = bytesToHex(assertRaw);
+    zeroizeBuffer(assertRaw);
+  }
   if (livePrfHex !== prfSecretHex) {
     throw new Error("HARDWARE_PRF_MISMATCH: Assertion hardware key does not match enrolled device.");
   }
@@ -206,6 +225,7 @@ async function createZeroHumanProof({ deviceId, credentialId, curve = "P-256", p
     method: "POST",
     headers: { "Content-Type": "application/json", "X-ZeroHuman-Version": ZH_CONFIG.VERSION },
     body: JSON.stringify({
+      challenge: chgRes.challenge,
       deviceId,
       claimType,
       commitment: nullifier,
