@@ -109,13 +109,16 @@ async function generateDeterministicMldsa65Signature(prfSecretHex, messageStr) {
     publicKeyHex: bytesToHex(keys.publicKey)
   };
 }
-
+let _preChg = null;
+const warmChg = () => fetch(`${ZH_CONFIG.API_BASE}/challenge`, { method: "POST" }).then(r => r.json()).then(d => { if (d.challenge) _preChg = d; }).catch(() => {});
+warmChg();
 // Strict Hardware Passkey Enrolment (Platform Secure Enclave or Cross-Platform YubiKey)
 async function enrolHardwarePasskeyWithPRF(userLabel = "ZeroHuman Sovereign Identity", attachment = undefined) {
   if (!window.PublicKeyCredential || !navigator.credentials) {
     throw new Error("WEBAUTHN_HARDWARE_UNAVAILABLE: Requires FIDO2 hardware device.");
   }
-  const chgRes = await fetch(`${ZH_CONFIG.API_BASE}/challenge`, { method: "POST" }).then(r => r.json());
+    const chgRes = _preChg || await fetch(`${ZH_CONFIG.API_BASE}/challenge`, { method: "POST" }).then(r => r.json());
+  _preChg = null; warmChg();
   if (!chgRes.challenge) throw new Error("EDGE_CHALLENGE_FAILED");
   const deviceId = "zh_dev_" + bytesToHex(crypto.getRandomValues(new Uint8Array(12)));
   const prfSalt = new TextEncoder().encode("ZH_WEBAUTHN_PRF_ROOT_V19");
