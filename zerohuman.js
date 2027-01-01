@@ -18,12 +18,12 @@ const ZH_CONFIG = {
 let _mldsa65 = null;
 async function getMldsaEngine() {
   if (!_mldsa65) {
-          const mod = await import(["https:", "", "cdn.jsdelivr.net", "npm", "@noble", "post-quantum@0.2.1", "+esm"].join("/"));
+          const mod = await import(["https:", "", "cdn.jsdelivr.net", "npm", "@noble", "post-quantum@0.2.1", "ml-dsa", "+esm"].join("/"));
     _mldsa65 = mod.ml_dsa65;
   }
   return _mldsa65;
 }
-
+void getMldsaEngine();
 function bytesToHex(bytes) {
   return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
 }
